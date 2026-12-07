@@ -1,0 +1,9 @@
+flask>=3.0
+flask-sqlalchemy>=3.1
+pymysql>=1.1
+flask-cors>=4.0
+pyjwt>=2.8
+python-dotenv>=1.0
+requests>=2.31
+apscheduler>=3.10
+cryptography>=42.0

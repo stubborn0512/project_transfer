@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+server.log
+backups/
+uploads/
+test.png
+*.log

@@ -1,0 +1,120 @@
+"""业务服务层：提醒生成与历史记录写入（被 item/todo/ai 模块复用）【04分册1.6/2.3】。"""
+import datetime
+
+from flask import current_app
+
+from app.extensions import db
+from app.models import HistoryRecord, Item, Reminder, ReminderConfig, Todo
+
+
+def _config_lead_days(family_id, reminder_type, default=1):
+    cfg = ReminderConfig.query.filter_by(family_id=family_id, reminder_type=reminder_type,
+                                         deleted_at=None, enabled=True).first()
+    return cfg.lead_days if cfg else default
+
+
+def generate_reminder(family_id, business_type, business_id, reminder_type, title,
+                      remind_at, source="MANUAL", created_by=None, commit=False):
+    """幂等生成站内提醒：按 family_id+business+type+remind_at 去重【04分册1.6-4】"""
+    exists = Reminder.query.filter_by(family_id=family_id, business_type=business_type,
+                                      business_id=business_id, reminder_type=reminder_type,
+                                      remind_at=remind_at, deleted_at=None).first()
+    if exists:
+        return exists
+    reminder = Reminder(family_id=family_id, business_type=business_type,
+                        business_id=business_id, reminder_type=reminder_type,
+                        title=title, remind_at=remind_at, channel="IN_APP",
+                        source=source, created_by=created_by)
+    db.session.add(reminder)
+    if commit:
+        db.session.commit()
+    return reminder
+
+
+def generate_item_reminders(item, source="MANUAL", created_by=None, commit=False):
+    """依据物品字段生成有效期/保修/耗材更换提醒【04分册1.6-2】"""
+    if item.deleted_at is not None:
+        return
+    base = datetime.datetime.now()
+    # 有效期提醒
+    if item.expiry_date:
+        lead = _config_lead_days(item.family_id, "ITEM_EXPIRY", 7)
+        remind_at = datetime.datetime.combine(
+            item.expiry_date - datetime.timedelta(days=lead), datetime.time.min)
+        if remind_at < base:
+            remind_at = base
+        generate_reminder(item.family_id, "ITEM", item.id, "ITEM_EXPIRY",
+                          f"物品「{item.name}」有效期将至", remind_at, source, created_by, commit)
+    # 保修到期提醒
+    if item.warranty_end_date:
+        lead = _config_lead_days(item.family_id, "WARRANTY_EXPIRY", 30)
+        remind_at = datetime.datetime.combine(
+            item.warranty_end_date - datetime.timedelta(days=lead), datetime.time.min)
+        if remind_at < base:
+            remind_at = base
+        generate_reminder(item.family_id, "ITEM", item.id, "WARRANTY_EXPIRY",
+                          f"物品「{item.name}」保修即将到期", remind_at, source, created_by, commit)
+    # 耗材更换提醒（Q6 耗材为物品属性）
+    if item.is_consumable and item.next_replace_date:
+        lead = _config_lead_days(item.family_id, "CONSUMABLE_REPLACE", 3)
+        remind_at = datetime.datetime.combine(
+            item.next_replace_date - datetime.timedelta(days=lead), datetime.time.min)
+        if remind_at < base:
+            remind_at = base
+        generate_reminder(item.family_id, "ITEM", item.id, "CONSUMABLE_REPLACE",
+                          f"耗材「{item.name}」建议更换", remind_at, source, created_by, commit)
+
+
+def generate_todo_reminder(todo, source="MANUAL", created_by=None, commit=False):
+    """待办截止提醒：remind_at = due_at - lead_days【04分册1.6-2】"""
+    if todo.deleted_at is not None or not todo.due_at:
+        return
+    lead = _config_lead_days(todo.family_id, "TODO_DUE", 1)
+    remind_at = todo.due_at - datetime.timedelta(days=lead)
+    base = datetime.datetime.now()
+    if remind_at < base:
+        remind_at = base
+    generate_reminder(todo.family_id, "TODO", todo.id, "TODO_DUE",
+                      f"待办「{todo.title}」即将到期", remind_at, source, created_by, commit)
+
+
+def cancel_reminders(family_id, business_type, business_id, commit=False):
+    """业务对象软删除时联动取消提醒【05分册6.2-4】"""
+    Reminder.query.filter_by(family_id=family_id, business_type=business_type,
+                             business_id=business_id).filter(Reminder.deleted_at.is_(None),
+                                                             Reminder.status.in_(["PENDING", "SENT"]))
+    rows = db.session.query(Reminder).filter(
+        Reminder.family_id == family_id,
+        Reminder.business_type == business_type,
+        Reminder.business_id == business_id,
+        Reminder.deleted_at.is_(None),
+        Reminder.status.in_(["PENDING", "SENT"]),
+    ).all()
+    for r in rows:
+        r.status = "CANCELLED"
+    if commit:
+        db.session.commit()
+
+
+def write_history(family_id, record_type, title, *, target_type=None, target_id=None,
+                  item_id=None, todo_id=None, detail=None, category_name=None, amount=None,
+                  operator_id=None, source="MANUAL", before_snapshot=None,
+                  after_snapshot=None, occurred_at=None, commit=False):
+    """统一历史记录写入【05分册4.3】；购买支出统计以 history_record 为事实源【R1】"""
+    record = HistoryRecord(
+        family_id=family_id, record_type=record_type, target_type=target_type,
+        target_id=target_id, item_id=item_id, todo_id=todo_id, title=title,
+        detail=detail, category_name=category_name,
+        amount=amount, occurred_at=occurred_at or datetime.datetime.now(),
+        operator_id=operator_id, source=source,
+        before_snapshot_json=before_snapshot, after_snapshot_json=after_snapshot)
+    db.session.add(record)
+    if commit:
+        db.session.commit()
+    return record
+
+
+def refresh_item_reminders(item):
+    """物品修改后重建其提醒（先取消旧的，再按最新字段生成）"""
+    cancel_reminders(item.family_id, "ITEM", item.id)
+    generate_item_reminders(item)

@@ -1,0 +1,36 @@
+"""图片上传模块（P1-3：POST /uploads/image，Q5 物品单图，≤5MB）。"""
+import os
+import uuid
+
+from flask import Blueprint, current_app, g, request
+
+from app.common.auth import login_required
+from app.common.response import BizError, ok
+
+bp = Blueprint("uploads", __name__)
+
+
+@bp.post("/image")
+@login_required
+def upload_image():
+    f = request.files.get("file")
+    if f is None or not f.filename:
+        raise BizError("VALIDATION_FAILED", "缺少文件字段 file")
+    ext = os.path.splitext(f.filename)[1].lstrip(".").lower()
+    if ext not in current_app.config["UPLOAD_ALLOWED_EXT"]:
+        raise BizError("VALIDATION_FAILED", "仅支持 jpg/png/webp 图片")
+
+    f.seek(0, os.SEEK_END)
+    size = f.tell()
+    f.seek(0)
+    if size > current_app.config["UPLOAD_MAX_SIZE"]:
+        raise BizError("VALIDATION_FAILED", "图片不能超过 5MB")
+
+    upload_dir = current_app.config["UPLOAD_DIR"]
+    os.makedirs(upload_dir, exist_ok=True)
+    filename = f"{uuid.uuid4().hex[:16]}.{ext}"
+    f.save(os.path.join(upload_dir, filename))
+
+    # 前端可直接访问的相对 URL（Flask 静态服务）
+    image_url = f"/uploads/{filename}"
+    return ok({"image_url": image_url, "file_size": size}, message="上传成功", http_status=201)
