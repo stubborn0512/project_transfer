@@ -213,10 +213,17 @@ def update_item(item_id):
 @bp.delete("/<int:item_id>")
 @user_required
 def delete_item(item_id):
-    """软删除【Q11】；联动取消提醒；历史保留可追溯"""
+    """软删除【Q11】；联动取消提醒；联动软删购买历史（支出统计口径随之扣减，
+    记录仍保留在库可随物品恢复还原）；历史保留可追溯"""
     item = get_own_item_or_404(item_id)
     item.deleted_at = datetime.datetime.now()
     cancel_reminders(g.family_id, "ITEM", item.id)
+    # 联动软删该物品的购买历史（deleted_at 与物品删除时刻一致，供恢复时精确还原）
+    (HistoryRecord.query
+     .filter_by(family_id=g.family_id, item_id=item.id, record_type="PURCHASE",
+                deleted_at=None)
+     .update({"deleted_at": item.deleted_at},
+             synchronize_session=False))
     write_history(g.family_id, "REPLACEMENT" if item.is_consumable else "REPAIR",
                   f"删除物品「{item.name}」", target_type="ITEM", target_id=item.id,
                   item_id=item.id, detail="用户删除物品（软删除，历史保留追溯）",
@@ -230,11 +237,18 @@ def delete_item(item_id):
 @bp.post("/<int:item_id>/restore")
 @user_required
 def restore_item(item_id):
-    """恢复已删除物品（P2-6 回收站配套）"""
+    """恢复已删除物品（P2-6 回收站配套）；联动还原随删除一并软删的购买历史"""
     item = get_own_item_or_404(item_id, include_deleted=True)
     if item.deleted_at is None:
         raise BizError("VALIDATION_FAILED", "该物品未处于删除状态")
+    deleted_ts = item.deleted_at
     item.deleted_at = None
+    # 仅还原物品删除时刻被联动漫删的购买历史（deleted_at==deleted_ts），
+    # 不触碰用户此后单独删除的历史记录
+    (HistoryRecord.query
+     .filter_by(family_id=g.family_id, item_id=item.id, record_type="PURCHASE",
+                deleted_at=deleted_ts)
+     .update({"deleted_at": None}, synchronize_session=False))
     generate_item_reminders(item)
     db.session.commit()
     return ok(_serialize(item), message="恢复成功")
