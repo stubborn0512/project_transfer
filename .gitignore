@@ -55,3 +55,6 @@ source/backend/test.png
 source/frontend/app/dev-h5.log
 
 source/uploads/
+
+# IDE 本地配置
+source/frontend/app/.hbuilderx/

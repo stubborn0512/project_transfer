@@ -57,5 +57,5 @@ class Config:
     REMINDER_FULL_SCAN_HOUR = int(os.getenv("REMINDER_FULL_SCAN_HOUR", "2"))
 
     DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
-    HOST = os.getenv("HOST", "127.0.0.1")
+    HOST = os.getenv("HOST", "0.0.0.0")  # 真机/局域网访问：监听所有网卡
     PORT = int(os.getenv("PORT", "5000"))
