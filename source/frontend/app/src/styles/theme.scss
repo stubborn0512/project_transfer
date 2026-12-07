@@ -142,7 +142,8 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   padding: 22rpx 28rpx;
   font-size: $fs-body;
   color: $color-text;
-  box-sizing: border-box;
+  /* 注意：禁止给 .input 加 box-sizing:border-box —— App端原生输入框
+     覆盖层测量会失效，导致真机点击输入框无法聚焦/软键盘不弹出 */
   transition: border-color 0.2s;
   &:focus { border-color: $color-primary; }
 }
