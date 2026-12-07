@@ -1,0 +1,104 @@
+{
+  "pages": [
+    {
+      "path": "pages/login/login",
+      "style": { "navigationBarTitleText": "登录", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/register/register",
+      "style": { "navigationBarTitleText": "注册", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/home/home",
+      "style": { "navigationBarTitleText": "首页" }
+    },
+    {
+      "path": "pages/items/items",
+      "style": { "navigationBarTitleText": "物品", "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/todos/todos",
+      "style": { "navigationBarTitleText": "待办", "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/ai/ai",
+      "style": { "navigationBarTitleText": "AI 助手" }
+    },
+    {
+      "path": "pages/profile/profile",
+      "style": { "navigationBarTitleText": "我的" }
+    },
+    {
+      "path": "pages/item-detail/item-detail",
+      "style": { "navigationBarTitleText": "物品详情" }
+    },
+    {
+      "path": "pages/item-form/item-form",
+      "style": { "navigationBarTitleText": "物品信息" }
+    },
+    {
+      "path": "pages/todo-form/todo-form",
+      "style": { "navigationBarTitleText": "待办信息" }
+    },
+    {
+      "path": "pages/reminders/reminders",
+      "style": { "navigationBarTitleText": "提醒中心" }
+    },
+    {
+      "path": "pages/history/history",
+      "style": { "navigationBarTitleText": "历史记录" }
+    },
+    {
+      "path": "pages/stats/stats",
+      "style": { "navigationBarTitleText": "数据统计" }
+    },
+    {
+      "path": "pages/backup/backup",
+      "style": { "navigationBarTitleText": "数据备份恢复" }
+    },
+    {
+      "path": "pages/admin/login",
+      "style": { "navigationBarTitleText": "管理员登录", "navigationStyle": "custom" }
+    },
+    {
+      "path": "pages/admin/dashboard",
+      "style": { "navigationBarTitleText": "管理控制台" }
+    },
+    {
+      "path": "pages/admin/users",
+      "style": { "navigationBarTitleText": "用户管理" }
+    },
+    {
+      "path": "pages/admin/categories",
+      "style": { "navigationBarTitleText": "物品分类管理" }
+    },
+    {
+      "path": "pages/admin/system",
+      "style": { "navigationBarTitleText": "系统数据管理" }
+    },
+    {
+      "path": "pages/admin/notices",
+      "style": { "navigationBarTitleText": "全局公告维护" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "家庭生活助手",
+    "navigationBarBackgroundColor": "#5E8068",
+    "backgroundColor": "#FAF8F3",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#8C9B8F",
+    "selectedColor": "#5E8068",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "首页" },
+      { "pagePath": "pages/items/items", "text": "物品" },
+      { "pagePath": "pages/todos/todos", "text": "待办" },
+      { "pagePath": "pages/ai/ai", "text": "AI助手" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
+  }
+}

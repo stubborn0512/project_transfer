@@ -1,0 +1,72 @@
+<template>
+  <view class="admin-login">
+    <view class="hero">
+      <view class="logo-circle">管</view>
+      <view class="title">管理控制台</view>
+      <view class="subtitle">管理员账号登录 · 与用户端权限隔离</view>
+    </view>
+    <view class="card form">
+      <input class="input" v-model="username" placeholder="管理员账号" />
+      <input class="input" v-model="password" password placeholder="密码" />
+      <button class="btn-primary" :disabled="loading" @click="onLogin">
+        {{ loading ? "登录中…" : "登 录" }}
+      </button>
+      <view class="back" @click="goUserLogin">返回用户端登录</view>
+    </view>
+  </view>
+</template>
+
+<script>
+import { apiLogin } from "../../api";
+import { setToken, saveUser, isLoggedIn, getUser } from "../../api/request";
+
+export default {
+  data() {
+    return { username: "", password: "", loading: false };
+  },
+  onShow() {
+    const u = getUser();
+    if (isLoggedIn() && u && u.role === "ADMIN") {
+      uni.navigateTo({ url: "/pages/admin/dashboard" });
+    }
+  },
+  methods: {
+    async onLogin() {
+      this.loading = true;
+      try {
+        const data = await apiLogin({ username: this.username.trim(), password: this.password });
+        if (data.user.role !== "ADMIN") {
+          uni.showToast({ title: "该账号不是管理员", icon: "none" });
+          return;
+        }
+        setToken(data.access_token);
+        saveUser(data.user);
+        uni.redirectTo({ url: "/pages/admin/dashboard" });
+      } catch (e) {
+      } finally {
+        this.loading = false;
+      }
+    },
+    goUserLogin() {
+      uni.navigateBack();
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+@import "../../styles/theme.scss";
+
+.admin-login {
+  min-height: 100vh; background: $color-bg; padding-top: 140rpx;
+}
+.hero { text-align: center; padding: 40rpx 0 70rpx; }
+.logo-circle {
+  width: 130rpx; height: 130rpx; line-height: 130rpx; margin: 0 auto 26rpx;
+  border-radius: 50%; background: $color-primary-dark; color: #fff; font-size: 58rpx;
+}
+.title { font-size: 42rpx; font-weight: 600; }
+.subtitle { margin-top: 14rpx; font-size: 24rpx; color: $color-text-sub; }
+.form { margin: 0 48rpx; display: flex; flex-direction: column; gap: 26rpx; }
+.back { text-align: center; color: $color-primary; font-size: 26rpx; }
+</style>

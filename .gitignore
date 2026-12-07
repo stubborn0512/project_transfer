@@ -45,3 +45,11 @@ temp/
 /具体功能.txt
 /需求分析文档.md
 /郑州经贸学院关于做好2027届本科毕业设计（论文）工作的通知.pdf
+
+# 运行时产物
+source/backups/
+source/backend/backups/
+source/backend/uploads/
+source/backend/server.log
+source/backend/test.png
+source/frontend/app/dev-h5.log

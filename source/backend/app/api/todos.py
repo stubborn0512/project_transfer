@@ -63,6 +63,16 @@ def get_own_todo_or_404(todo_id):
     return todo
 
 
+@bp.get("/categories")
+@login_required
+def list_todo_categories():
+    """待办分类列表（R3：注册时预置字典，用户端只读）"""
+    rows = (TodoCategory.query
+            .filter(TodoCategory.family_id == g.family_id, TodoCategory.deleted_at.is_(None))
+            .order_by(TodoCategory.sort_order.asc(), TodoCategory.id.asc()).all())
+    return ok({"list": [c.to_dict() for c in rows], "total": len(rows)})
+
+
 @bp.get("")
 @login_required
 def list_todos():

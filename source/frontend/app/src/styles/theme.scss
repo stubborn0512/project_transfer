@@ -1,0 +1,87 @@
+/**
+ * 主题设计系统【02-UI设计系统】：低饱和绿 + 米白，自然简约现代。
+ * 全局 scss 变量，页面通过 @import 引用或直接使用。
+ */
+$color-primary: #5E8068;      // 低饱和绿（主色）
+$color-primary-light: #7FA088; // 浅绿
+$color-primary-dark: #486653;  // 深绿
+$color-bg: #FAF8F3;            // 米白背景
+$color-card: #FFFFFF;          // 卡片（少量使用）
+$color-text: #3A423C;          // 主文字（墨绿灰）
+$color-text-sub: #8C9B8F;      // 次要文字
+$color-line: #E8E4DC;          // 分割线
+$color-danger: #C0655A;        // 逾期红（低饱和）
+$color-warn: #C99A5B;          // 临近黄（低饱和）
+$color-success: #5E8068;
+
+$radius: 16rpx;
+$radius-lg: 24rpx;
+$pad: 32rpx;
+
+.page {
+  min-height: 100vh;
+  background-color: $color-bg;
+  color: $color-text;
+  font-size: 28rpx;
+}
+
+.card {
+  background: $color-card;
+  border-radius: $radius-lg;
+  padding: $pad;
+  margin: 0 $pad 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+}
+
+.btn-primary {
+  background: $color-primary;
+  color: #fff;
+  border-radius: $radius;
+  font-size: 30rpx;
+  padding: 22rpx 0;
+  text-align: center;
+  border: none;
+  &.disabled { opacity: 0.5; }
+}
+
+.btn-ghost {
+  background: transparent;
+  color: $color-primary;
+  border: 1rpx solid $color-primary;
+  border-radius: $radius;
+  padding: 20rpx 0;
+  text-align: center;
+}
+
+.input {
+  background: #fff;
+  border: 1rpx solid $color-line;
+  border-radius: $radius;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(94, 128, 104, 0.12);
+  color: $color-primary;
+  &.warn { background: rgba(201, 154, 91, 0.15); color: $color-warn; }
+  &.danger { background: rgba(192, 101, 90, 0.12); color: $color-danger; }
+  &.plain { background: #F0EDE6; color: $color-text-sub; }
+}
+
+.section-title {
+  font-size: 26rpx;
+  color: $color-text-sub;
+  padding: 0 $pad 16rpx;
+}
+
+.empty {
+  text-align: center;
+  color: $color-text-sub;
+  padding: 80rpx 0;
+  font-size: 26rpx;
+}
