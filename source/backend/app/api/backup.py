@@ -210,6 +210,35 @@ def import_apply():
     with open(info["path"], "r", encoding="utf-8") as fh:
         backup_data = json.load(fh)
 
+    # 导入字段值校验（与手工录入同一标准）：空名称/负数量/非法状态直接拒绝整个导入
+    ITEM_STATUSES = ("IN_USE", "IDLE", "REPAIRING", "EXPIRED", "DISCARDED", "LOST")
+    TODO_STATUSES = ("PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
+    PRIORITIES = ("LOW", "MEDIUM", "HIGH", "URGENT")
+    for row in backup_data.get("items") or []:
+        if not (row.get("name") or "").strip():
+            raise BizError("BACKUP_INVALID", f"备份文件存在无名称物品（id={row.get('id')}），已中止导入")
+        if row.get("quantity") is not None:
+            try:
+                if int(row["quantity"]) < 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise BizError("BACKUP_INVALID", f"备份文件物品数量非法（id={row.get('id')}），已中止导入")
+        if row.get("status") is not None and row["status"] not in ITEM_STATUSES:
+            raise BizError("BACKUP_INVALID", f"备份文件物品状态非法（id={row.get('id')}），已中止导入")
+        if row.get("purchase_amount") is not None:
+            try:
+                if float(row["purchase_amount"]) < 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise BizError("BACKUP_INVALID", f"备份文件物品金额非法（id={row.get('id')}），已中止导入")
+    for row in backup_data.get("todos") or []:
+        if not (row.get("title") or "").strip():
+            raise BizError("BACKUP_INVALID", f"备份文件存在无标题待办（id={row.get('id')}），已中止导入")
+        if row.get("status") is not None and row["status"] not in TODO_STATUSES:
+            raise BizError("BACKUP_INVALID", f"备份文件待办状态非法（id={row.get('id')}），已中止导入")
+        if row.get("priority") is not None and row["priority"] not in PRIORITIES:
+            raise BizError("BACKUP_INVALID", f"备份文件待办优先级非法（id={row.get('id')}），已中止导入")
+
     imported, skipped = {"items": 0, "todos": 0, "history": 0}, {"items": 0, "todos": 0}
     existing_item_ids = {i.id for i in Item.query.filter(Item.family_id == g.family_id).all()}
     existing_todo_ids = {t.id for t in Todo.query.filter(Todo.family_id == g.family_id).all()}
