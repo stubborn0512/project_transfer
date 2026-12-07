@@ -2,6 +2,16 @@
 
 问答（F07）：POST /ai/chat、会话列表/消息/删除（Q12 按用户隔离）。
 录入（F08）：POST /ai/parse（只产出草稿，不写业务表）→ POST /ai/entry/confirm（确认后入库）。
+
+【交互裁决】前端页面流程为"解析 → 填入表单 → 用户逐项修改 → 统一保存"：
+- 页面解析后仅把字段填入新增表单，由普通创建接口（/items、/todos）统一入库，
+  并以 source=AI 标记来源；用户点击最终保存前不会创建任何业务数据。
+- /ai/entry/confirm 保留为程序化两阶段入库路径（归属/TTL/必填二次校验）。
+
+草稿（AiCaptureDraft）生命周期：
+- parse 成功即落库，status=PENDING，expires_at=当前时间+30分钟；
+- 每次 parse 惰性清理：将本人已过期的 PENDING 草稿批量置为 EXPIRED；
+- 状态机：PENDING →（confirm 成功）CONFIRMED /（超时）EXPIRED；记录留档不物理删除。
 """
 import datetime
 import json
@@ -307,6 +317,12 @@ def parse():
 
     schema = item_form_schema() if intent == "item" else todo_form_schema()
     target_type = "ITEM" if intent == "item" else "TODO"
+
+    # 惰性过期清理：本人超时未确认的 PENDING 草稿批量置为 EXPIRED
+    (AiCaptureDraft.query.filter_by(user_id=g.current_user.id, status="PENDING")
+     .filter(AiCaptureDraft.expires_at.isnot(None),
+             AiCaptureDraft.expires_at < datetime.datetime.now())
+     .update({"status": "EXPIRED"}, synchronize_session=False))
 
     draft = AiCaptureDraft(
         family_id=g.family_id, user_id=g.current_user.id, target_type=target_type,

@@ -1,29 +1,33 @@
 <template>
   <view class="page form-page">
-    <view class="section-title">AI 一句话录入</view>
-    <view class="card ai-card">
-      <view class="ai-row">
-        <view class="ai-input-wrap">
-          <app-icon name="sparkles" :size="32" color="primary" />
-          <input class="ai-input" v-model="aiText" placeholder="如：明天下午3点交电费，高优先级" />
+    <!-- AI 辅助录入（解析 → 填入表单 → 用户逐项修改 → 统一保存，解析不写库） -->
+    <template v-if="!isEdit">
+      <view class="section-title">AI 一句话录入</view>
+      <view class="card ai-card">
+        <view class="ai-row">
+          <view class="ai-input-wrap">
+            <app-icon name="sparkles" :size="32" color="primary" />
+            <input class="ai-input" v-model="aiText" placeholder="如：明天下午3点交电费，高优先级" />
+          </view>
+          <view class="ai-btn" @click="aiParse">解析</view>
         </view>
-        <view class="ai-btn" @click="aiParse">解析</view>
+        <view v-if="aiResult" class="ai-draft">
+          <view class="ai-draft-head">
+            <text>已填入 {{ aiResult.count }} 项（置信度 {{ aiResult.confidence ?? "—" }}）</text>
+            <text class="discard" @click="aiResult = null">收起</text>
+          </view>
+          <view class="ai-field" v-for="(v, k) in aiResult.display" :key="k">
+            <text class="f-label">{{ k }}</text>
+            <text class="f-value">{{ v === "" || v === null || v === undefined ? "未识别" : v }}</text>
+          </view>
+          <view v-if="aiResult.notes" class="ai-notes">AI 备注：{{ aiResult.notes }}</view>
+          <view v-if="aiResult.missing_fields.length" class="ai-missing">
+            必填缺失：{{ aiResult.missing_fields.join("、") }}，请在下方表单手动补填
+          </view>
+          <view class="ai-tip">解析结果已填入下方表单，可逐项修改；点击"保 存"后才会创建待办</view>
+        </view>
       </view>
-      <view v-if="aiDraft" class="ai-draft">
-        <view class="ai-draft-head">
-          <text>AI 解析结果（置信度 {{ aiDraft.confidence ?? "—" }}）</text>
-          <text class="discard" @click="aiDraft = null">放弃</text>
-        </view>
-        <view class="ai-field" v-for="(v, k) in aiDraft.fields" :key="k">
-          <text class="f-label">{{ aiDraft.field_meta.labels[k] || k }}</text>
-          <input class="f-input" v-model="aiDraft.fields[k]" />
-        </view>
-        <view v-if="aiDraft.missing_fields.length" class="ai-missing">
-          必填缺失：{{ aiDraft.missing_fields.join("、") }}
-        </view>
-        <button class="btn-primary" @click="aiConfirm">确认保存为待办</button>
-      </view>
-    </view>
+    </template>
 
     <view class="section-title">{{ isEdit ? "编辑待办" : "新建待办" }}</view>
     <view class="card form">
@@ -64,7 +68,7 @@
 </template>
 
 <script>
-import { apiTodo, apiCreateTodo, apiUpdateTodo, apiTodoCategories, apiAiParse, apiAiConfirm } from "../../api";
+import { apiTodo, apiCreateTodo, apiUpdateTodo, apiTodoCategories, apiAiParse } from "../../api";
 import { PRIORITY_TEXT } from "../../utils/format";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import { ensureUser } from "../../utils/auth";
@@ -77,7 +81,7 @@ export default {
       categories: [],
       form: { title: "", category_id: null, priority: "MEDIUM", due_at: "", description: "" },
       datePart: "", timePart: "12:00",
-      aiText: "", aiDraft: null,
+      aiText: "", aiDraft: null, aiResult: null, aiApplied: false,
       priorityText: PRIORITY_TEXT,
     };
   },
@@ -132,33 +136,90 @@ export default {
       this.timePart = e.detail.value;
       if (this.datePart) this.form.due_at = `${this.datePart} ${this.timePart}:00`;
     },
+    // ---------- AI 两阶段（解析 → 填表 → 用户修改 → 统一保存，解析不写库） ----------
     async aiParse() {
       if (!this.aiText.trim()) return uni.showToast({ title: "请输入一句话描述", icon: "none" });
       uni.showLoading({ title: "AI 解析中" });
       try {
-        this.aiDraft = await apiAiParse({ text: this.aiText.trim(), expected_type: "todo" });
+        const draft = await apiAiParse({ text: this.aiText.trim(), expected_type: "todo" });
+        this.applyAiResult(draft);
       } catch (e) {
+        // 解析失败：保留用户已填内容，可手动录入
       } finally {
         uni.hideLoading();
       }
     },
-    async aiConfirm() {
-      try {
-        const data = await apiAiConfirm({ draft_id: this.aiDraft.draft_id, payload: this.aiDraft.fields, target: "todo" });
-        uni.showToast({ title: "已保存入库", icon: "success" });
-        this.aiDraft = null;
-        this.aiText = "";
-        setTimeout(() => uni.switchTab({ url: "/pages/todos/todos" }), 800);
-      } catch (e) {}
+    formIsDirty() {
+      return !!(this.form.title || this.form.description || this.form.due_at)
+        || this.form.category_id !== null || this.form.priority !== "MEDIUM";
+    },
+    applyAiResult(draft) {
+      const f = draft.fields || {};
+      const str = (v) => (v === null || v === undefined ? "" : String(v).trim());
+      const doApply = (overwrite) => {
+        const filled = [];
+        const title = str(f.title);
+        if (title && (overwrite || !this.form.title)) {
+          this.form.title = title.slice(0, 200); filled.push("title");
+        }
+        const desc = str(f.description);
+        if (desc && (overwrite || !this.form.description)) {
+          this.form.description = desc; filled.push("description");
+        }
+        if (["LOW", "MEDIUM", "HIGH", "URGENT"].includes(f.priority)
+            && (overwrite || this.form.priority === "MEDIUM")) {
+          this.form.priority = f.priority; filled.push("priority");
+        }
+        // 截止时间：ISO → 日期/时刻拆分填入选择器，非法值忽略不阻断
+        if (f.due_at && (overwrite || !this.form.due_at)) {
+          const s = String(f.due_at);
+          const d = s.slice(0, 10);
+          const t = s.slice(11, 16) || "12:00";
+          this.datePart = d; this.timePart = t;
+          this.form.due_at = `${d} ${t}:00`;
+          filled.push("due_at");
+        }
+        // category 名称 → category_id；映射失败不阻断
+        if (str(f.category) && (overwrite || this.form.category_id === null)) {
+          const c = this.categories.find((x) => x.name === str(f.category));
+          if (c) { this.form.category_id = c.id; filled.push("category_id"); }
+          else uni.showToast({ title: `分类「${str(f.category)}」未匹配，请手动选择`, icon: "none" });
+        }
+        this.aiApplied = filled.length > 0;
+        this.aiResult = {
+          count: filled.length, confidence: draft.confidence, notes: draft.notes,
+          missing_fields: draft.missing_fields || [],
+          display: {
+            "标题": title, "分类": str(f.category), "优先级": f.priority || "",
+            "截止时间": f.due_at ? str(f.due_at).replace("T", " ") : "", "备注": desc,
+          },
+        };
+        if (filled.length) uni.showToast({ title: `已填入 ${filled.length} 项，请核对后保存`, icon: "none" });
+        else uni.showToast({ title: "AI 未识别到可填字段，请手动录入", icon: "none" });
+      };
+      // 再次解析覆盖策略：表单已有输入时必须明确确认
+      if (this.formIsDirty()) {
+        uni.showModal({
+          title: "覆盖确认",
+          content: "表单中已有填写内容。点「确定」AI 结果将覆盖这些字段；点「取消」仅填入空白字段。",
+          success: (res) => doApply(!!res.confirm),
+        });
+      } else {
+        doApply(true);
+      }
+      this.aiText = "";
     },
     async onSave() {
       if (!this.form.title.trim()) return uni.showToast({ title: "标题必填", icon: "none" });
       this.saving = true;
+      // 统一入库路径：AI 解析与手动录入共用普通创建接口
+      const payload = { ...this.form, source: this.aiApplied ? "AI" : "MANUAL" };
       try {
         if (this.isEdit) {
           await apiUpdateTodo(this.id, this.form);
         } else {
-          await apiCreateTodo(this.form);
+          await apiCreateTodo(payload);
+          this.aiApplied = false;
         }
         uni.showToast({ title: "已保存", icon: "success" });
         setTimeout(() => uni.navigateBack(), 600);
@@ -193,7 +254,10 @@ export default {
   display: flex; align-items: center; gap: 16rpx; padding: 12rpx 0;
   .f-label { width: 200rpx; }
   .f-input { border: 1rpx solid $color-line; border-radius: $radius; padding: 12rpx 20rpx; }
+  .f-value { color: $color-text; font-size: $fs-sub; word-break: break-all; }
 }
+.ai-notes { color: $color-text-sub; font-size: $fs-caption; padding: 8rpx 0; }
+.ai-tip { color: $color-primary; font-size: $fs-caption; padding-top: 8rpx; }
 .ai-missing { color: $color-warn; font-size: $fs-caption; padding: 12rpx 0; }
 
 .picker-text {
