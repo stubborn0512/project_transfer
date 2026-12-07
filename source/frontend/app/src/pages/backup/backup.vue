@@ -51,6 +51,7 @@
 <script>
 import { apiBackupExport, apiBackupPreview, apiBackupApply } from "../../api";
 import config from "../../config";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   data() {

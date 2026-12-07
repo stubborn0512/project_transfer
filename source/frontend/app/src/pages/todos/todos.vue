@@ -45,6 +45,7 @@ import { apiTodos, apiCompleteTodo, apiDeleteTodo } from "../../api";
 import { formatDate, PRIORITY_TEXT, PRIORITY_CLASS, TODO_STATUS_TEXT } from "../../utils/format";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import EmptyState from "../../components/empty-state/empty-state.vue";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { AppIcon, EmptyState },

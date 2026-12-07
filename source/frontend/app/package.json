@@ -62,6 +62,7 @@
     "@dcloudio/uni-stacktracey": "3.0.0-5030420261029002",
     "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
     "@vue/runtime-core": "^3.4.21",
+    "puppeteer-core": "^26.0.0",
     "rollup": "4.14.3",
     "sass": "^1.108.2",
     "vite": "5.2.8"

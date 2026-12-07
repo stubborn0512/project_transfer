@@ -1,0 +1,23 @@
+{
+  "user": "m3h5_462129",
+  "shots": [
+    "01-login.png",
+    "02-home.png",
+    "03-items.png",
+    "04-todos.png",
+    "05-ai.png",
+    "06-profile.png",
+    "07-stats.png",
+    "08-history.png",
+    "09-reminders.png",
+    "10-backup.png",
+    "11-item-form.png",
+    "12-todo-form.png",
+    "13-admin-dashboard.png",
+    "14-admin-users.png",
+    "15-admin-categories.png",
+    "16-admin-notices.png",
+    "17-admin-system.png"
+  ],
+  "consoleErrors": []
+}

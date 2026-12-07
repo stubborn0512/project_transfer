@@ -97,6 +97,7 @@
 import { apiItem, apiCreateItem, apiUpdateItem, apiCategories, apiAiParse, apiAiConfirm, apiUploadImage } from "../../api";
 import config from "../../config";
 import AppIcon from "../../components/app-icon/app-icon.vue";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { AppIcon },

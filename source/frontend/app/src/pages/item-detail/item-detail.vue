@@ -92,6 +92,7 @@ import PromptForm from "../../components/prompt-form/prompt-form.vue";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import EmptyState from "../../components/empty-state/empty-state.vue";
 import config from "../../config";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { PromptForm, AppIcon, EmptyState },

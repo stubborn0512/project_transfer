@@ -88,6 +88,7 @@ import { request } from "../../api/request";
 import { getUser, saveUser, clearAuth } from "../../api/request";
 import PromptForm from "../../components/prompt-form/prompt-form.vue";
 import AppIcon from "../../components/app-icon/app-icon.vue";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { PromptForm, AppIcon },

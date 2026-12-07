@@ -37,6 +37,7 @@
 import { apiHistory } from "../../api";
 import { formatDate, formatMoney, RECORD_TYPE_TEXT } from "../../utils/format";
 import EmptyState from "../../components/empty-state/empty-state.vue";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { EmptyState },

@@ -67,6 +67,7 @@
 import { apiTodo, apiCreateTodo, apiUpdateTodo, apiTodoCategories, apiAiParse, apiAiConfirm } from "../../api";
 import { PRIORITY_TEXT } from "../../utils/format";
 import AppIcon from "../../components/app-icon/app-icon.vue";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { AppIcon },

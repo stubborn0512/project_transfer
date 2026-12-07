@@ -37,6 +37,7 @@ import { apiReminders, apiMarkRead } from "../../api";
 import { formatDate, REMINDER_TYPE_TEXT } from "../../utils/format";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import EmptyState from "../../components/empty-state/empty-state.vue";
+import { ensureUser } from "../../utils/auth";
 
 export default {
   components: { AppIcon, EmptyState },
