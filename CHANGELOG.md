@@ -214,3 +214,36 @@
 **修复**
 - 真机键盘不弹出（box-sizing）、管理员家庭空间三处隔离、备份导入字段校验、
   12 页 ensureUser import 缺失、BASE_URL 多端配置
+
+---
+
+## v0.6.0 — 2026-12-07 — 功能完善专项：支出统计/AI填表/图片链路/家庭空间/配置安全
+
+**类型**：缺陷修复 + 交互改造 + 安全加固
+
+**修复**
+- 管理员重置密码：临时密码由随机串改为固定 `123456`（随机串真机转抄易错导致登录失败）（09851dd）
+- 删除物品后支出金额不变：支出统计口径为 history_record(PURCHASE)，现删除物品联动软删其购买历史、恢复物品精确还原；存量已删物品的 3 条历史已补齐联动（bb10da8）
+
+**改造（AI 辅助录入两阶段语义纠正，bc1c683）**
+- 物品/待办表单：AI 解析结果**填入主表单**而非直接调确认接口入库；用户逐项修改后走统一"保存"按钮（普通创建接口，source=AI）
+- category 名称→category_id 映射；日期归一 YYYY-MM-DD、金额/数量数值化，杜绝 422/500
+- 再次解析时表单已有输入→弹窗明确覆盖策略（覆盖 / 仅填空白）
+- AI 未识别字段保持空白/默认；image_url 永不被 AI 触碰；解析失败保留已填内容
+- 编辑模式隐藏 AI 区；后端 /ai/parse 惰性清理过期 PENDING 草稿（生命周期 PENDING→CONFIRMED/EXPIRED）
+
+**新增（家庭空间轻量管理，216ec85）**
+- 后端 PATCH /users/me/space：仅 name/description，owner 不可变，ADMIN 403（实测）
+- 前端 space.vue 详情页（名称/创建时间/状态/物品数/待办数/编辑）+ 个人中心入口
+
+**加固（图片链路 eba02bb + 配置安全 4eef905）**
+- 更换图片清理旧上传文件（引用保护，防无主文件）；图片响应 Cache-Control + nosniff
+- 后端生产启动强制校验 SECRET_KEY/JWT_SECRET_KEY/DB_PASSWORD 环境变量
+- 前端 LAN_HOST/PROD_API/DEFAULT_MODE 移入 .env；构建期占位域名/缺配置拦截（实测生效）；仓库确认无 .env 被跟踪
+
+**测试**
+- acceptance_m1 105/105、acceptance_m2 51/51、H5 E2E 17 页 0 控制台错误
+- 真实 API 回归：支出联动（建/删/恢复）、AI 解析不写库、图片上传/穿越/超限/换图/重启、空间权限
+- 多端构建：build:h5 ✅ / build:mp-weixin ✅ / uni build -p app-android 资源包 ✅（APK 需 HBuilderX，未打包）
+
+**提交链**：`09851dd → bb10da8 → bc1c683 → eba02bb → 216ec85 → 4eef905 → 5fcecd5`（均推送 origin/work）

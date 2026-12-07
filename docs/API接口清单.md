@@ -78,6 +78,7 @@
 | `GET` | `/api/v1/todos/categories` |
 | `PATCH` | `/api/v1/users/me` |
 | `GET` | `/api/v1/users/me/space` |
+| `PATCH` | `/api/v1/users/me/space` |
 
 ## 错误码（节选）
 
