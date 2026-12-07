@@ -87,9 +87,9 @@
 | 项 | 值 |
 |---|---|
 | 分支 | `work` |
-| 最近提交 | 见 `CHANGELOG.md` |
+| 最近提交 | `cbd3bac`（S0 规则修正：系统交付为第一优先级） |
 | 远程仓库 | https://github.com/stubborn0512/project_transfer （**Private**） |
-| 推送状态 | 见 CHANGELOG 各版本条目 |
+| 推送状态 | ✅ `ff1f476..cbd3bac work -> work`（2026-12-07） |
 
 ## 六、已知风险
 
