@@ -137,8 +137,12 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
+/* H5 下 100vh 含导航栏与 TabBar，需扣除 --window-top/--window-bottom，
+   否则底部输入栏会被 TabBar 遮挡（小程序无这两个变量，回退 0 即为正确值） */
 .ai-page {
-  height: 100vh; display: flex; flex-direction: column; background: $color-bg;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
+  min-height: 0; /* 覆盖 .page 的 min-height:100vh，否则高度被撑回全屏导致输入栏被 TabBar 遮挡 */
+  display: flex; flex-direction: column; background: $color-bg;
 }
 .top-bar {
   display: flex; justify-content: space-between; padding: 20rpx $pad;
@@ -171,8 +175,9 @@ export default {
   margin-top: 10rpx; font-size: 20rpx; color: $color-text-sub; max-width: 80%;
 }
 .input-bar {
-  display: flex; gap: 16rpx; padding: 20rpx $pad 40rpx;
+  display: flex; gap: 16rpx; padding: 20rpx $pad 24rpx;
   background: $color-bg; border-top: 1rpx solid $color-line;
+  flex-shrink: 0;
 }
 .chat-input { flex: 1; }
 .send-btn {

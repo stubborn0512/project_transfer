@@ -132,3 +132,21 @@
 - 提醒幂等：连续 3 次全量扫描，活跃提醒数 4→4→4，无新增
 - 数据修复：`reminder_bak_20261207` 备份表留档；重复提醒合并后未读 43→1
 
+
+## v0.2.3 — 2026-12-07 — 逐页回归发现并修复 AI 页遮挡与 AI 录入无法入库
+
+**背景**：首页修复后，用 Chrome 对用户端 12 页 + 管理端 5 页做逐页真实回归（接口状态码、页面文案、截图），并对写操作做真实点击验证。
+
+**发现的真实缺陷**
+1. **AI 助手页输入框与"发送"按钮被 TabBar 完全遮挡（H5）**：`.ai-page` 用 `height:100vh`，H5 中 100vh 含导航栏(44px)+TabBar(50px)，页面被撑到 950px，输入栏落在 y=933 的 TabBar 区域内，`elementFromPoint` 命中的是"我的"标签，用户点击发送会直接切页，实际无法输入/发送。修复：高度改 `calc(100vh - var(--window-top) - var(--window-bottom))`，并补 `min-height:0` 覆盖 `.page{min-height:100vh}`；输入栏 `flex-shrink:0`。
+2. **悬浮"+"按钮压住 TabBar**：`bottom:60rpx` 未扣 TabBar，改为 `calc(60rpx + var(--window-bottom))`（items/todos 两页）。
+3. **AI 辅助录入永远入库失败**：前端取 `aiDraft.id`，后端 parse 返回字段为 `draft_id`，导致 `/ai/entry/confirm` 收到 `draft_id: undefined` → 422「缺少 draft_id」。修复 item-form / todo-form 取值字段。
+
+**回归结果（真实浏览器 + 真实数据库）**
+- 用户端 12 页逐页：接口失败 0、控制台错误 0、无错误文案
+- 管理端 5 页逐页：接口失败 0，控制台/分类/系统/公告均渲染真实数据
+- 写操作真实执行：AI 问答→真实回答"3 件物品"含来源标注；AI 解析→确认入库 `POST /ai/entry/confirm 201` 并跳转详情 id=4（大米/2袋/¥45/有效期2027-12-05/购买记录已写）；手工新建物品 `POST /items 201`；待办 AI 录入确认 201；待办完成 `PATCH /todos/2/complete 200` 且勾选态变更；提醒"已处理" `PATCH /reminders/53/read 200`；管理端分类新增 201、全库备份 201
+- 首页流程回归仍全绿（登录→首页→刷新→退出，apiFailures=[]、consoleErrors=[]）
+- `npm run build:h5` 构建通过
+
+**说明**：测试期间创建的临时分类已删除；`testuser1` 空间内留有回归用物品/待办数据。

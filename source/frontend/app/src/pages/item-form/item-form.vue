@@ -163,7 +163,7 @@ export default {
     },
     async aiConfirm() {
       try {
-        const data = await apiAiConfirm({ draft_id: this.aiDraft.id, payload: this.aiDraft.fields, target: "item" });
+        const data = await apiAiConfirm({ draft_id: this.aiDraft.draft_id, payload: this.aiDraft.fields, target: "item" });
         uni.showToast({ title: "已保存入库", icon: "success" });
         this.aiDraft = null;
         this.aiText = "";

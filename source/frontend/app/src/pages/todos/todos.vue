@@ -137,7 +137,9 @@ export default {
   border: 1rpx solid $color-danger; border-radius: 999rpx;
 }
 .fab {
-  position: fixed; right: 40rpx; bottom: 60rpx; width: 108rpx; height: 108rpx;
+  position: fixed; right: 40rpx;
+  bottom: calc(60rpx + var(--window-bottom, 0px));
+  width: 108rpx; height: 108rpx;
   line-height: 100rpx; text-align: center; background: $color-primary; color: #fff;
   border-radius: 50%; font-size: 56rpx; box-shadow: 0 8rpx 24rpx rgba(94, 128, 104, 0.35);
 }
