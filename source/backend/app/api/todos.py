@@ -95,7 +95,8 @@ def list_todos():
         query = query.filter(Todo.due_at <= d)
 
     # 按时间顺序展示【开题报告】：未完成在前按截止时间，已完成按完成时间倒序
-    query = query.order_by(Todo.status.asc(), Todo.due_at.asc().nullslast(),
+    # MySQL 不支持 NULLS LAST，用布尔位排序模拟：due_at IS NULL 为 1 的记录排后
+    query = query.order_by(Todo.status.asc(), Todo.due_at.is_(None), Todo.due_at.asc(),
                            Todo.created_at.desc())
     return ok(paginate_query(query, args, _serialize))
 
@@ -140,9 +141,8 @@ def get_todo(todo_id):
 def update_todo(todo_id):
     todo = get_own_todo_or_404(todo_id)
     data = request.get_json(silent=True) or {}
-    raw = request.get_json(silent=True) or {}
-    if "category_id" in raw:
-        cat_id = raw["category_id"]
+    if "category_id" in data:
+        cat_id = data["category_id"]
         if cat_id in (None, "", 0):
             todo.category_id = None
         else:
@@ -153,7 +153,6 @@ def update_todo(todo_id):
 
     _apply_fields(todo, data)
     todo.updated_by = g.current_user.id
-    from app.services.reminder_service import cancel_reminders
     if "due_at" in data or "title" in data:
         cancel_reminders(g.family_id, "TODO", todo.id)
         if todo.status != "COMPLETED":

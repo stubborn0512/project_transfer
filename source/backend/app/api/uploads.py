@@ -25,6 +25,17 @@ def upload_image():
     f.seek(0)
     if size > current_app.config["UPLOAD_MAX_SIZE"]:
         raise BizError("VALIDATION_FAILED", "图片不能超过 5MB")
+    # 校验文件头，防止改扩展名上传任意文件（jpg/png/webp）
+    head = f.read(12)
+    f.seek(0)
+    valid = {
+        "jpg": head.startswith(b"\xff\xd8\xff"),
+        "jpeg": head.startswith(b"\xff\xd8\xff"),
+        "png": head.startswith(b"\x89PNG\r\n\x1a\n"),
+        "webp": head[:4] == b"RIFF" and head[8:12] == b"WEBP",
+    }.get(ext, False)
+    if not valid:
+        raise BizError("VALIDATION_FAILED", "图片内容与扩展名不匹配")
 
     upload_dir = current_app.config["UPLOAD_DIR"]
     os.makedirs(upload_dir, exist_ok=True)

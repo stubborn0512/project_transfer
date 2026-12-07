@@ -14,17 +14,25 @@ def _config_lead_days(family_id, reminder_type, default=1):
 
 
 def generate_reminder(family_id, business_type, business_id, reminder_type, title,
-                      remind_at, source="MANUAL", created_by=None, commit=False):
-    """幂等生成站内提醒：按 family_id+business+type+remind_at 去重【04分册1.6-4】"""
+                      remind_at, source="MANUAL", created_by=None, commit=False,
+                      cycle_at=None):
+    """幂等生成站内提醒【04分册1.6-4】。
+
+    去重键使用业务周期时间 cycle_at（如到期日/截止日），不能用被夹到"当前时刻"的
+    remind_at —— 否则每次扫描都会生成一条新提醒。
+    """
+    if cycle_at is None:
+        cycle_at = remind_at
     exists = Reminder.query.filter_by(family_id=family_id, business_type=business_type,
                                       business_id=business_id, reminder_type=reminder_type,
-                                      remind_at=remind_at, deleted_at=None).first()
+                                      next_remind_at=cycle_at, deleted_at=None).filter(
+        Reminder.status.in_(["PENDING", "SENT", "DONE"])).first()
     if exists:
         return exists
     reminder = Reminder(family_id=family_id, business_type=business_type,
                         business_id=business_id, reminder_type=reminder_type,
-                        title=title, remind_at=remind_at, channel="IN_APP",
-                        source=source, created_by=created_by)
+                        title=title, remind_at=remind_at, next_remind_at=cycle_at,
+                        channel="IN_APP", source=source, created_by=created_by)
     db.session.add(reminder)
     if commit:
         db.session.commit()
@@ -39,30 +47,30 @@ def generate_item_reminders(item, source="MANUAL", created_by=None, commit=False
     # 有效期提醒
     if item.expiry_date:
         lead = _config_lead_days(item.family_id, "ITEM_EXPIRY", 7)
-        remind_at = datetime.datetime.combine(
+        cycle_at = datetime.datetime.combine(
             item.expiry_date - datetime.timedelta(days=lead), datetime.time.min)
-        if remind_at < base:
-            remind_at = base
+        remind_at = max(cycle_at, base)
         generate_reminder(item.family_id, "ITEM", item.id, "ITEM_EXPIRY",
-                          f"物品「{item.name}」有效期将至", remind_at, source, created_by, commit)
+                          f"物品「{item.name}」有效期将至", remind_at, source, created_by, commit,
+                          cycle_at=cycle_at)
     # 保修到期提醒
     if item.warranty_end_date:
         lead = _config_lead_days(item.family_id, "WARRANTY_EXPIRY", 30)
-        remind_at = datetime.datetime.combine(
+        cycle_at = datetime.datetime.combine(
             item.warranty_end_date - datetime.timedelta(days=lead), datetime.time.min)
-        if remind_at < base:
-            remind_at = base
+        remind_at = max(cycle_at, base)
         generate_reminder(item.family_id, "ITEM", item.id, "WARRANTY_EXPIRY",
-                          f"物品「{item.name}」保修即将到期", remind_at, source, created_by, commit)
+                          f"物品「{item.name}」保修即将到期", remind_at, source, created_by, commit,
+                          cycle_at=cycle_at)
     # 耗材更换提醒（Q6 耗材为物品属性）
     if item.is_consumable and item.next_replace_date:
         lead = _config_lead_days(item.family_id, "CONSUMABLE_REPLACE", 3)
-        remind_at = datetime.datetime.combine(
+        cycle_at = datetime.datetime.combine(
             item.next_replace_date - datetime.timedelta(days=lead), datetime.time.min)
-        if remind_at < base:
-            remind_at = base
+        remind_at = max(cycle_at, base)
         generate_reminder(item.family_id, "ITEM", item.id, "CONSUMABLE_REPLACE",
-                          f"耗材「{item.name}」建议更换", remind_at, source, created_by, commit)
+                          f"耗材「{item.name}」建议更换", remind_at, source, created_by, commit,
+                          cycle_at=cycle_at)
 
 
 def generate_todo_reminder(todo, source="MANUAL", created_by=None, commit=False):
@@ -70,12 +78,11 @@ def generate_todo_reminder(todo, source="MANUAL", created_by=None, commit=False)
     if todo.deleted_at is not None or not todo.due_at:
         return
     lead = _config_lead_days(todo.family_id, "TODO_DUE", 1)
-    remind_at = todo.due_at - datetime.timedelta(days=lead)
-    base = datetime.datetime.now()
-    if remind_at < base:
-        remind_at = base
+    cycle_at = todo.due_at - datetime.timedelta(days=lead)
+    remind_at = max(cycle_at, datetime.datetime.now())
     generate_reminder(todo.family_id, "TODO", todo.id, "TODO_DUE",
-                      f"待办「{todo.title}」即将到期", remind_at, source, created_by, commit)
+                      f"待办「{todo.title}」即将到期", remind_at, source, created_by, commit,
+                      cycle_at=cycle_at)
 
 
 def cancel_reminders(family_id, business_type, business_id, commit=False):

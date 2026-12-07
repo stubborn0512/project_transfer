@@ -2,12 +2,13 @@
 import logging
 from datetime import datetime
 
+import time
+
 from flask import Flask, g, jsonify, request
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
-from app.common.auth import decode_token
-from app.common.response import BizError, make_trace_id
+from app.common.response import BizError, make_trace_id, request_trace_id
 from app.extensions import db
 
 
@@ -23,15 +24,30 @@ def create_app(config_object="config.Config"):
     @app.before_request
     def _inject_trace():
         g.trace_id = request.headers.get("X-Trace-Id") or make_trace_id()
+        g.request_started = time.perf_counter()
+
+    @app.after_request
+    def _log_request(response):
+        """开发环境日志：trace_id + 路径 + 状态码 + 耗时，便于前端报障时对照。"""
+        elapsed = int((time.perf_counter() - getattr(g, "request_started", time.perf_counter())) * 1000)
+        tid = request_trace_id()
+        response.headers["X-Trace-Id"] = tid
+        app.logger.info("trace_id=%s method=%s path=%s status=%s duration_ms=%s",
+                        tid, request.method, request.full_path.rstrip("?"),
+                        response.status_code, elapsed)
+        return response
 
     # 统一响应信封与错误处理【04分册1.4】
     @app.errorhandler(BizError)
     def _handle_biz(e):
+        if e.http_status >= 500:
+            app.logger.error("trace_id=%s method=%s path=%s biz_error=%s message=%s",
+                             request_trace_id(), request.method, request.path, e.code, e.message)
         return jsonify({
             "code": e.code,
             "message": e.message,
             "data": e.data,
-            "trace_id": getattr(g, "trace_id", make_trace_id()),
+            "trace_id": request_trace_id(),
             "timestamp": int(datetime.now().timestamp()),
         }), e.http_status
 
@@ -44,7 +60,9 @@ def create_app(config_object="config.Config"):
 
     @app.errorhandler(Exception)
     def _handle_unexpected(e):
-        app.logger.exception("未处理异常: %s", e)
+        app.logger.exception("未处理异常 trace_id=%s method=%s path=%s",
+                             request_trace_id(), request.method, request.path)
+        db.session.rollback()
         biz = BizError("INTERNAL_ERROR")
         return _handle_biz(biz)
 

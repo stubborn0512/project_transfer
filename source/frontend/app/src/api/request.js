@@ -35,41 +35,71 @@ export function isLoggedIn() {
   return !!getToken();
 }
 
+function makeTraceId() {
+  return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
+}
+
+/** 开发排障：控制台输出失败接口、状态码、响应体与 trace_id（不记录 Token） */
+function logApiFailure(fullUrl, method, status, body) {
+  if (typeof console === "undefined" || !console.error) return;
+  console.error(`[API失败] ${method} ${fullUrl}`, {
+    status,
+    code: body && body.code,
+    message: body && body.message,
+    trace_id: body && body.trace_id,
+    response: body,
+  });
+}
+
+function asError(body, status, fullUrl, method) {
+  const err = body && typeof body === "object" ? body : { message: String(body || "请求失败") };
+  err.statusCode = status;
+  err.url = fullUrl;
+  err.method = method;
+  err.trace_id = body && body.trace_id;
+  return err;
+}
+
 export function request(options) {
   const { url, method = "GET", data, silent = false } = options;
+  const fullUrl = config.BASE_URL + url;
+  const traceId = makeTraceId();
   return new Promise((resolve, reject) => {
     uni.request({
-      url: config.BASE_URL + url,
+      url: fullUrl,
       method,
       data,
       timeout: 15000,
       header: {
         "Content-Type": "application/json",
+        "X-Trace-Id": traceId,
         Authorization: getToken() ? `Bearer ${getToken()}` : "",
       },
       success: (res) => {
         const body = res.data || {};
         if (res.statusCode >= 200 && res.statusCode < 300 && body.code === 0) {
           resolve(body.data);
-        } else if (res.statusCode === 401 || body.code === 2001 || body.code === 2002) {
+          return;
+        }
+        logApiFailure(fullUrl, method, res.statusCode, body);
+        const err = asError(body, res.statusCode, fullUrl, method);
+        if (res.statusCode === 401 || body.code === 2001 || body.code === 2002) {
           clearAuth();
           if (!silent) {
             uni.showToast({ title: body.message || "请先登录", icon: "none" });
             setTimeout(() => uni.reLaunch({ url: "/pages/login/login" }), 800);
           }
-          reject(body);
-        } else {
-          if (!silent) {
-            uni.showToast({ title: body.message || "请求失败", icon: "none" });
-          }
-          reject(body);
+        } else if (!silent) {
+          uni.showToast({ title: body.message || "请求失败", icon: "none" });
         }
+        reject(err);
       },
-      fail: (err) => {
+      fail: (raw) => {
+        logApiFailure(fullUrl, method, 0, raw);
         if (!silent) {
           uni.showToast({ title: "网络异常，请确认后端服务已启动", icon: "none" });
         }
-        reject(err);
+        reject(asError(raw, 0, fullUrl, method));
       },
     });
   });

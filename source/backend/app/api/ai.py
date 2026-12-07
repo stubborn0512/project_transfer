@@ -200,7 +200,8 @@ def list_conversations():
     query = (AiChatSession.query
              .filter(AiChatSession.user_id == g.current_user.id,
                      AiChatSession.status == "ACTIVE", AiChatSession.deleted_at.is_(None))
-             .order_by(AiChatSession.last_message_at.desc().nullslast()))
+             .order_by(AiChatSession.last_message_at.is_(None),
+                      AiChatSession.last_message_at.desc()))
     return ok(paginate_query(query, args, lambda s: s.to_dict()))
 
 

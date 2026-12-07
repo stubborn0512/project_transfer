@@ -2,9 +2,20 @@
 import time
 import uuid
 
+from flask import g, has_request_context
+
 
 def make_trace_id():
     return uuid.uuid4().hex[:32]
+
+
+def request_trace_id():
+    """请求内统一 trace_id：响应体、响应头与日志必须一致。"""
+    if has_request_context():
+        tid = getattr(g, "trace_id", None)
+        if tid:
+            return tid
+    return make_trace_id()
 
 
 def ok(data=None, message="ok", http_status=200):
@@ -13,7 +24,7 @@ def ok(data=None, message="ok", http_status=200):
         "code": 0,
         "message": message,
         "data": data,
-        "trace_id": make_trace_id(),
+        "trace_id": request_trace_id(),
         "timestamp": int(time.time()),
     }
     return body, http_status
@@ -67,9 +78,9 @@ def paginate_query(query, args, serializer):
     sort = args.get("sort")  # 形如 created_at:desc
     if sort and ":" in sort:
         field, direction = sort.split(":", 1)
-        column = getattr(query.column_descriptions[0]["type"], "__class__", None)
         entity = query.column_descriptions[0]["entity"]
-        col = getattr(entity, field, None)
+        # 仅允许真实表字段，避免 getattr 命中方法/关系导致 500 或越权排序
+        col = entity.__table__.columns.get(field) if hasattr(entity, "__table__") else None
         if col is not None:
             query = query.order_by(col.desc() if direction == "desc" else col.asc())
 

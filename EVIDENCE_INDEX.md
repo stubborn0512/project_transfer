@@ -60,3 +60,13 @@
 | 冒烟测试 | CHANGELOG v0.2.0 实测清单 | API 全链路 15 项真实执行通过 |
 | 种子数据 | source/backend/seed.py | admin/admin123，全局分类 11 条 |
 | AI 真实调用测试 | CHANGELOG v0.2.1 | chat/parse/confirm 三阶段实测，DeepSeek 真实响应 |
+
+## 2026-12-07 首页故障修复证据
+
+| 证据 | 位置 | 说明 |
+|---|---|---|
+| Chrome 首页截图 | `08_审核记录/evidence/20261207_首页修复后.png` | 登录后真实渲染：统计/公告/待办/快捷入口 |
+| 后端请求日志 | `source/backend/server.log` | 每条含 trace_id/method/path/status/duration_ms |
+| 故障 trace | trace_id `479555590cf8432bbef55785e76a5243` | `/todos` SQL 1064 NULLS LAST |
+| 浏览器回归结果 | CHANGELOG v0.2.2 | 登录→首页→刷新→退出，API 失败 0、console 错误 0 |
+| 提醒幂等验证 | CHANGELOG v0.2.2 | 连续 3 次扫描活跃数不增长 |

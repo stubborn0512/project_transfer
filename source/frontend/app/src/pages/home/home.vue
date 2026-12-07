@@ -11,6 +11,9 @@
         <view v-if="unread > 0" class="badge">{{ unread > 99 ? "99+" : unread }}</view>
       </view>
     </view>
+    <view v-if="errors.unread" class="inline-error" @click="loadUnread">
+      角标加载失败，点击重试（{{ errorText(errors.unread) }}）
+    </view>
 
     <!-- 全局公告 -->
     <view v-if="topNotice" class="notice-bar" @click="showNoticeDetail">
@@ -19,30 +22,42 @@
       </text>
       <text class="notice-title">{{ topNotice.title }}</text>
     </view>
+    <view v-else-if="errors.notice" class="module-error" @click="loadNotices">
+      公告加载失败，点击重试（{{ errorText(errors.notice) }}）
+    </view>
 
     <!-- 统计概览 -->
-    <view class="card stats-grid">
+    <view v-if="errors.stats" class="module-error" @click="loadStats">
+      统计加载失败，点击重试（{{ errorText(errors.stats) }}）
+    </view>
+    <view v-else class="card stats-grid">
       <view class="stat" @click="goItems">
-        <view class="num">{{ overview.item_total || 0 }}</view>
+        <view class="num">{{ loading.stats ? "…" : (overview.item_total || 0) }}</view>
         <view class="label">物品</view>
       </view>
       <view class="stat" @click="goReminders">
-        <view class="num warn-num">{{ overview.expiring_soon || 0 }}</view>
+        <view class="num warn-num">{{ loading.stats ? "…" : (overview.expiring_soon || 0) }}</view>
         <view class="label">临期</view>
       </view>
       <view class="stat" @click="goStats">
-        <view class="num">{{ overview.month_expense || 0 }}</view>
+        <view class="num">{{ loading.stats ? "…" : (overview.month_expense || 0) }}</view>
         <view class="label">本月支出(元)</view>
       </view>
       <view class="stat" @click="goTodos">
-        <view class="num">{{ overview.todo_pending || 0 }}</view>
+        <view class="num">{{ loading.stats ? "…" : (overview.todo_pending || 0) }}</view>
         <view class="label">待办</view>
       </view>
     </view>
 
     <!-- 今日待办 -->
     <view class="section-title">待办概览</view>
-    <view class="card" v-if="todayTodos.length">
+    <view class="card module-error" v-if="errors.todos" @click="loadTodos">
+      待办加载失败，点击重试（{{ errorText(errors.todos) }}）
+    </view>
+    <view class="card" v-else-if="loading.todos">
+      <view class="empty-inline">待办加载中…</view>
+    </view>
+    <view class="card" v-else-if="todayTodos.length">
       <view class="todo-row" v-for="t in todayTodos" :key="t.id">
         <view class="todo-check" :class="{ done: t.status === 'COMPLETED' }" @click="toggleTodo(t)">
           {{ t.status === "COMPLETED" ? "✓" : "" }}
@@ -86,6 +101,8 @@ export default {
       topNotice: null,
       todayTodos: [],
       priorityText: PRIORITY_TEXT,
+      loading: { stats: true, unread: true, notice: true, todos: true },
+      errors: { stats: null, unread: null, notice: null, todos: null },
     };
   },
   computed: {
@@ -112,24 +129,60 @@ export default {
   methods: {
     formatDate,
     priorityClass: (p) => PRIORITY_CLASS[p],
-    async refresh() {
+    errorText(err) {
+      if (!err) return "";
+      const msg = err.message || "请求失败";
+      const code = err.code ? ` ${err.code}` : "";
+      const trace = err.trace_id ? ` trace=${String(err.trace_id).slice(0, 8)}` : "";
+      return `${msg}${code}${trace}`;
+    },
+    /** 单模块加载：失败只影响本模块，保留其他模块数据 */
+    async loadModule(key, action) {
+      this.loading[key] = true;
+      this.errors[key] = null;
       try {
-        const [overview, unread, notices] = await Promise.all([
-          apiStatsOverview(), apiUnreadCount(), apiNotices({ page_size: 1 }),
-        ]);
-        this.overview = overview;
-        this.unread = unread.unread_count;
-        this.topNotice = (notices.list && notices.list[0]) || null;
-        const todos = await apiTodos({ status: "PENDING", page_size: 3 });
-        this.todayTodos = todos.list || [];
-      } catch (e) {
-        // 静默：登录态异常由 request 处理
+        await action();
+      } catch (err) {
+        this.errors[key] = err;
+      } finally {
+        this.loading[key] = false;
       }
+    },
+    loadStats() {
+      return this.loadModule("stats", async () => {
+        this.overview = await apiStatsOverview();
+      });
+    },
+    loadUnread() {
+      return this.loadModule("unread", async () => {
+        const data = await apiUnreadCount();
+        this.unread = data.unread_count || 0;
+      });
+    },
+    loadNotices() {
+      return this.loadModule("notice", async () => {
+        const data = await apiNotices({ page_size: 1 });
+        this.topNotice = (data.list && data.list[0]) || null;
+      });
+    },
+    loadTodos() {
+      return this.loadModule("todos", async () => {
+        const data = await apiTodos({ status: "PENDING", page_size: 3 });
+        this.todayTodos = data.list || [];
+      });
+    },
+    async refresh() {
+      await Promise.all([this.loadStats(), this.loadUnread(), this.loadNotices(), this.loadTodos()]);
     },
     async toggleTodo(t) {
       const next = t.status === "COMPLETED" ? "PENDING" : "COMPLETED";
-      await apiCompleteTodo(t.id, next);
-      this.refresh();
+      try {
+        await apiCompleteTodo(t.id, next);
+        await this.loadTodos();
+        await this.loadStats();
+      } catch (err) {
+        this.errors.todos = err;
+      }
     },
     showNoticeDetail() {
       if (!this.topNotice) return;
@@ -202,6 +255,13 @@ export default {
 .todo-due { margin-top: 4rpx; font-size: 22rpx; color: $color-text-sub; }
 .more-link { margin-top: 16rpx; color: $color-primary; font-size: 26rpx; }
 .empty-inline { color: $color-text-sub; font-size: 26rpx; padding: 12rpx 0; }
+.inline-error {
+  margin: -12rpx $pad 12rpx; font-size: 22rpx; color: $color-danger;
+}
+.module-error {
+  margin: 0 $pad 24rpx; padding: 24rpx; background: #fff; border-radius: $radius;
+  font-size: 24rpx; color: $color-danger; box-sizing: border-box;
+}
 
 .quick-grid {
   display: flex; gap: 20rpx; padding: 0 $pad; flex-wrap: wrap;

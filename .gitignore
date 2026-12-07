@@ -53,3 +53,5 @@ source/backend/uploads/
 source/backend/server.log
 source/backend/test.png
 source/frontend/app/dev-h5.log
+
+source/uploads/

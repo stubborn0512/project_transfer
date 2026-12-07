@@ -106,3 +106,29 @@
 - 优化：上下文关键词未命中时回退全量最近记录；chat() 兜底分支补充异常日志
 - 实测（真实调用）：问答 1.4s 返回准确数据+来源标注；parse 抽取置信度 0.85（含保质期换算、补货意图识别）；confirm 入库 source=AI 回查确认
 - Commit: d953744（已推送）
+
+## v0.2.2 — 2026-12-07 — 修复登录后首页“服务错误”（真实运行故障）
+
+**故障现象**：H5 登录成功进入首页后弹“服务错误”，首页数据空白。
+
+**真因**：`GET /todos` 的排序使用 SQLAlchemy `.nullslast()`，生成 `ORDER BY ... NULLS LAST`，MySQL 8 不支持（SQL 1064 → 500）。首页原用 `Promise.all` 聚合 4 个接口，`/todos` 失败导致整页 catch，其他已成功的数据也不渲染。
+
+**修改**
+- `app/api/todos.py`：改为 `due_at IS NULL, due_at ASC` 的 MySQL 兼容排序
+- `app/api/ai.py`：会话列表同类 `nullslast` 隐患一并修复
+- `app/__init__.py`：统一请求日志（trace_id/方法/路径/状态码/耗时）、响应头 `X-Trace-Id`、异常日志带 traceback 与 trace_id、异常回滚
+- `app/common/response.py`：响应体 trace_id 与请求/日志统一；分页 sort 仅允许真实表字段
+- `app/api/auth.py`：抽取统一建空间逻辑；旧账号缺失 FamilySpace 时登录自愈
+- `app/api/uploads.py`：增加文件头校验，拒绝改扩展名的伪装图片
+- `app/services/reminder_service.py`：提醒去重改用业务周期时间 `next_remind_at`，修复每 10 分钟重复生成
+- 前端 `api/request.js`：失败接口输出 URL/状态码/响应/trace_id；错误对象携带定位信息
+- 前端 `home.vue`：4 个模块独立加载/容错/重试，单接口失败不再拖垮整页；增加加载与错误态
+- `index.html`：补标题与 favicon（消除 404 噪声）
+
+**真实测试**
+- API：注册 201、登录 200、`/stats/overview`、`/reminders/unread-count`、`/notices`、`/todos` 全部 200；刷新再次 200；退出后访问 401
+- 全量只读接口 20 项全部 200；伪装图片上传被 422 拒绝
+- 浏览器（Chrome headless，430×900）：登录→首页（3 物品 / 239.4 元 / 角标 1）→刷新→我的→退出→登录页，API 失败 0、控制台错误 0
+- 提醒幂等：连续 3 次全量扫描，活跃提醒数 4→4→4，无新增
+- 数据修复：`reminder_bak_20261207` 备份表留档；重复提醒合并后未读 43→1
+

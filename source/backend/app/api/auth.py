@@ -34,6 +34,19 @@ def _validate_password(password):
                        data={"errors": {"password": "长度 6-64"}})
 
 
+def _provision_space(user, display_name=None):
+    """为普通用户创建唯一家庭空间及预置字典（调用方统一提交事务）【Q1/R3】"""
+    space = FamilySpace(name=f"{display_name or user.nickname or user.username}的家庭空间",
+                        owner_user_id=user.id, status="ACTIVE")
+    db.session.add(space)
+    db.session.flush()
+    for idx, name in enumerate(DEFAULT_TODO_CATEGORIES):
+        db.session.add(TodoCategory(family_id=space.id, name=name, sort_order=idx))
+    for rtype, lead in DEFAULT_REMINDER_CONFIG.items():
+        db.session.add(ReminderConfig(family_id=space.id, reminder_type=rtype, lead_days=lead))
+    return space
+
+
 def register_user(username, password, nickname=None):
     """注册：用户 + 唯一家庭空间 + 待办分类字典 + 提醒配置，同一事务【Q1/R3】"""
     _validate_username(username)
@@ -47,17 +60,7 @@ def register_user(username, password, nickname=None):
                 role="USER", nickname=nickname or username, status="ACTIVE")
     db.session.add(user)
     db.session.flush()  # 取得 user.id
-
-    space = FamilySpace(name=f"{nickname or username}的家庭空间", owner_user_id=user.id,
-                        status="ACTIVE")
-    db.session.add(space)
-    db.session.flush()
-
-    for idx, name in enumerate(DEFAULT_TODO_CATEGORIES):
-        db.session.add(TodoCategory(family_id=space.id, name=name, sort_order=idx))
-    for rtype, lead in DEFAULT_REMINDER_CONFIG.items():
-        db.session.add(ReminderConfig(family_id=space.id, reminder_type=rtype, lead_days=lead))
-
+    space = _provision_space(user, nickname)
     return user, space
 
 
@@ -90,10 +93,13 @@ def login():
     if user.status == "DISABLED":
         raise BizError("USER_DISABLED")  # C3 禁用登录拦截
 
+    space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
+    # 旧账号/异常数据自愈：普通用户缺失空间时补建，避免后续写接口 family_id=NULL
+    if space is None and user.role == "USER":
+        space = _provision_space(user)
     user.last_login_at = datetime.datetime.now()
     db.session.commit()
 
-    space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
     tokens = issue_tokens(user)
     return ok({"user": user.to_dict(include_private=True),
                "space": space.to_dict() if space else None, **tokens},
