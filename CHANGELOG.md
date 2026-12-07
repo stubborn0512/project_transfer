@@ -75,3 +75,26 @@
 - `v0.x.0`：一个阶段内的里程碑
 - `v1.0.0`：系统功能全部通过验收
 - 每次推送后回填 Commit SHA，不得留空或填写未验证的 SHA
+
+## v0.2.0 — 2026-12-07 — S3/S4 开发冲刺（前后端工程落地）
+
+**类型**：功能开发（本次为 R1–R4 裁决后的授权自主推进）
+
+**后端（Commit 4842870）**
+- Flask3 + SQLAlchemy：15 张表模型与 05 分册 DDL 一一对应；统一响应信封/错误码/分页
+- 认证：JWT 双令牌（token_version 失效机制）、注册自动建空间 + 待办分类预置字典（R3）+ 提醒配置
+- P1 修复随开发落地：stats 统一 4 条（P1-1）、`/ai/entry/confirm`（P1-2）、`/uploads/image`（P1-3）、`/items/{id}/events` 维修更换登记（P1-4）
+- AI 层：DeepSeek 客户端 + 上下文白名单注入 + Prompt 模板 + parse→draft(30min TTL)→confirm 两阶段；无 Key 优雅降级
+- 备份：用户空间导出/一次性下载 token/导入 preview→apply（默认 skip、禁未确认覆盖、仅 JSON【R2】）；管理员全库备份/清理/用户管理/分类管理/公告管理
+- APScheduler 提醒扫描（增量 10min + 每日 02:00 全量），幂等生成 + PENDING→SENT 流转
+- seed.py：建库建表 + admin/admin123 + 11 条全局分类 + 欢迎公告
+- 实测通过 15 项：注册/登录/物品 CRUD/维修登记/待办完成/4 条统计/提醒角标/AI 降级/备份导出→预检→导入/管理端概览/公告/分类/上传
+
+**前端（Commit 62ca891）**
+- uni-app + Vue3 + Vite（官方 uni-preset-vue#vite 模板）
+- 设计系统：低饱和绿 #5E8068 + 米白 #FAF8F3，theme.scss 统一变量，少卡片简约风格
+- 用户端 14 页（U01–U14）+ 管理端 6 页（A01–A06）全量实现，AI 两阶段录入组件嵌入物品/待办表单与 AI 助手页
+- request 封装：JWT 自动携带、统一信封解析、401 跳登录、统一错误提示、multipart 上传
+- `npm run build:h5` 生产构建通过（20 页全部编译成功）；`npm run dev:h5` 运行于 5173 端口
+
+**推送结果**：work 分支 0a15ad3 → 4842870 → 62ca891，均推送成功
