@@ -1,0 +1,47 @@
+# 本地工作区与智能体缓存（不入库）
+.workbuddy/
+.workbuddy
+
+# 依赖
+node_modules/
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# 环境变量与密钥（严禁提交）
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+secrets.*
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志与临时文件
+*.log
+tmp/
+temp/
+*.tmp
+~$*
+
+# 原始压缩包与解压目录（已按规范归档到 00_学校要求与模板/01_原始模板只读/）
+毕业设计（论文）相关模板.zip
+毕业设计（论文）相关模板/
+
+# 根目录原始副本（已归档到 01_需求与系统设计/01_正式依据/ 与 00_学校要求与模板/01_原始模板只读/）
+/3.郑州经贸学院本科毕业设计（论文）开题报告_大图版.docx
+/具体功能.txt
+/需求分析文档.md
+/郑州经贸学院关于做好2027届本科毕业设计（论文）工作的通知.pdf
