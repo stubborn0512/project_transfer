@@ -8,6 +8,21 @@ load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # backend 根目录
 
+_DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
+
+# 生产环境（FLASK_DEBUG=0）强制校验：禁止使用默认密码/密钥，缺失即拒绝启动【本轮安全加固】
+if not _DEBUG:
+    _production_required = {
+        "SECRET_KEY": "dev-secret-key-change-in-production",
+        "JWT_SECRET_KEY": "dev-jwt-secret-change-in-production",
+        "DB_PASSWORD": "123456",
+    }
+    unsafe = [k for k, dev_value in _production_required.items()
+              if os.getenv(k, "") in ("", dev_value)]
+    if unsafe:
+        raise RuntimeError(
+            f"生产环境(FLASK_DEBUG=0)必须通过环境变量配置以下项，且不得使用开发默认值: {', '.join(unsafe)}")
+
 
 class Config:
     """基础配置（【技术设计】环境变量注入，禁止硬编码密钥）"""
@@ -56,6 +71,6 @@ class Config:
     REMINDER_SCAN_INTERVAL_MINUTES = int(os.getenv("REMINDER_SCAN_INTERVAL_MINUTES", "10"))
     REMINDER_FULL_SCAN_HOUR = int(os.getenv("REMINDER_FULL_SCAN_HOUR", "2"))
 
-    DEBUG = os.getenv("FLASK_DEBUG", "1") == "1"
+    DEBUG = _DEBUG
     HOST = os.getenv("HOST", "0.0.0.0")  # 真机/局域网访问：监听所有网卡
     PORT = int(os.getenv("PORT", "5000"))

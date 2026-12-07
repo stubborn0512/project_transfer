@@ -1,5 +1,5 @@
 /**
- * 全局配置：后端地址·三环境方案【M3 多端兼容】
+ * 全局配置：后端地址·三环境方案【M3 多端兼容 + 本轮安全加固】
  *
  * ┌──────────┬────────────────────────────┬──────────────────────────────┐
  * │ 环境      │ 地址                        │ 使用场景                      │
@@ -9,20 +9,26 @@
  * │ prod     │ https://<正式域名>          │ 毕设演示/正式部署（部署后填写） │
  * └──────────┴────────────────────────────┴──────────────────────────────┘
  *
- * 切换方式：
- * - H5 端自动判断：npm run dev:h5 → dev；构建产物 → lan
- * - App / 小程序端固定走 lan（真机无法访问 localhost，禁止用 127.0.0.1）
- * - 正式部署时把下方 PROD_API 改成真实域名，并将 DEFAULT_MODE 改为 "prod"
+ * 配置来源（不再硬编码个人 IP / 占位域名）：
+ * - 复制 .env.example 为 .env，填写 VITE_LAN_HOST / VITE_PROD_API / VITE_DEFAULT_MODE
+ * - 构建期守卫：lan 构建缺 VITE_LAN_HOST、prod 构建缺真实域名均直接报错拦截（见 vite.config.js）
+ * - .env 不入库（.gitignore 已排除）
  *
  * 注意：真机局域网联调要求手机与电脑在同一 WiFi，且后端已监听 0.0.0.0:5000
- * （deploy/start_backend.bat 已满足）。
  */
 
-// ↓↓↓ 部署时修改这两处 ↓↓↓
-const LAN_HOST = "192.168.9.175:5000"; // 电脑局域网 IP:端口（ipconfig 查询 IPv4 地址）
-const PROD_API = "https://your-domain.example.com/api/v1"; // 正式部署后端地址
+// ↓↓↓ 三环境配置统一从 .env 读取（VITE_ 前缀，构建时注入） ↓↓↓
+const LAN_HOST = import.meta.env.VITE_LAN_HOST || ""; // 电脑局域网 IP:端口
+const PROD_API = import.meta.env.VITE_PROD_API || ""; // 正式部署后端地址
+const DEFAULT_MODE = import.meta.env.VITE_DEFAULT_MODE || "lan"; // lan|prod
 
-const DEFAULT_MODE = "lan"; // 默认环境：真机联调
+// 配置完整性守卫：防止带占位/缺失配置构建出不可用产物
+if (DEFAULT_MODE === "lan" && !LAN_HOST) {
+  throw new Error("LAN 联调构建缺少 VITE_LAN_HOST，请复制 .env.example 为 .env 并填写电脑局域网 IP");
+}
+if (DEFAULT_MODE === "prod" && (!PROD_API || PROD_API.includes("your-domain.example.com"))) {
+  throw new Error("生产构建(VITE_DEFAULT_MODE=prod)必须配置 VITE_PROD_API 为真实域名");
+}
 
 const ENV_API = {
   dev: "http://localhost:5000",
