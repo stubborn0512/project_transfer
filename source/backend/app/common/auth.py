@@ -82,8 +82,12 @@ def _authenticate(expected_type="access"):
 
     g.current_user = user
     g.jwt_payload = payload
-    space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
-    g.family_id = space.id if space else None
+    # 设计裁决：家庭空间仅属于 USER。ADMIN 的 g.family_id 恒为 None，
+    # 即使库中残留 admin 的历史空间记录也不进入鉴权上下文
+    g.family_id = None
+    if user.role == "USER":
+        space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
+        g.family_id = space.id if space else None
     return user
 
 

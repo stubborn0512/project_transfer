@@ -93,11 +93,14 @@ def login():
     if user.status == "DISABLED":
         raise BizError("USER_DISABLED")  # C3 禁用登录拦截
 
-    space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
-    # 设计裁决：家庭空间仅属于普通用户 USER。USER 旧账号异常缺失时可自愈补建；
-    # ADMIN 不创建家庭空间，登录后直接进入管理控制台，绝不为消除报错而给 admin 建空间
-    if space is None and user.role == "USER":
-        space = _provision_space(user)
+    space = None
+    # 设计裁决：家庭空间仅属于普通用户 USER。ADMIN 不查询、不创建家庭空间，
+    # 登录响应 space 恒为 null——即使库中残留 admin 的历史空间记录也不返回
+    if user.role == "USER":
+        space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
+        # 旧账号/异常数据自愈：仅普通用户缺失空间时补建
+        if space is None:
+            space = _provision_space(user)
     user.last_login_at = datetime.datetime.now()
     db.session.commit()
 
@@ -134,7 +137,10 @@ def logout():
 @login_required
 def me():
     user = g.current_user
-    space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
+    # ADMIN 没有家庭空间：恒返回 space=null（忽略库中历史遗留记录）
+    space = None
+    if user.role == "USER":
+        space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
     return ok({"user": user.to_dict(include_private=True),
                "space": space.to_dict() if space else None})
 
