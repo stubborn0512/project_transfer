@@ -190,3 +190,27 @@
 - 登记维修：`POST /items/1/events 201` + `GET /items/1 200`，历史记录新增
 - 测试数据已还原（公告删除、分类名还原、昵称还原）
 - `npm run build:h5` 通过
+---
+
+## v0.5.0 — 2026-12-07 — M1-M3 全系统验收与完善
+
+**类型**：验收 + 缺陷修复 + 文档
+
+**主要提交**
+- `49ab007` fix(ui): 去除 .input 的 box-sizing:border-box（真机键盘不弹出根因）
+- `83657cc` fix(auth): 管理员不再自动创建家庭空间（恢复已确认角色设计）
+- `d87a154` fix(auth): ADMIN 响应 space=null、g.family_id=None 彻底隔离
+- `0ccb41b` test(m1): 全站业务验收脚本 105 项全过
+- `19586a5` fix(backup)+test(m2): 导入字段校验 + 备份/安全 51 项全过
+- `7a3e417` fix(env)+test(m3): 三环境 BASE_URL 方案 + H5 E2E 17 页零报错
+
+**新增**
+- `docs/API接口清单.md`（63 条路由，从 Flask url_map 自动提取，与代码一致）
+- `docs/系统部署手册.md`（三环境配置/安全清单/备份恢复/测试复现）
+- `docs/系统测试报告.md`（本轮 207 项自动化检查汇总）
+- 验收脚本：`acceptance_m1.py` / `acceptance_m2.py` / `h5_e2e_m3.js`（可复现、自清理）
+- H5 真实浏览器 17 页截图：`ui-upgrade/screenshots/m3-h5/`
+
+**修复**
+- 真机键盘不弹出（box-sizing）、管理员家庭空间三处隔离、备份导入字段校验、
+  12 页 ensureUser import 缺失、BASE_URL 多端配置
