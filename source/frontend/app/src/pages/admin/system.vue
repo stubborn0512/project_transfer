@@ -50,6 +50,7 @@
 <script>
 import { apiAdminFullBackup, apiAdminCleanup, apiAdminLogs } from "../../api";
 import { formatDate } from "../../utils/format";
+import { ensureAdmin } from "../../utils/auth";
 
 export default {
   data() {
@@ -65,6 +66,7 @@ export default {
     };
   },
   onShow() {
+    if (!ensureAdmin()) return;
     this.loadLogs();
   },
   methods: {

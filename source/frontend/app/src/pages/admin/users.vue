@@ -28,12 +28,14 @@
 <script>
 import { apiAdminUsers, apiAdminUserStatus, apiAdminResetPassword } from "../../api";
 import { formatDate } from "../../utils/format";
+import { ensureAdmin } from "../../utils/auth";
 
 export default {
   data() {
     return { keyword: "", list: [], total: 0, page: 1 };
   },
   onShow() {
+    if (!ensureAdmin()) return;
     this.reload();
   },
   methods: {

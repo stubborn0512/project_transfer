@@ -29,12 +29,14 @@
 <script>
 import { apiAdminNotices, apiAdminCreateNotice, apiAdminUpdateNotice, apiAdminDeleteNotice } from "../../api";
 import { formatDate } from "../../utils/format";
+import { ensureAdmin } from "../../utils/auth";
 
 export default {
   data() {
     return { list: [], statusText: { DRAFT: "草稿", PUBLISHED: "已发布", OFFLINE: "已下线" } };
   },
   onShow() {
+    if (!ensureAdmin()) return;
     this.reload();
   },
   methods: {

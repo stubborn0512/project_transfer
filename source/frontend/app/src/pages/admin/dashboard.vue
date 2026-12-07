@@ -25,6 +25,7 @@
 <script>
 import { apiAdminOverview } from "../../api";
 import { clearAuth } from "../../api/request";
+import { ensureAdmin } from "../../utils/auth";
 
 export default {
   data() {
@@ -46,6 +47,7 @@ export default {
     },
   },
   onShow() {
+    if (!ensureAdmin()) return;
     this.refresh();
   },
   methods: {

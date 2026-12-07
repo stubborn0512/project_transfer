@@ -150,3 +150,20 @@
 - `npm run build:h5` 构建通过
 
 **说明**：测试期间创建的临时分类已删除；`testuser1` 空间内留有回归用物品/待办数据。
+
+## v0.2.4 — 2026-12-07 — 修复管理端登录被顶回用户登录页 + 管理端角色守卫
+
+**真实缺陷**：直接访问 `/#/pages/admin/login` 时，`App.vue` 的启动守卫用 `getCurrentPages()` 取当前路由，H5 首屏该值为空 → route 为空串 → 判定"未登录且非登录页" → 100ms 后 `reLaunch` 到用户登录页。表现为：管理端登录页被踢走，管理员账号实际登进了用户端首页（能看到"系统管理员的家庭空间"），管理控制台入口形同虚设。
+
+**修改**
+- `App.vue`：H5 下改用 `window.location.hash` 判断当前页（`#ifdef H5` 条件编译，不影响小程序/App），登录/注册页判定放宽为 `/login|register/` 正则
+- 新增 `utils/auth.js` 的 `ensureAdmin()`：非管理员访问管理页时提示并退回管理端登录页（体验层拦截，真实权限仍由后端 403 保证）
+- 管理端 5 页（dashboard/users/categories/system/notices）`onShow` 接入守卫
+
+**实测**
+- 直接访问 `/#/pages/admin/login` → 停留管理端登录页（修复前被踢回用户登录）
+- 管理员登录 → `/#/pages/admin/dashboard`，`GET /admin/overview 200`，8 项数据真实渲染
+- 非管理员身份访问 `/#/pages/admin/users` → 退回管理端登录页
+- 用户端登录→首页→刷新→退出仍全绿：apiFailures=[]、consoleErrors=[]
+- 未登录直接访问 `/#/pages/items/items` → 回落登录页
+- `npm run build:h5` 通过

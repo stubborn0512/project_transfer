@@ -5,8 +5,16 @@ export default {
   onLaunch: function () {
     // 启动时校验登录态：未登录跳登录页（H5 优先）
     const pages = getCurrentPages();
-    const route = pages.length ? pages[pages.length - 1].route : "";
-    if (!isLoggedIn() && !route.includes("login") && !route.includes("register")) {
+    let route = pages.length ? pages[pages.length - 1].route : "";
+    // #ifdef H5
+    // H5 首屏直接打开某页时 getCurrentPages() 可能为空，改用真实 hash 判断，
+    // 否则直接访问 /pages/admin/login 会被误判为"未登录且非登录页"而跳回用户登录页
+    if (typeof window !== "undefined" && window.location.hash) {
+      route = window.location.hash;
+    }
+    // #endif
+    const isAuthPage = /login|register/.test(route);
+    if (!isLoggedIn() && !isAuthPage) {
       // 延迟到首屏渲染后再跳转，避免 tab 页报错
       setTimeout(() => uni.reLaunch({ url: "/pages/login/login" }), 100);
     }

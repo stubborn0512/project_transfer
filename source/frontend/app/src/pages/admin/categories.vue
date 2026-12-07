@@ -25,12 +25,14 @@
 
 <script>
 import { apiAdminCategories, apiAdminCreateCategory, apiAdminUpdateCategory, apiAdminDeleteCategory } from "../../api";
+import { ensureAdmin } from "../../utils/auth";
 
 export default {
   data() {
     return { list: [], newName: "" };
   },
   onShow() {
+    if (!ensureAdmin()) return;
     this.reload();
   },
   methods: {
