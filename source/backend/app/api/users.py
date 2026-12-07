@@ -26,6 +26,38 @@ def my_space():
     return ok(data)
 
 
+@bp.patch("/me/space")
+@user_required
+def update_my_space():
+    """修改本人空间名称/说明（P1-1 补齐）。
+
+    归属校验：按 owner_user_id=当前用户 查询，天然只能改自己的空间；
+    仅接受 name/description 两个字段，owner_user_id/status 等不可通过本接口修改；
+    ADMIN 被 user_required 拦截（403），单人家庭空间模式不含成员/邀请/共享。
+    """
+    space = FamilySpace.query.filter_by(owner_user_id=g.current_user.id,
+                                        deleted_at=None).first()
+    if space is None:
+        raise BizError("NOT_FOUND", "家庭空间不存在")
+    data = request.get_json(silent=True) or {}
+    if "name" in data:
+        name = str(data["name"] or "").strip()
+        if not name:
+            raise BizError("VALIDATION_FAILED", "空间名称不能为空")
+        space.name = name[:100]
+    if "description" in data:
+        desc = str(data["description"] or "").strip()
+        space.description = desc[:500] or None
+    db.session.commit()
+    from app.models import Item, Todo
+    result = space.to_dict()
+    result["item_count"] = Item.query.filter(Item.family_id == space.id,
+                                             Item.deleted_at.is_(None)).count()
+    result["todo_count"] = Todo.query.filter(Todo.family_id == space.id,
+                                             Todo.deleted_at.is_(None)).count()
+    return ok(result, message="更新成功")
+
+
 @bp.route("/me", methods=["PATCH"])
 @login_required
 def update_profile():

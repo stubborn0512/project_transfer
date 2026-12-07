@@ -10,6 +10,7 @@ export const apiChangePassword = (data) => patch("/auth/password", data);
 
 // ---------- 用户与空间 ----------
 export const apiMySpace = () => get("/users/me/space");
+export const apiUpdateSpace = (data) => patch("/users/me/space", data);
 export const apiUpdateProfile = (data) => patch("/users/me", data);
 
 // ---------- 物品 F02 ----------

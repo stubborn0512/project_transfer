@@ -31,6 +31,13 @@
     <!-- 数据与服务 -->
     <view class="section-title">数据与服务</view>
     <view class="card">
+      <view class="cell" @click="goSpace">
+        <view class="cell-left">
+          <view class="cell-icon"><app-icon name="database" :size="34" color="primary" /></view>
+          <text>我的家庭空间</text>
+        </view>
+        <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
+      </view>
       <view class="cell" @click="goBackup">
         <view class="cell-left">
           <view class="cell-icon"><app-icon name="database" :size="34" color="primary" /></view>
@@ -150,6 +157,7 @@ export default {
       this.userInfo = getUser() || {};
       uni.showToast({ title: "已保存", icon: "success" });
     },
+    goSpace() { uni.navigateTo({ url: "/pages/space/space" }); },
     goBackup() { uni.navigateTo({ url: "/pages/backup/backup" }); },
     goReminders() { uni.navigateTo({ url: "/pages/reminders/reminders" }); },
     goStats() { uni.navigateTo({ url: "/pages/stats/stats" }); },
