@@ -116,10 +116,10 @@
 | 项 | 值 |
 |---|---|
 | 分支 | `work`（`main` 保持初始，未合并） |
-| 最近提交（本地=远端一致） | `8e7e4b2` — docs: 回填 v0.1.1 规则修正的 Commit SHA 与推送结果 |
-| 推送链 | `9a4dab2`（S0 初始化）→ `ff1f476`（回填）→ `cbd3bac`（v1.1 规则修正）→ `8e7e4b2`（回填） |
+| 最近提交（本地=远端一致） | `53cecc0` — docs: S0 一致性修正——决策三分类与 Git 记录同步（ChatGPT 复核响应） |
+| 推送链 | `9a4dab2`（S0 初始化）→ `ff1f476`（回填）→ `cbd3bac`（v1.1 规则修正）→ `8e7e4b2`（回填）→ `53cecc0`（v1.2 一致性修正） |
 | 远程仓库 | https://github.com/stubborn0512/project_transfer （**Private**） |
-| 推送状态 | ✅ `cbd3bac..8e7e4b2 work -> work`（2026-12-07，已与远端核对） |
+| 推送状态 | ✅ `8e7e4b2..53cecc0 work -> work`（2026-12-07，已 `ls-remote` 核对） |
 
 ## 六、已知风险
 
