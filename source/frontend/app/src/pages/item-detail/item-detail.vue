@@ -65,18 +65,28 @@
       <button class="btn-primary half" @click="goEdit">编辑</button>
       <button class="btn-ghost half danger" @click="onDelete">删除</button>
     </view>
+    <prompt-form
+      :visible="eventVisible"
+      :title="eventType === 'REPAIR' ? '登记维修' : '登记更换'"
+      :fields="eventFields"
+      @update:visible="eventVisible = $event"
+      @confirm="onEventConfirm"
+    />
   </view>
 </template>
 
 <script>
 import { apiItem, apiItemEvent, apiDeleteItem } from "../../api";
 import { formatDate, formatMoney, ITEM_STATUS_TEXT, RECORD_TYPE_TEXT } from "../../utils/format";
+import PromptForm from "../../components/prompt-form/prompt-form.vue";
 import config from "../../config";
 
 export default {
+  components: { PromptForm },
   data() {
     return {
       id: null, item: null, recentHistory: [],
+      eventVisible: false, eventType: "REPAIR", eventFields: [],
       statusText: ITEM_STATUS_TEXT, recordText: RECORD_TYPE_TEXT,
       uploadPrefix: config.UPLOAD_PREFIX,
     };
@@ -132,20 +142,30 @@ export default {
       });
     },
     showEvent(type) {
+      // H5 不支持 showModal({editable})，改用通用输入弹窗（说明 + 金额）
+      this.eventType = type;
       const isRepair = type === "REPAIR";
-      uni.showModal({
-        title: isRepair ? "登记维修" : "登记更换",
-        editable: true,
-        placeholderText: isRepair ? "维修说明，如：更换零件" : "更换说明，如：换新",
-        success: async (res) => {
-          if (!res.confirm) return;
-          const detail = res.content || "";
-          const amount = Number(detail.match(/(\d+(\.\d+)?)元/)?.[1]) || undefined;
-          await apiItemEvent(this.id, { type, detail, amount });
-          uni.showToast({ title: "登记成功", icon: "success" });
-          this.fetch();
+      this.eventFields = [
+        {
+          key: "detail",
+          label: isRepair ? "维修说明" : "更换说明",
+          type: "textarea",
+          placeholder: isRepair ? "如：更换门封条" : "如：整机换新",
         },
-      });
+        { key: "amount", label: "金额（元，可空）", placeholder: "如：35" },
+      ];
+      this.eventVisible = true;
+    },
+    async onEventConfirm(vals) {
+      const detail = (vals.detail || "").trim();
+      if (!detail) return uni.showToast({ title: "请填写说明", icon: "none" });
+      const amount = vals.amount === "" || vals.amount === undefined ? undefined : Number(vals.amount);
+      if (amount !== undefined && (Number.isNaN(amount) || amount < 0)) {
+        return uni.showToast({ title: "金额格式不正确", icon: "none" });
+      }
+      await apiItemEvent(this.id, { type: this.eventType, detail, amount });
+      uni.showToast({ title: "登记成功", icon: "success" });
+      this.fetch();
     },
   },
 };

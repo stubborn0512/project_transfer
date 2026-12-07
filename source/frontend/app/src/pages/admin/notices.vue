@@ -23,6 +23,15 @@
       </view>
     </view>
     <view v-if="!list.length" class="empty">暂无公告</view>
+
+    <prompt-form
+      :visible="createVisible"
+      title="新建公告"
+      confirm-text="发布"
+      :fields="createFields"
+      @update:visible="createVisible = $event"
+      @confirm="onCreateConfirm"
+    />
   </view>
 </template>
 
@@ -30,10 +39,20 @@
 import { apiAdminNotices, apiAdminCreateNotice, apiAdminUpdateNotice, apiAdminDeleteNotice } from "../../api";
 import { formatDate } from "../../utils/format";
 import { ensureAdmin } from "../../utils/auth";
+import PromptForm from "../../components/prompt-form/prompt-form.vue";
 
 export default {
+  components: { PromptForm },
   data() {
-    return { list: [], statusText: { DRAFT: "草稿", PUBLISHED: "已发布", OFFLINE: "已下线" } };
+    return {
+      list: [],
+      statusText: { DRAFT: "草稿", PUBLISHED: "已发布", OFFLINE: "已下线" },
+      createVisible: false,
+      createFields: [
+        { key: "title", label: "公告标题", placeholder: "输入公告标题", maxlength: 60 },
+        { key: "content", label: "公告正文", type: "textarea", placeholder: "输入公告正文" },
+      ],
+    };
   },
   onShow() {
     if (!ensureAdmin()) return;
@@ -47,29 +66,17 @@ export default {
       this.list = data.list;
     },
     onCreate() {
-      // 两步：标题 → 正文
-      uni.showModal({
-        title: "新建公告（1/2）",
-        editable: true,
-        placeholderText: "输入公告标题",
-        success: (r1) => {
-          if (!r1.confirm || !r1.content) return;
-          uni.showModal({
-            title: "新建公告（2/2）",
-            editable: true,
-            placeholderText: "输入公告正文",
-            success: async (r2) => {
-              if (!r2.confirm || !r2.content) return;
-              await apiAdminCreateNotice({
-                title: r1.content.trim(), content: r2.content.trim(),
-                level: "NORMAL", status: "PUBLISHED",
-              });
-              uni.showToast({ title: "已发布", icon: "success" });
-              this.reload();
-            },
-          });
-        },
-      });
+      // H5 不支持 showModal({editable})，改用通用输入弹窗（标题 + 正文一次填完）
+      this.createVisible = true;
+    },
+    async onCreateConfirm(vals) {
+      const title = (vals.title || "").trim();
+      const content = (vals.content || "").trim();
+      if (!title) return uni.showToast({ title: "请输入公告标题", icon: "none" });
+      if (!content) return uni.showToast({ title: "请输入公告正文", icon: "none" });
+      await apiAdminCreateNotice({ title, content, level: "NORMAL", status: "PUBLISHED" });
+      uni.showToast({ title: "已发布", icon: "success" });
+      this.reload();
     },
     async onPublish(n) {
       await apiAdminUpdateNotice(n.id, { status: "PUBLISHED" });

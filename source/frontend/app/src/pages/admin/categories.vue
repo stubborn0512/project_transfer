@@ -20,16 +20,26 @@
       </view>
     </view>
     <view v-if="!list.length" class="empty">暂无分类</view>
+
+    <prompt-form
+      :visible="editVisible"
+      title="重命名分类"
+      :fields="editFields"
+      @update:visible="editVisible = $event"
+      @confirm="onEditConfirm"
+    />
   </view>
 </template>
 
 <script>
 import { apiAdminCategories, apiAdminCreateCategory, apiAdminUpdateCategory, apiAdminDeleteCategory } from "../../api";
 import { ensureAdmin } from "../../utils/auth";
+import PromptForm from "../../components/prompt-form/prompt-form.vue";
 
 export default {
+  components: { PromptForm },
   data() {
-    return { list: [], newName: "" };
+    return { list: [], newName: "", editVisible: false, editId: null, editFields: [] };
   },
   onShow() {
     if (!ensureAdmin()) return;
@@ -49,18 +59,17 @@ export default {
       this.reload();
     },
     onEdit(c) {
-      uni.showModal({
-        title: "重命名分类",
-        editable: true,
-        placeholderText: c.name,
-        success: async (res) => {
-          if (!res.confirm) return;
-          const name = (res.content || "").trim();
-          if (!name) return;
-          await apiAdminUpdateCategory(c.id, { name });
-          this.reload();
-        },
-      });
+      // H5 不支持 showModal({editable})，改用通用输入弹窗
+      this.editId = c.id;
+      this.editFields = [{ key: "name", label: "分类名称", value: c.name, placeholder: "输入新名称" }];
+      this.editVisible = true;
+    },
+    async onEditConfirm(vals) {
+      const name = (vals.name || "").trim();
+      if (!name) return uni.showToast({ title: "名称不能为空", icon: "none" });
+      await apiAdminUpdateCategory(this.editId, { name });
+      uni.showToast({ title: "已更新", icon: "success" });
+      this.reload();
     },
     async onToggle(c, status) {
       await apiAdminUpdateCategory(c.id, { status });

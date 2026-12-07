@@ -38,71 +38,89 @@
     <view class="card">
       <button class="btn-ghost danger full" @click="onLogout">退出登录</button>
     </view>
+
+    <prompt-form
+      :visible="pwdVisible"
+      title="修改密码"
+      confirm-text="确认修改"
+      :fields="pwdFields"
+      @update:visible="pwdVisible = $event"
+      @confirm="onPwdConfirm"
+    />
+    <prompt-form
+      :visible="nickVisible"
+      title="修改昵称"
+      :fields="nickFields"
+      @update:visible="nickVisible = $event"
+      @confirm="onNickConfirm"
+    />
   </view>
 </template>
 
 <script>
-import { apiChangePassword, apiUpdateProfile, apiLogout, apiMySpace } from "../../api";
+import { apiChangePassword, apiUpdateProfile, apiLogout } from "../../api";
+import { request } from "../../api/request";
 import { getUser, saveUser, clearAuth } from "../../api/request";
+import PromptForm from "../../components/prompt-form/prompt-form.vue";
 
 export default {
+  components: { PromptForm },
   data() {
-    return { spaceName: "" };
+    return {
+      spaceName: "",
+      pwdVisible: false,
+      pwdFields: [
+        { key: "old", label: "原密码", type: "password", placeholder: "输入原密码" },
+        { key: "new", label: "新密码", type: "password", placeholder: "至少 6 位" },
+      ],
+      nickVisible: false,
+      nickFields: [{ key: "nickname", label: "新昵称", placeholder: "输入新昵称" }],
+      userInfo: getUser() || {},
+    };
   },
   computed: {
-    user() { return getUser() || {}; },
+    user() { return this.userInfo || {}; },
     nickname() { return this.user.nickname || this.user.username || ""; },
     username() { return this.user.username || ""; },
   },
   onShow() {
+    this.userInfo = getUser() || {};
     this.loadSpace();
   },
   methods: {
     async loadSpace() {
       try {
-        const space = await apiMySpace();
+        // 静默请求：管理员账号本身没有家庭空间（404），不应弹错误提示
+        const space = await request({ url: "/users/me/space", method: "GET", silent: true });
         this.spaceName = `${space.name}（物品 ${space.item_count} / 待办 ${space.todo_count}）`;
       } catch (e) {}
     },
     showChangePassword() {
-      // 两步：输入原密码 → 输入新密码
-      uni.showModal({
-        title: "修改密码",
-        editable: true,
-        placeholderText: "第一步：输入原密码",
-        success: (r1) => {
-          if (!r1.confirm || !r1.content) return;
-          uni.showModal({
-            title: "修改密码",
-            editable: true,
-            placeholderText: "第二步：输入新密码（至少6位）",
-            success: async (r2) => {
-              if (!r2.confirm) return;
-              const pwd = (r2.content || "").trim();
-              if (pwd.length < 6) return uni.showToast({ title: "密码至少6位", icon: "none" });
-              try {
-                await apiChangePassword({ old_password: r1.content, new_password: pwd });
-                uni.showToast({ title: "密码已修改，请重新登录", icon: "none" });
-                clearAuth();
-                setTimeout(() => uni.reLaunch({ url: "/pages/login/login" }), 1000);
-              } catch (e) {}
-            },
-          });
-        },
-      });
+      this.pwdVisible = true;
+    },
+    async onPwdConfirm(vals) {
+      const oldPwd = (vals.old || "").trim();
+      const newPwd = (vals.new || "").trim();
+      if (!oldPwd) return uni.showToast({ title: "请输入原密码", icon: "none" });
+      if (newPwd.length < 6) return uni.showToast({ title: "新密码至少 6 位", icon: "none" });
+      try {
+        await apiChangePassword({ old_password: oldPwd, new_password: newPwd });
+        uni.showToast({ title: "密码已修改，请重新登录", icon: "none" });
+        clearAuth();
+        setTimeout(() => uni.reLaunch({ url: "/pages/login/login" }), 1200);
+      } catch (e) {}
     },
     showEditProfile() {
-      uni.showModal({
-        title: "修改昵称",
-        editable: true,
-        placeholderText: "输入新昵称",
-        success: async (res) => {
-          if (!res.confirm) return;
-          const data = await apiUpdateProfile({ nickname: (res.content || "").trim() });
-          saveUser(data);
-          uni.showToast({ title: "已保存", icon: "success" });
-        },
-      });
+      this.nickFields = [{ key: "nickname", label: "新昵称", value: this.nickname, placeholder: "输入新昵称" }];
+      this.nickVisible = true;
+    },
+    async onNickConfirm(vals) {
+      const nickname = (vals.nickname || "").trim();
+      if (!nickname) return uni.showToast({ title: "昵称不能为空", icon: "none" });
+      const data = await apiUpdateProfile({ nickname });
+      saveUser(data);
+      this.userInfo = getUser() || {};
+      uni.showToast({ title: "已保存", icon: "success" });
     },
     goBackup() { uni.navigateTo({ url: "/pages/backup/backup" }); },
     goReminders() { uni.navigateTo({ url: "/pages/reminders/reminders" }); },

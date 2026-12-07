@@ -167,3 +167,26 @@
 - 用户端登录→首页→刷新→退出仍全绿：apiFailures=[]、consoleErrors=[]
 - 未登录直接访问 `/#/pages/items/items` → 回落登录页
 - `npm run build:h5` 通过
+
+## v0.2.5 — 2026-12-07 — 替换 H5 不支持的 editable 弹窗，修复 4 处"点了没反应"的入口
+
+**真实缺陷**：`uni.showModal({ editable: true })` 在 H5 端不支持（原生只有 App/小程序支持），H5 下只弹出无输入框的确认框，导致以下入口点了等于没反应：
+- 管理端「+ 新建公告」（两步输入标题/正文）
+- 管理端分类「重命名」
+- 用户端「修改密码」「修改昵称」
+- 物品详情「登记维修」「登记更换」
+
+**修改**
+- 新增通用组件 `components/prompt-form/prompt-form.vue`：支持多字段（文本/密码/多行）、`@confirm` 回传键值对象，各端表现一致
+- `admin/notices.vue`：新建公告改为一次弹窗填标题+正文
+- `admin/categories.vue`：重命名改为输入弹窗
+- `profile/profile.vue`：修改密码（原密码+新密码双字段）、修改昵称改为弹窗；`user` 由计算属性取 localStorage 改为可响应 `userInfo`，改名后界面立即刷新；空间信息请求改 `silent`，避免管理员（无家庭空间 404）弹错误提示
+- `item-detail/item-detail.vue`：维修/更换登记改为"说明 + 金额"两字段弹窗，金额单独校验（不再从文本里正则抠数字）
+
+**实测（真实浏览器点击 + 真实接口）**
+- 新建公告：弹窗出现 → 填标题/正文 → `POST /admin/notices 201` → 列表即时出现该公告
+- 分类重命名：`PATCH /admin/categories/1 200` → 列表名称更新
+- 修改昵称：`PATCH /users/me 200` → 页面昵称即时变为新值
+- 登记维修：`POST /items/1/events 201` + `GET /items/1 200`，历史记录新增
+- 测试数据已还原（公告删除、分类名还原、昵称还原）
+- `npm run build:h5` 通过
