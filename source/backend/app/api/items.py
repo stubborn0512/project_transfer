@@ -202,11 +202,18 @@ def update_item(item_id):
                 raise BizError("VALIDATION_FAILED", "分类不存在")
             item.category_id = cat.id
 
+    old_image = item.image_url  # 换图前旧 URL
     _apply_fields(item, data)
     item.updated_by = g.current_user.id
     from app.services.reminder_service import refresh_item_reminders
     refresh_item_reminders(item)
+    # 仅当本次请求确实更换/清空了图片时才需清理旧文件
+    image_replaced = bool(old_image) and "image_url" in data and data["image_url"] != old_image
     db.session.commit()
+    # 更换图片：旧文件清理（在事务提交成功后执行，避免回滚后文件已丢失）
+    if image_replaced:
+        from app.api.uploads import remove_upload_file
+        remove_upload_file(old_image, exclude_item_id=item.id)
     return ok(_serialize(item), message="更新成功")
 
 

@@ -45,3 +45,29 @@ def upload_image():
     # 前端可直接访问的相对 URL（Flask 静态服务）
     image_url = f"/uploads/{filename}"
     return ok({"image_url": image_url, "file_size": size}, message="上传成功", http_status=201)
+
+
+def remove_upload_file(image_url, exclude_item_id=None):
+    """清理旧上传文件（更换图片时调用）。
+
+    安全约束：仅接受 /uploads/<纯文件名> 形式（防路径穿越）；
+    文件仍被其他物品引用时跳过删除（备份导入可能复用同一 URL）。
+    删除失败仅告警不阻断业务（文件缺失不影响接口流程）。
+    """
+    if not image_url or not image_url.startswith("/uploads/"):
+        return
+    filename = image_url[len("/uploads/"):]
+    if not filename or os.path.basename(filename) != filename:
+        return
+    from app.models import Item
+    query = Item.query.filter(Item.image_url == image_url)
+    if exclude_item_id:
+        query = query.filter(Item.id != exclude_item_id)
+    if query.count() > 0:
+        return
+    path = os.path.join(current_app.config["UPLOAD_DIR"], filename)
+    try:
+        if os.path.isfile(path):
+            os.remove(path)
+    except OSError:
+        current_app.logger.warning("清理旧图片失败: %s", image_url)

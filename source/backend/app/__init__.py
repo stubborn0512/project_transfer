@@ -78,7 +78,12 @@ def create_app(config_object="config.Config"):
 
     @app.get("/uploads/<path:filename>")
     def serve_upload(filename):
-        return send_from_directory(app.config["UPLOAD_DIR"], filename)
+        # send_from_directory 限制在 UPLOAD_DIR 内，天然防路径穿越；
+        # 文件名为 UUID 不可变，可安全缓存；nosniff 防止 MIME 嗅探
+        resp = send_from_directory(app.config["UPLOAD_DIR"], filename)
+        resp.headers["Cache-Control"] = "public, max-age=86400"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        return resp
 
     # 注册业务蓝图【04分册第二部分】
     from app.api.auth import bp as auth_bp
