@@ -84,7 +84,9 @@ def reset_password(user_id):
     user = db.session.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise BizError("NOT_FOUND")
-    temp_password = f"Hl{datetime.datetime.now().strftime('%m%d')}{user.id}{datetime.datetime.now().microsecond % 10000:04d}"
+    # 设计裁决：临时密码固定为 123456（不随机生成，避免真机弹窗中转抄出错），
+    # must_change 提示用户首次登录后自行修改
+    temp_password = "123456"
     user.password_hash = generate_password_hash(temp_password)
     user.password_updated_at = datetime.datetime.now()
     user.token_version += 1
