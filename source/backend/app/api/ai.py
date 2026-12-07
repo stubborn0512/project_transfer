@@ -147,6 +147,7 @@ def chat():
             "trace_id": trace_id,
         })
     except Exception:
+        current_app.logger.exception("AI chat 调用失败，进入兜底流程")
         db.session.rollback()
         # 调用失败：重新加载会话，持久化兜底回复
         answer, _ = chat_fallback_answer(question)
@@ -277,6 +278,22 @@ def parse():
 
     intent = parsed.get("intent")
     fields = parsed.get("fields") or {}
+    # 兼容层：部分模型会输出 {"item": {...}, "todo": {...}} 顶层结构，而非标准 intent/fields
+    if not fields and (parsed.get("item") or parsed.get("todo")):
+        if expected in ("item", "todo"):
+            intent = expected
+        elif parsed.get("item"):
+            intent = "item"
+        elif parsed.get("todo"):
+            intent = "todo"
+        else:
+            intent = "item"
+        fields = parsed.get(intent) or {}
+        # 将另一意图的建议并入 notes（如"买了X，记得补货"同时抽出物品与待办）
+        other = "todo" if intent == "item" else "item"
+        if parsed.get(other):
+            extra_notes = parsed.get("notes") or ""
+            parsed["notes"] = f"{extra_notes}（另识别到{other}建议：{parsed.get(other).get('content') or parsed.get(other).get('title') or parsed.get(other)}）".strip()
     if expected in ("item", "todo"):
         intent = expected
     if intent not in ("item", "todo"):
