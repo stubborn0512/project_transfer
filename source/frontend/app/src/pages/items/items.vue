@@ -88,6 +88,7 @@ export default {
     },
   },
   onShow() {
+    if (!ensureUser()) return;
     this.loadCategories();
     this.reload();
   },

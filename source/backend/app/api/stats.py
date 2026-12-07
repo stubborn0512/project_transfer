@@ -6,7 +6,7 @@ import datetime
 
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok
 from app.extensions import db
 from app.models import HistoryRecord, Item, ItemCategory, Reminder, Todo
@@ -15,7 +15,7 @@ bp = Blueprint("stats", __name__)
 
 
 @bp.get("/overview")
-@login_required
+@user_required
 def overview():
     """首页聚合：物品数、临期数、本月支出、待办数、完成率"""
     now = datetime.datetime.now()
@@ -59,7 +59,7 @@ def overview():
 
 
 @bp.get("/items-count")
-@login_required
+@user_required
 def items_count():
     """物品数量与分类/位置占比（group_by=category|location）"""
     group_by = request.args.get("group_by", "category")
@@ -95,7 +95,7 @@ def items_count():
 
 
 @bp.get("/purchase-expense")
-@login_required
+@user_required
 def purchase_expense():
     """按月支出汇总（基于 history_record PURCHASE 事实源，人民币）"""
     months = min(24, max(1, int(request.args.get("months", 6))))
@@ -127,7 +127,7 @@ def purchase_expense():
 
 
 @bp.get("/todo-completion")
-@login_required
+@user_required
 def todo_completion():
     """完成率趋势（近 N 天：新增/完成/累计完成率）"""
     days = min(90, max(1, int(request.args.get("days", 7))))

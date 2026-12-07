@@ -3,7 +3,7 @@ import datetime
 
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok, paginate_query
 from app.extensions import db
 from app.models import HistoryRecord, Todo, TodoCategory
@@ -64,7 +64,7 @@ def get_own_todo_or_404(todo_id):
 
 
 @bp.get("/categories")
-@login_required
+@user_required
 def list_todo_categories():
     """待办分类列表（R3：注册时预置字典，用户端只读）"""
     rows = (TodoCategory.query
@@ -74,7 +74,7 @@ def list_todo_categories():
 
 
 @bp.get("")
-@login_required
+@user_required
 def list_todos():
     args = request.args
     query = Todo.query.filter(Todo.family_id == g.family_id, Todo.deleted_at.is_(None))
@@ -102,7 +102,7 @@ def list_todos():
 
 
 @bp.post("")
-@login_required
+@user_required
 def create_todo():
     data = request.get_json(silent=True) or {}
     source = data.pop("source", "MANUAL")
@@ -131,13 +131,13 @@ def create_todo():
 
 
 @bp.get("/<int:todo_id>")
-@login_required
+@user_required
 def get_todo(todo_id):
     return ok(_serialize(get_own_todo_or_404(todo_id)))
 
 
 @bp.patch("/<int:todo_id>")
-@login_required
+@user_required
 def update_todo(todo_id):
     todo = get_own_todo_or_404(todo_id)
     data = request.get_json(silent=True) or {}
@@ -162,7 +162,7 @@ def update_todo(todo_id):
 
 
 @bp.delete("/<int:todo_id>")
-@login_required
+@user_required
 def delete_todo(todo_id):
     todo = get_own_todo_or_404(todo_id)
     todo.deleted_at = datetime.datetime.now()
@@ -172,7 +172,7 @@ def delete_todo(todo_id):
 
 
 @bp.patch("/<int:todo_id>/complete")
-@login_required
+@user_required
 def complete_todo(todo_id):
     """完成/取消完成；完成写历史【04分册2.5】"""
     todo = get_own_todo_or_404(todo_id)

@@ -64,6 +64,7 @@ export default {
     hasMore() { return this.list.length < this.total; },
   },
   onShow() {
+    if (!ensureUser()) return;
     this.reload();
   },
   onPullDownRefresh() {

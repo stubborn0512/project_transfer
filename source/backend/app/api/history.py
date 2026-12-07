@@ -1,7 +1,7 @@
 """历史记录模块【04分册2.7】：列表与详情（只读，Q11 软删除保留追溯）。"""
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok, paginate_query
 from app.extensions import db
 from app.models import HistoryRecord
@@ -10,7 +10,7 @@ bp = Blueprint("history", __name__)
 
 
 @bp.get("")
-@login_required
+@user_required
 def list_history():
     args = request.args
     query = HistoryRecord.query.filter(HistoryRecord.family_id == g.family_id,
@@ -35,7 +35,7 @@ def list_history():
 
 
 @bp.get("/<int:history_id>")
-@login_required
+@user_required
 def get_history(history_id):
     record = db.session.get(HistoryRecord, history_id)
     if record is None or record.family_id != g.family_id or record.deleted_at is not None:

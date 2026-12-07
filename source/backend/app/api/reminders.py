@@ -3,7 +3,7 @@ import datetime
 
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok, paginate_query
 from app.extensions import db
 from app.models import Reminder, ReminderConfig
@@ -27,7 +27,7 @@ def _serialize(reminder):
 
 
 @bp.get("")
-@login_required
+@user_required
 def list_reminders():
     """提醒列表/增量同步（since=Unix秒，返回 updated_at > since 的记录）"""
     args = request.args
@@ -60,7 +60,7 @@ def list_reminders():
 
 
 @bp.get("/unread-count")
-@login_required
+@user_required
 def unread_count():
     """未读数量（角标）：SENT = 已生成未读【04分册1.6-5】"""
     count = Reminder.query.filter(
@@ -73,7 +73,7 @@ def unread_count():
 
 
 @bp.patch("/<int:reminder_id>/read")
-@login_required
+@user_required
 def mark_read(reminder_id):
     """标记已读：SENT → DONE【04分册1.6-5】"""
     reminder = db.session.get(Reminder, reminder_id)
@@ -90,14 +90,14 @@ def mark_read(reminder_id):
 
 
 @bp.get("/config")
-@login_required
+@user_required
 def get_config():
     rows = ReminderConfig.query.filter_by(family_id=g.family_id, deleted_at=None).all()
     return ok({"list": [r.to_dict() for r in rows]})
 
 
 @bp.patch("/config")
-@login_required
+@user_required
 def update_config():
     """更新提醒配置（lead_days / enabled）"""
     data = request.get_json(silent=True) or {}

@@ -49,7 +49,11 @@ export default {
         setToken(data.access_token);
         saveUser(data.user);
         uni.showToast({ title: "登录成功", icon: "success" });
-        setTimeout(() => uni.switchTab({ url: "/pages/home/home" }), 600);
+        // 设计裁决：管理员登录成功后直接进入管理控制台（管理员不使用家庭业务页面）
+        const target = data.user.role === "ADMIN" ? "/pages/admin/dashboard" : "/pages/home/home";
+        const jump = data.user.role === "ADMIN" ? () => uni.reLaunch({ url: target })
+                                               : () => uni.switchTab({ url: target });
+        setTimeout(jump, 600);
       } catch (e) {
         // 错误提示由 request 统一处理（禁用账号/密码错误等）
       } finally {

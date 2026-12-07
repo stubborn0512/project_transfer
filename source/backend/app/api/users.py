@@ -1,7 +1,7 @@
 """用户与空间模块【04分册2.2】：查看空间、更新个人资料。"""
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import login_required, user_required
 from app.common.response import BizError, ok
 from app.extensions import db
 from app.models import FamilySpace, User
@@ -10,7 +10,7 @@ bp = Blueprint("users", __name__)
 
 
 @bp.get("/me/space")
-@login_required
+@user_required
 def my_space():
     space = FamilySpace.query.filter_by(owner_user_id=g.current_user.id,
                                         deleted_at=None).first()

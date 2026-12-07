@@ -94,9 +94,9 @@ def login():
         raise BizError("USER_DISABLED")  # C3 禁用登录拦截
 
     space = FamilySpace.query.filter_by(owner_user_id=user.id, deleted_at=None).first()
-    # 旧账号/异常数据自愈：任何账号（含 admin 走用户端）缺失空间时补建，
-    # 避免 /me/space 404 及后续写接口 family_id=NULL
-    if space is None:
+    # 设计裁决：家庭空间仅属于普通用户 USER。USER 旧账号异常缺失时可自愈补建；
+    # ADMIN 不创建家庭空间，登录后直接进入管理控制台，绝不为消除报错而给 admin 建空间
+    if space is None and user.role == "USER":
         space = _provision_space(user)
     user.last_login_at = datetime.datetime.now()
     db.session.commit()

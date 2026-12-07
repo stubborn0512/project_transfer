@@ -61,6 +61,7 @@ export default {
     if (query.item_id) this.itemId = Number(query.item_id);
   },
   onShow() {
+    if (!ensureUser()) return;
     this.reload();
   },
   methods: {

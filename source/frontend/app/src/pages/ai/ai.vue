@@ -99,6 +99,9 @@ export default {
       suggestions: ["我家有几箱牛奶？", "最近一个月买了什么？", "有什么快过期的物品？", "未完成的待办有哪些？"],
     };
   },
+  onShow() {
+    if (!ensureUser()) return;
+  },
   methods: {
     formatDate,
     newConversation() {

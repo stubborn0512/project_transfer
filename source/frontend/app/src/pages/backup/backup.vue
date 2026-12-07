@@ -65,6 +65,9 @@ export default {
       preview: null, strategy: "skip", importing: false, importResult: null,
     };
   },
+  onShow() {
+    if (!ensureUser()) return;
+  },
   methods: {
     async onExport() {
       this.exporting = true;

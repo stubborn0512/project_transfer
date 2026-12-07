@@ -54,6 +54,7 @@ export default {
     };
   },
   onShow() {
+    if (!ensureUser()) return;
     this.reload();
   },
   methods: {

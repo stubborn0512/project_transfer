@@ -119,6 +119,7 @@ export default {
     this.id = Number(query.id);
   },
   onShow() {
+    if (!ensureUser()) return;
     this.fetch();
   },
   methods: {

@@ -146,6 +146,7 @@ export default {
     },
   },
   onShow() {
+    if (!ensureUser()) return;
     this.refresh();
   },
   methods: {

@@ -13,3 +13,21 @@ export function ensureAdmin() {
   }
   return true;
 }
+
+/**
+ * 用户端角色守卫：管理员进入普通用户页面时直接引导回管理控制台【设计裁决】。
+ * 管理员没有家庭空间，禁止进入物品/待办/提醒/AI 等家庭业务页面。
+ */
+export function ensureUser() {
+  if (!isLoggedIn()) {
+    uni.reLaunch({ url: "/pages/login/login" });
+    return false;
+  }
+  const user = getUser();
+  if (user && user.role === "ADMIN") {
+    uni.showToast({ title: "管理员请使用管理控制台", icon: "none" });
+    setTimeout(() => uni.reLaunch({ url: "/pages/admin/dashboard" }), 600);
+    return false;
+  }
+  return true;
+}

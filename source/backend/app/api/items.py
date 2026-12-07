@@ -3,7 +3,7 @@ import datetime
 
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok, paginate_query
 from app.extensions import db
 from app.models import HistoryRecord, Item, ItemCategory
@@ -93,7 +93,7 @@ def get_own_item_or_404(item_id, include_deleted=False):
 
 
 @bp.get("")
-@login_required
+@user_required
 def list_items():
     """物品列表/检索：keyword/category_id/location/status/expiry_soon_days + 分页"""
     args = request.args
@@ -129,7 +129,7 @@ def list_items():
 
 
 @bp.post("")
-@login_required
+@user_required
 def create_item():
     """新增物品：同事务写入购买历史（R1：支出统计口径为 history_record）"""
     data = request.get_json(silent=True) or {}
@@ -172,7 +172,7 @@ def create_item():
 
 
 @bp.get("/<int:item_id>")
-@login_required
+@user_required
 def get_item(item_id):
     item = get_own_item_or_404(item_id)
     data = _serialize(item)
@@ -185,7 +185,7 @@ def get_item(item_id):
 
 
 @bp.patch("/<int:item_id>")
-@login_required
+@user_required
 def update_item(item_id):
     item = get_own_item_or_404(item_id)
     data = request.get_json(silent=True) or {}
@@ -211,7 +211,7 @@ def update_item(item_id):
 
 
 @bp.delete("/<int:item_id>")
-@login_required
+@user_required
 def delete_item(item_id):
     """软删除【Q11】；联动取消提醒；历史保留可追溯"""
     item = get_own_item_or_404(item_id)
@@ -228,7 +228,7 @@ def delete_item(item_id):
 
 
 @bp.post("/<int:item_id>/restore")
-@login_required
+@user_required
 def restore_item(item_id):
     """恢复已删除物品（P2-6 回收站配套）"""
     item = get_own_item_or_404(item_id, include_deleted=True)
@@ -241,7 +241,7 @@ def restore_item(item_id):
 
 
 @bp.post("/<int:item_id>/events")
-@login_required
+@user_required
 def register_item_event(item_id):
     """登记维修/更换（P1-4：功能清单第4项落实）。REPLACEMENT 且耗材时联动更新更换日期。"""
     item = get_own_item_or_404(item_id)

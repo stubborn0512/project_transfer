@@ -124,6 +124,7 @@ export default {
     },
   },
   onLoad(query) {
+    if (!ensureUser()) return;
     if (query.id) {
       this.id = Number(query.id);
       this.isEdit = true;

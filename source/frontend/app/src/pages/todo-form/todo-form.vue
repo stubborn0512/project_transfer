@@ -90,6 +90,7 @@ export default {
     priorityIndex() { return this.priorityNames.indexOf(this.form.priority); },
   },
   onLoad(query) {
+    if (!ensureUser()) return;
     if (query.id) {
       this.id = Number(query.id);
       this.isEdit = true;

@@ -9,7 +9,7 @@ import uuid
 
 from flask import Blueprint, current_app, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok, paginate_query
 from app.extensions import db
 from app.models import (AiCaptureDraft, AiChatMessage, AiChatSession, Item, ItemCategory,
@@ -61,7 +61,7 @@ def _recent_messages(session, limit=6):
 # ==================== F07 AI 智能问答 ====================
 
 @bp.post("/chat")
-@login_required
+@user_required
 def chat():
     _rate_limit(g.current_user.id)
     data = request.get_json(silent=True) or {}
@@ -194,7 +194,7 @@ def _validate_sources(answer, sources, context):
 
 
 @bp.get("/conversations")
-@login_required
+@user_required
 def list_conversations():
     args = request.args
     query = (AiChatSession.query
@@ -206,7 +206,7 @@ def list_conversations():
 
 
 @bp.get("/conversations/<int:session_id>/messages")
-@login_required
+@user_required
 def list_messages(session_id):
     session = db.session.get(AiChatSession, session_id)
     if session is None or session.user_id != g.current_user.id:
@@ -217,7 +217,7 @@ def list_messages(session_id):
 
 
 @bp.delete("/conversations/<int:session_id>")
-@login_required
+@user_required
 def delete_conversation(session_id):
     """删除本人会话及消息【Q12】"""
     session = db.session.get(AiChatSession, session_id)
@@ -232,7 +232,7 @@ def delete_conversation(session_id):
 # ==================== F08 AI 辅助录入（两阶段 Q2） ====================
 
 @bp.post("/parse")
-@login_required
+@user_required
 def parse():
     """阶段一：自然语言 → 待确认表单草稿（绝不写业务表）"""
     _rate_limit(g.current_user.id)
@@ -390,7 +390,7 @@ def _missing_fields(intent, fields):
 
 
 @bp.post("/entry/confirm")
-@login_required
+@user_required
 def confirm_entry():
     """阶段二：用户确认/编辑后入库（P1-2 统一路径）。二次校验归属/TTL/必填项。"""
     data = request.get_json(silent=True) or {}

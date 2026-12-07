@@ -4,14 +4,14 @@ import uuid
 
 from flask import Blueprint, current_app, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok
 
 bp = Blueprint("uploads", __name__)
 
 
 @bp.post("/image")
-@login_required
+@user_required
 def upload_image():
     f = request.files.get("file")
     if f is None or not f.filename:

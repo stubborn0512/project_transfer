@@ -1,7 +1,7 @@
 """物品分类模块【04分册2.4】：用户端只读；管理员增删改见 admin 模块。"""
 from flask import Blueprint, g, request
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import ok
 from app.extensions import db
 from app.models import Item, ItemCategory
@@ -10,7 +10,7 @@ bp = Blueprint("categories", __name__)
 
 
 @bp.get("")
-@login_required
+@user_required
 def list_categories():
     """分类列表（全局预设 + 本空间自定义），含物品计数，供筛选栏与表单下拉"""
     args = request.args

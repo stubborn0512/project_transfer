@@ -99,6 +99,25 @@ def login_required(fn):
     return wrapper
 
 
+def user_required(fn):
+    """家庭业务权限：仅 USER 角色可访问【设计裁决】。
+
+    ADMIN 没有家庭空间（family_id=None），访问物品/待办/提醒/AI 等家庭业务
+    接口时必须返回明确的权限错误（403 FORBIDDEN），而不是因 family_id
+    为空出现 404/500 或写入 family_id=NULL 的脏数据。
+    """
+    from functools import wraps
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        user = _authenticate("access")
+        if user.role != "USER":
+            raise BizError("FORBIDDEN", "管理员账号不可访问家庭业务功能")
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
 def admin_required(fn):
     """管理员权限：role=ADMIN 才可访问【04分册1.5】"""
     from functools import wraps

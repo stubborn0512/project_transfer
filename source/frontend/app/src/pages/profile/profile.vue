@@ -110,6 +110,7 @@ export default {
     username() { return this.user.username || ""; },
   },
   onShow() {
+    if (!ensureUser()) return;
     this.userInfo = getUser() || {};
     this.loadSpace();
   },

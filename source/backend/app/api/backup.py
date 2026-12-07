@@ -9,7 +9,7 @@ import uuid
 
 from flask import Blueprint, current_app, g, request, send_from_directory
 
-from app.common.auth import login_required
+from app.common.auth import user_required
 from app.common.response import BizError, ok
 from app.extensions import db
 from app.models import (BackupRecord, HistoryRecord, Item, ItemCategory, Reminder,
@@ -57,7 +57,7 @@ def _export_space_data(family_id, scope="all"):
 
 
 @bp.post("/export")
-@login_required
+@user_required
 def export_backup():
     """导出本人空间数据（scope=all|items|todos|history, format=json）"""
     data = request.get_json(silent=True) or {}
@@ -129,7 +129,7 @@ def download_backup(token):
 
 
 @bp.post("/import/preview")
-@login_required
+@user_required
 def import_preview():
     """上传备份文件并预检：返回冲突清单与 upload_token，不写业务表【Q10】"""
     f = request.files.get("file")
@@ -186,7 +186,7 @@ _import_tokens = {}
 
 
 @bp.post("/import/apply")
-@login_required
+@user_required
 def import_apply():
     """按预览结果应用导入：conflict_strategy=skip|overwrite；overwrite 需显式确认【Q10】"""
     data = request.get_json(silent=True) or {}
