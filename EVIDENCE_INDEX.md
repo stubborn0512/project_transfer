@@ -59,3 +59,4 @@
 | 前端工程 | source/frontend/app/（commit 62ca891） | uni-app Vue3，20 页，build:h5 通过 |
 | 冒烟测试 | CHANGELOG v0.2.0 实测清单 | API 全链路 15 项真实执行通过 |
 | 种子数据 | source/backend/seed.py | admin/admin123，全局分类 11 条 |
+| AI 真实调用测试 | CHANGELOG v0.2.1 | chat/parse/confirm 三阶段实测，DeepSeek 真实响应 |

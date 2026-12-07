@@ -98,3 +98,11 @@
 - `npm run build:h5` 生产构建通过（20 页全部编译成功）；`npm run dev:h5` 运行于 5173 端口
 
 **推送结果**：work 分支 0a15ad3 → 4842870 → 62ca891，均推送成功
+
+## v0.2.1 — 2026-12-07 — AI 真实调用实测与修复（DeepSeek Key 接入）
+
+- 用户提供 DeepSeek API Key（写入本地 .env，不入库），AI 模块完成真实调用实测
+- 修复 3 处缺陷：① build_chat_context 使用 MySQL 不支持的 NULLS LAST 语法导致异常被兜底静默吞掉；② PARSE_SYSTEM_PROMPT 缺失输出 Schema 导致模型返回结构无法识别；③ parse() 增加输出格式兼容层
+- 优化：上下文关键词未命中时回退全量最近记录；chat() 兜底分支补充异常日志
+- 实测（真实调用）：问答 1.4s 返回准确数据+来源标注；parse 抽取置信度 0.85（含保质期换算、补货意图识别）；confirm 入库 source=AI 回查确认
+- Commit: d953744（已推送）
