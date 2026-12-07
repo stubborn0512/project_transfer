@@ -2,15 +2,18 @@
   <view class="page items-page">
     <!-- 搜索 -->
     <view class="search-bar">
-      <input class="input search-input" v-model="keyword" placeholder="搜索名称/型号/备注/位置"
-             confirm-type="search" @confirm="reload" />
+      <view class="search-box">
+        <app-icon name="search" :size="32" color="grey" />
+        <input class="search-input" v-model="keyword" placeholder="搜索名称/型号/备注/位置"
+               confirm-type="search" @confirm="reload" />
+      </view>
       <view class="search-btn" @click="reload">搜索</view>
     </view>
 
     <!-- 分类筛选栏（只读使用 F11） -->
     <scroll-view scroll-x class="cat-bar">
-      <view class="cat" :class="{ active: categoryId === null }" @click="filterCat(null)">全部</view>
-      <view class="cat" :class="{ active: categoryId === c.id }"
+      <view class="chip" :class="{ active: categoryId === null }" @click="filterCat(null)">全部</view>
+      <view class="chip" :class="{ active: categoryId === c.id }"
             v-for="c in categories" :key="c.id" @click="filterCat(c.id)">
         {{ c.name }}
       </view>
@@ -25,7 +28,9 @@
     <!-- 物品卡片列表 -->
     <view class="item-card" v-for="it in list" :key="it.id" @click="goDetail(it)">
       <image v-if="it.image_url" class="item-img" :src="uploadPrefix + it.image_url" mode="aspectFill" />
-      <view v-else class="item-img placeholder">{{ (it.name || "?").slice(0, 1) }}</view>
+      <view v-else class="item-img placeholder">
+        <app-icon name="image" :size="44" color="grey" />
+      </view>
       <view class="item-main">
         <view class="item-name">{{ it.name }}</view>
         <view class="item-meta">
@@ -46,12 +51,14 @@
       </view>
     </view>
 
-    <view v-if="!list.length" class="empty">
-      {{ showTrash ? "回收站是空的" : "还没有物品，点击右下角 + 添加" }}
-    </view>
+    <empty-state v-if="!list.length" icon="inbox"
+      :title="showTrash ? '回收站是空的' : '还没有物品'"
+      :desc="showTrash ? '' : '点击右下角 + 添加您的第一件物品'" />
 
     <!-- 新增悬浮按钮 -->
-    <view v-if="!showTrash" class="fab" @click="goForm()">+</view>
+    <view v-if="!showTrash" class="fab" @click="goForm()">
+      <app-icon name="plus" :size="52" color="white" />
+    </view>
 
     <!-- 加载更多 -->
     <view v-if="hasMore" class="load-more" @click="loadMore">加载更多</view>
@@ -62,8 +69,11 @@
 import { apiItems, apiCategories, apiDeleteItem, apiRestoreItem } from "../../api";
 import { formatMoney } from "../../utils/format";
 import config from "../../config";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { AppIcon, EmptyState },
   data() {
     return {
       keyword: "", categoryId: null, showTrash: false,
@@ -154,53 +164,67 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.items-page { padding: 24rpx 0 120rpx; }
-.search-bar { display: flex; gap: 16rpx; padding: 0 $pad 20rpx; }
-.search-input { flex: 1; }
+.items-page { padding: 16rpx 0 140rpx; }
+
+/* 搜索栏 */
+.search-bar {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 8rpx $pad 24rpx;
+}
+.search-box {
+  flex: 1; display: flex; align-items: center; gap: 12rpx;
+  background: $color-card; border-radius: $radius-full;
+  padding: 0 28rpx; height: 76rpx;
+  box-shadow: $shadow-card;
+  .search-input { flex: 1; font-size: $fs-sub; }
+}
 .search-btn {
-  padding: 0 36rpx; line-height: 72rpx; background: $color-primary;
-  color: #fff; border-radius: $radius; font-size: 26rpx;
+  padding: 0 34rpx; height: 76rpx; line-height: 76rpx;
+  background: $color-primary; color: #fff;
+  border-radius: $radius-full; font-size: $fs-sub; font-weight: 500;
+  flex-shrink: 0;
 }
+
+/* 分类胶囊 */
 .cat-bar { white-space: nowrap; padding: 0 $pad 20rpx; }
-.cat {
-  display: inline-block; padding: 10rpx 28rpx; margin-right: 16rpx;
-  background: #fff; border-radius: 999rpx; font-size: 26rpx; color: $color-text-sub;
-  &.active { background: $color-primary; color: #fff; }
+.chip {
+  display: inline-block; padding: 14rpx 30rpx; margin-right: 16rpx;
+  background: $color-card; border-radius: $radius-full;
+  font-size: $fs-sub; color: $color-text-sub;
+  border: 1rpx solid $color-line;
+  &.active { background: $color-primary; color: #fff; border-color: $color-primary; font-weight: 500; }
 }
+
+/* 回收站切换 */
 .trash-toggle {
-  padding: 0 $pad 20rpx; font-size: 24rpx; color: $color-text-sub;
-  text { margin-right: 24rpx; &.active { color: $color-primary; font-weight: 600; } }
+  padding: 0 $pad 20rpx; font-size: $fs-caption; color: $color-text-sub;
+  text {
+    margin-right: 28rpx; padding-bottom: 8rpx;
+    &.active { color: $color-primary; font-weight: 600; border-bottom: 3rpx solid $color-primary; }
+  }
 }
+
+/* 物品卡片 */
 .item-card {
-  display: flex; gap: 20rpx; margin: 0 $pad 20rpx; padding: 24rpx;
-  background: #fff; border-radius: $radius-lg; align-items: center;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+  display: flex; gap: 22rpx; margin: 0 $pad 20rpx; padding: 26rpx;
+  background: $color-card; border-radius: $radius-lg; align-items: center;
+  box-shadow: $shadow-card; box-sizing: border-box;
 }
 .item-img {
-  width: 110rpx; height: 110rpx; border-radius: $radius; flex-shrink: 0;
-  background: rgba(94, 128, 104, 0.1);
+  width: 116rpx; height: 116rpx; border-radius: $radius; flex-shrink: 0;
+  background: $color-primary-bg;
 }
 .placeholder {
   display: flex; align-items: center; justify-content: center;
-  color: $color-primary; font-size: 44rpx;
 }
 .item-main { flex: 1; min-width: 0; }
-.item-name { font-size: 30rpx; font-weight: 500; }
-.item-meta { margin-top: 8rpx; display: flex; gap: 10rpx; flex-wrap: wrap; }
-.item-sub { margin-top: 8rpx; font-size: 24rpx; color: $color-text-sub;
-  .danger { color: $color-danger; } }
-.item-actions { display: flex; flex-direction: column; gap: 10rpx; }
-.mini-btn {
-  font-size: 22rpx; color: $color-primary; border: 1rpx solid $color-primary;
-  padding: 6rpx 20rpx; border-radius: 999rpx;
-  &.danger { color: $color-danger; border-color: $color-danger; }
-}
-.fab {
-  position: fixed; right: 40rpx;
-  bottom: calc(60rpx + var(--window-bottom, 0px));
-  width: 108rpx; height: 108rpx;
-  line-height: 100rpx; text-align: center; background: $color-primary; color: #fff;
-  border-radius: 50%; font-size: 56rpx; box-shadow: 0 8rpx 24rpx rgba(94, 128, 104, 0.35);
-}
-.load-more { text-align: center; color: $color-primary; padding: 24rpx; font-size: 26rpx; }
+.item-name { font-size: $fs-subtitle; font-weight: 600; }
+.item-meta { margin-top: 10rpx; display: flex; gap: 10rpx; flex-wrap: wrap; }
+.item-sub { margin-top: 10rpx; font-size: $fs-caption; color: $color-text-sub;
+  .danger { color: $color-danger; font-weight: 500; } }
+.item-actions { display: flex; flex-direction: column; gap: 12rpx; }
+
+/* 悬浮按钮（plus 图标由组件渲染） */
+.fab { line-height: 1; }
+.load-more { text-align: center; color: $color-primary; padding: 28rpx; font-size: $fs-sub; }
 </style>

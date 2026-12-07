@@ -3,6 +3,9 @@
     <!-- 图片与基础信息 -->
     <view class="card head-card">
       <image v-if="item.image_url" class="big-img" :src="uploadPrefix + item.image_url" mode="aspectFill" />
+      <view v-else class="big-img img-fallback">
+        <app-icon name="image" :size="80" color="grey" />
+      </view>
       <view class="t-title">{{ item.name }}</view>
       <view class="tags">
         <text class="tag" v-if="item.category_name">{{ item.category_name }}</text>
@@ -41,8 +44,8 @@
     <!-- 登记维修/更换（P1-4） -->
     <view class="section-title">登记变动</view>
     <view class="card action-card">
-      <button class="btn-ghost half" @click="showEvent('REPAIR')">登记维修</button>
-      <button class="btn-ghost half" @click="showEvent('REPLACEMENT')">登记更换</button>
+      <button class="btn-soft half" @click="showEvent('REPAIR')">登记维修</button>
+      <button class="btn-soft half" @click="showEvent('REPLACEMENT')">登记更换</button>
     </view>
 
     <!-- 最近历史 -->
@@ -56,14 +59,17 @@
             <text v-if="h.amount !== null && h.amount !== undefined"> · {{ formatMoney(h.amount) }}</text>
           </view>
         </view>
+        <app-icon name="chevron-right" :size="28" color="grey" />
       </view>
     </view>
-    <view class="card" v-else><view class="empty-inline">暂无变动记录</view></view>
+    <view class="card" v-else>
+      <empty-state icon="history" title="暂无变动记录" />
+    </view>
 
     <!-- 操作区 -->
     <view class="card op-card">
       <button class="btn-primary half" @click="goEdit">编辑</button>
-      <button class="btn-ghost half danger" @click="onDelete">删除</button>
+      <button class="btn-danger-ghost half" @click="onDelete">删除</button>
     </view>
     <prompt-form
       :visible="eventVisible"
@@ -73,22 +79,29 @@
       @confirm="onEventConfirm"
     />
   </view>
+  <!-- 加载失败兜底（物品不存在/已删除） -->
+  <view class="page detail detail-error" v-else-if="error">
+    <empty-state icon="alert" title="物品不存在或已删除" desc="可能已被移入回收站" action-text="返回" @action="goBack" />
+  </view>
 </template>
 
 <script>
 import { apiItem, apiItemEvent, apiDeleteItem } from "../../api";
 import { formatDate, formatMoney, ITEM_STATUS_TEXT, RECORD_TYPE_TEXT } from "../../utils/format";
 import PromptForm from "../../components/prompt-form/prompt-form.vue";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 import config from "../../config";
 
 export default {
-  components: { PromptForm },
+  components: { PromptForm, AppIcon, EmptyState },
   data() {
     return {
       id: null, item: null, recentHistory: [],
       eventVisible: false, eventType: "REPAIR", eventFields: [],
       statusText: ITEM_STATUS_TEXT, recordText: RECORD_TYPE_TEXT,
       uploadPrefix: config.UPLOAD_PREFIX,
+      error: false,
     };
   },
   computed: {
@@ -118,9 +131,18 @@ export default {
     },
     recordClass: (t) => (t === "PURCHASE" ? "" : t === "REPAIR" ? "warn" : "danger"),
     async fetch() {
-      const data = await apiItem(this.id);
-      this.item = data;
-      this.recentHistory = data.recent_history || [];
+      try {
+        const data = await apiItem(this.id);
+        this.item = data;
+        this.recentHistory = data.recent_history || [];
+        this.error = false;
+      } catch (e) {
+        this.item = null;
+        this.error = true;
+      }
+    },
+    goBack() {
+      uni.navigateBack();
     },
     goEdit() {
       uni.navigateTo({ url: `/pages/item-form/item-form?id=${this.id}` });
@@ -174,22 +196,34 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.detail { padding: 24rpx 0 40rpx; }
-.big-img { width: 100%; height: 340rpx; border-radius: $radius-lg; margin-bottom: 24rpx; }
-.t-title { font-size: 40rpx; font-weight: 600; }
-.tags { margin-top: 16rpx; display: flex; gap: 12rpx; flex-wrap: wrap; }
+.detail { padding: 16rpx 0 48rpx; }
+.detail-error { padding-top: 200rpx; }
+.head-card { padding-bottom: 30rpx; }
+.big-img {
+  width: 100%; height: 360rpx; border-radius: $radius; margin-bottom: 26rpx;
+  background: $color-primary-bg;
+}
+.img-fallback {
+  display: flex; align-items: center; justify-content: center;
+}
+.t-title { font-size: 40rpx; font-weight: 600; line-height: 1.3; }
+.tags { margin-top: 18rpx; display: flex; gap: 12rpx; flex-wrap: wrap; }
+
 .info-row {
-  display: flex; justify-content: space-between; padding: 14rpx 0;
-  .label { color: $color-text-sub; font-size: 26rpx; }
-  .value { font-size: 26rpx; &.danger { color: $color-danger; } }
+  display: flex; justify-content: space-between; padding: 18rpx 0;
+  & + .info-row { border-top: 1rpx solid $color-line; }
+  .label { color: $color-text-sub; font-size: $fs-sub; flex-shrink: 0; }
+  .value { font-size: $fs-sub; color: $color-text; text-align: right;
+    &.danger { color: $color-danger; font-weight: 600; } }
 }
 .action-card { display: flex; gap: 20rpx; }
-.half { flex: 1; font-size: 26rpx; }
-.half.danger { color: $color-danger; border-color: $color-danger; }
-.h-row { display: flex; gap: 16rpx; align-items: center; padding: 14rpx 0; }
-.h-main { flex: 1; }
-.h-title { font-size: 26rpx; }
-.h-time { margin-top: 4rpx; font-size: 22rpx; color: $color-text-sub; }
+.half { flex: 1; font-size: $fs-sub; width: auto; }
+.h-row {
+  display: flex; gap: 16rpx; align-items: center; padding: 18rpx 0;
+  & + .h-row { border-top: 1rpx solid $color-line; }
+}
+.h-main { flex: 1; min-width: 0; }
+.h-title { font-size: $fs-sub; font-weight: 500; }
+.h-time { margin-top: 6rpx; font-size: $fs-caption; color: $color-text-sub; }
 .op-card { display: flex; gap: 20rpx; }
-.empty-inline { color: $color-text-sub; font-size: 26rpx; padding: 10rpx 0; }
 </style>

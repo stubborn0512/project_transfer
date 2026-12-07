@@ -2,14 +2,22 @@
   <view class="page ai-page">
     <!-- 会话历史入口 -->
     <view class="top-bar">
-      <text class="hist-link" @click="showHistory">历史会话</text>
-      <text class="new-link" @click="newConversation">+ 新对话</text>
+      <view class="top-link" @click="showHistory">
+        <app-icon name="history" :size="30" color="primary" />
+        <text>历史会话</text>
+      </view>
+      <view class="top-link" @click="newConversation">
+        <app-icon name="plus" :size="30" color="primary" />
+        <text>新对话</text>
+      </view>
     </view>
 
     <!-- 消息区 -->
     <scroll-view scroll-y class="msg-list" :scroll-top="scrollTop" scroll-with-animation>
-      <view v-if="!messages.length" class="empty chat-empty">
-        <view class="ai-logo">AI</view>
+      <view v-if="!messages.length" class="chat-empty">
+        <view class="ai-logo">
+          <app-icon name="sparkles" :size="64" color="white" />
+        </view>
         <view class="hint-title">问问家里的情况</view>
         <view class="hint-sub">例如："我家还有几箱牛奶？" "最近买了什么？"</view>
         <view class="chips">
@@ -18,19 +26,31 @@
       </view>
 
       <view v-for="(m, i) in messages" :key="i" class="msg" :class="m.role === 'USER' ? 'mine' : 'theirs'">
-        <view class="bubble" :class="m.role === 'USER' ? 'mine' : 'theirs'">{{ m.content }}</view>
-        <view v-if="m.role === 'ASSISTANT' && m.sources && m.sources.length" class="sources">
-          依据：{{ m.sources.map(s => s.snippet).join("、") }}
+        <view v-if="m.role === 'ASSISTANT'" class="avatar-ai">
+          <app-icon name="sparkles" :size="30" color="white" />
+        </view>
+        <view class="msg-body">
+          <view class="bubble" :class="m.role === 'USER' ? 'mine' : 'theirs'">{{ m.content }}</view>
+          <view v-if="m.role === 'ASSISTANT' && m.sources && m.sources.length" class="sources">
+            依据：{{ m.sources.map(s => s.snippet).join("、") }}
+          </view>
         </view>
       </view>
-      <view v-if="sending" class="msg theirs"><view class="bubble theirs typing">AI 思考中…</view></view>
+      <view v-if="sending" class="msg theirs">
+        <view class="avatar-ai"><app-icon name="sparkles" :size="30" color="white" /></view>
+        <view class="bubble theirs typing">AI 思考中…</view>
+      </view>
     </scroll-view>
 
     <!-- 输入区 -->
     <view class="input-bar">
-      <input class="input chat-input" v-model="input" confirm-type="send"
-             placeholder="输入问题，如：我家有几箱牛奶？" @confirm="send" />
-      <view class="send-btn" @click="send">发送</view>
+      <view class="chat-input-wrap">
+        <input class="chat-input" v-model="input" confirm-type="send"
+               placeholder="输入问题，如：我家有几箱牛奶？" @confirm="send" />
+      </view>
+      <view class="send-btn" @click="send">
+        <app-icon name="send" :size="36" color="white" />
+      </view>
     </view>
 
     <!-- 历史会话弹层 -->
@@ -38,17 +58,24 @@
       <view class="sheet" @click.stop>
         <view class="sheet-head">
           <text>历史会话</text>
-          <text class="close" @click="historyVisible = false">×</text>
+          <view class="close" @click="historyVisible = false">
+            <app-icon name="x" :size="36" color="grey" />
+          </view>
         </view>
         <scroll-view scroll-y class="sheet-body">
           <view class="conv" v-for="c in conversations" :key="c.id" @click="openConversation(c)">
+            <view class="conv-icon">
+              <app-icon name="chat" :size="32" color="primary" />
+            </view>
             <view class="conv-main">
               <view class="conv-title">{{ c.title }}</view>
               <view class="conv-time">{{ formatDate(c.last_message_at, true) }}</view>
             </view>
-            <view class="conv-del" @click.stop="deleteConversation(c)">删除</view>
+            <view class="conv-del" @click.stop="deleteConversation(c)">
+              <app-icon name="trash" :size="32" color="danger" />
+            </view>
           </view>
-          <view v-if="!conversations.length" class="empty">暂无历史会话</view>
+          <empty-state v-if="!conversations.length" icon="inbox" title="暂无历史会话" />
         </scroll-view>
       </view>
     </view>
@@ -58,8 +85,11 @@
 <script>
 import { apiAiChat, apiAiConversations, apiAiMessages, apiAiDeleteConversation } from "../../api";
 import { formatDate } from "../../utils/format";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { AppIcon, EmptyState },
   data() {
     return {
       conversationId: null,
@@ -141,69 +171,118 @@ export default {
    否则底部输入栏会被 TabBar 遮挡（小程序无这两个变量，回退 0 即为正确值） */
 .ai-page {
   height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
-  min-height: 0; /* 覆盖 .page 的 min-height:100vh，否则高度被撑回全屏导致输入栏被 TabBar 遮挡 */
+  min-height: 0;
   display: flex; flex-direction: column; background: $color-bg;
 }
+
+/* 顶栏 */
 .top-bar {
-  display: flex; justify-content: space-between; padding: 20rpx $pad;
-  font-size: 26rpx;
+  display: flex; justify-content: space-between; padding: 16rpx $pad;
+  flex-shrink: 0;
+  background: $color-bg;
 }
-.hist-link, .new-link { color: $color-primary; }
+.top-link {
+  display: flex; align-items: center; gap: 8rpx;
+  color: $color-primary; font-size: $fs-sub; font-weight: 500;
+}
+
+/* 消息区 */
 .msg-list { flex: 1; padding: 0 $pad; box-sizing: border-box; }
-.chat-empty { padding-top: 120rpx; }
+.chat-empty { padding-top: 100rpx; display: flex; flex-direction: column; align-items: center; }
 .ai-logo {
-  width: 110rpx; height: 110rpx; line-height: 110rpx; text-align: center; margin: 0 auto 24rpx;
-  background: $color-primary; color: #fff; border-radius: 50%; font-size: 44rpx;
+  width: 128rpx; height: 128rpx;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28rpx;
+  background: linear-gradient(160deg, $color-primary 0%, $color-primary-dark 100%);
+  border-radius: 50%;
+  box-shadow: $shadow-primary;
 }
-.hint-title { font-size: 32rpx; font-weight: 600; text-align: center; }
-.hint-sub { margin-top: 12rpx; font-size: 24rpx; color: $color-text-sub; text-align: center; }
-.chips { margin-top: 40rpx; display: flex; flex-wrap: wrap; gap: 16rpx; justify-content: center; }
+.hint-title { font-size: $fs-title; font-weight: 600; text-align: center; }
+.hint-sub { margin-top: 14rpx; font-size: $fs-sub; color: $color-text-sub; text-align: center; }
+.chips { margin-top: 44rpx; display: flex; flex-wrap: wrap; gap: 16rpx; justify-content: center; }
 .chip {
-  padding: 14rpx 28rpx; background: #fff; border-radius: 999rpx; font-size: 24rpx;
-  color: $color-primary; border: 1rpx solid rgba(94, 128, 104, 0.3);
+  padding: 16rpx 30rpx; background: $color-card; border-radius: $radius-full;
+  font-size: $fs-sub; color: $color-primary;
+  border: 1rpx solid rgba(94, 128, 104, 0.35);
+  box-shadow: $shadow-card;
 }
-.msg { margin: 20rpx 0; display: flex; flex-direction: column; }
-.msg.mine { align-items: flex-end; }
+
+/* 消息气泡 */
+.msg { margin: 24rpx 0; display: flex; gap: 14rpx; }
+.msg.mine { align-items: flex-start; justify-content: flex-end; }
+.avatar-ai {
+  width: 56rpx; height: 56rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary; border-radius: 50%;
+}
+.msg-body { max-width: 78%; display: flex; flex-direction: column; }
 .bubble {
-  max-width: 80%; padding: 22rpx 28rpx; border-radius: 20rpx; font-size: 28rpx;
+  padding: 24rpx 30rpx; border-radius: 24rpx; font-size: $fs-body;
   line-height: 1.6; word-break: break-all;
-  &.mine { background: $color-primary; color: #fff; border-bottom-right-radius: 6rpx; }
-  &.theirs { background: #fff; color: $color-text; border-bottom-left-radius: 6rpx; }
+  &.mine {
+    background: $color-primary; color: #fff; border-bottom-right-radius: 8rpx;
+  }
+  &.theirs {
+    background: $color-card; color: $color-text; border-bottom-left-radius: 8rpx;
+    box-shadow: $shadow-card;
+  }
 }
 .typing { color: $color-text-sub; }
 .sources {
-  margin-top: 10rpx; font-size: 20rpx; color: $color-text-sub; max-width: 80%;
+  margin-top: 10rpx; font-size: 20rpx; color: $color-text-hint;
 }
+
+/* 输入区 */
 .input-bar {
-  display: flex; gap: 16rpx; padding: 20rpx $pad 24rpx;
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 18rpx $pad calc(20rpx + env(safe-area-inset-bottom, 0px));
   background: $color-bg; border-top: 1rpx solid $color-line;
   flex-shrink: 0;
 }
-.chat-input { flex: 1; }
-.send-btn {
-  padding: 0 40rpx; line-height: 72rpx; background: $color-primary; color: #fff;
-  border-radius: $radius; font-size: 28rpx; flex-shrink: 0;
+.chat-input-wrap {
+  flex: 1; background: $color-card; border-radius: $radius-full;
+  padding: 0 30rpx; height: 80rpx; display: flex; align-items: center;
+  box-shadow: $shadow-card;
+  .chat-input { flex: 1; font-size: $fs-sub; }
 }
+.send-btn {
+  width: 80rpx; height: 80rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary; border-radius: 50%;
+  box-shadow: $shadow-primary;
+}
+
+/* 历史弹层 */
 .mask {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 100;
   display: flex; align-items: flex-end;
 }
 .sheet {
-  width: 100%; background: #fff; border-radius: 32rpx 32rpx 0 0; padding: 32rpx;
+  width: 100%; background: $color-bg;
+  border-radius: 36rpx 36rpx 0 0; padding: 36rpx 32rpx;
   box-sizing: border-box;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom, 0px));
 }
 .sheet-head {
-  display: flex; justify-content: space-between; font-size: 30rpx; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: $fs-subtitle; font-weight: 600;
   margin-bottom: 20rpx;
-  .close { font-size: 40rpx; color: $color-text-sub; }
 }
 .sheet-body { max-height: 50vh; }
 .conv {
-  display: flex; align-items: center; padding: 20rpx 0;
+  display: flex; align-items: center; gap: 16rpx; padding: 22rpx 0;
   border-bottom: 1rpx solid $color-line;
 }
-.conv-main { flex: 1; }
-.conv-title { font-size: 28rpx; }
-.conv-time { margin-top: 6rpx; font-size: 22rpx; color: $color-text-sub; }
-.conv-del { color: $color-danger; font-size: 24rpx; padding: 8rpx 16rpx; }
+.conv-icon {
+  width: 68rpx; height: 68rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary-bg; border-radius: $radius;
+}
+.conv-main { flex: 1; min-width: 0; }
+.conv-title { font-size: $fs-body; font-weight: 500; }
+.conv-time { margin-top: 6rpx; font-size: $fs-caption; color: $color-text-sub; }
+.conv-del {
+  width: 64rpx; height: 64rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
 </style>

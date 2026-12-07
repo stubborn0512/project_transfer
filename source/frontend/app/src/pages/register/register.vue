@@ -58,11 +58,12 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.register-page { padding-top: 80rpx; }
+.register-page { padding-top: 100rpx; }
 .form { margin: 0 48rpx; display: flex; flex-direction: column; gap: 26rpx; }
 .head {
-  .t1 { font-size: 38rpx; font-weight: 600; }
-  .t2 { margin-top: 10rpx; font-size: 24rpx; color: $color-text-sub; }
+  padding-bottom: 8rpx;
+  .t1 { font-size: $fs-title; font-weight: 600; }
+  .t2 { margin-top: 10rpx; font-size: $fs-sub; color: $color-text-sub; }
 }
-.back { text-align: center; color: $color-primary; font-size: 26rpx; }
+.back { text-align: center; color: $color-primary; font-size: $fs-sub; }
 </style>

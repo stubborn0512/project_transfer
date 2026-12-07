@@ -1,87 +1,302 @@
 /**
- * 主题设计系统【02-UI设计系统】：低饱和绿 + 米白，自然简约现代。
- * 全局 scss 变量，页面通过 @import 引用或直接使用。
+ * 设计系统 v2【UI升级 2026-12-07】
+ * 方向：现代 · 简洁 · 温暖 · 自然 —— 低饱和绿 + 暖米白
+ * 所有页面通过 @import 引用；公共类直接使用，禁止页面内私自硬编码颜色。
  */
-$color-primary: #5E8068;      // 低饱和绿（主色）
-$color-primary-light: #7FA088; // 浅绿
-$color-primary-dark: #486653;  // 深绿
-$color-bg: #FAF8F3;            // 米白背景
-$color-card: #FFFFFF;          // 卡片（少量使用）
-$color-text: #3A423C;          // 主文字（墨绿灰）
-$color-text-sub: #8C9B8F;      // 次要文字
-$color-line: #E8E4DC;          // 分割线
-$color-danger: #C0655A;        // 逾期红（低饱和）
-$color-warn: #C99A5B;          // 临近黄（低饱和）
+
+/* ========== 色彩令牌 ========== */
+$color-primary: #5E8068;        // 主色 · 低饱和绿
+$color-primary-light: #7FA088;  // 浅绿
+$color-primary-dark: #486653;   // 深绿
+$color-primary-bg: #EEF2EC;     // 主色的浅底（图标底、选中底）
+$color-bg: #F7F5F1;             // 页面背景 · 暖米白
+$color-card: #FFFFFF;           // 卡片白
+$color-text: #2F3A33;           // 主文字 · 墨绿灰
+$color-text-sub: #7A867C;       // 次要文字
+$color-text-hint: #A8B0A9;      // 辅助/占位文字
+$color-line: #EBE8E1;           // 分割线
+$color-danger: #C5655A;         // 危险/逾期
+$color-danger-bg: #F7ECEA;
+$color-warn: #C99A5B;           // 警示/临期
+$color-warn-bg: #F7F0E4;
 $color-success: #5E8068;
+$color-info: #6B8CA8;
 
-$radius: 16rpx;
-$radius-lg: 24rpx;
-$pad: 32rpx;
+/* ========== 字体层级 ========== */
+$fs-display: 44rpx;   // 大标题（登录欢迎）
+$fs-title: 34rpx;     // 页面大标题
+$fs-subtitle: 30rpx;  // 卡片标题
+$fs-body: 28rpx;      // 正文
+$fs-sub: 24rpx;       // 次要说明
+$fs-caption: 22rpx;   // 标签/角标
 
+/* ========== 圆角 ========== */
+$radius-sm: 12rpx;
+$radius: 20rpx;
+$radius-lg: 28rpx;
+$radius-full: 999rpx;
+
+/* ========== 间距（8rpx 网格） ========== */
+$pad: 32rpx;          // 页面左右边距
+$pad-card: 32rpx;     // 卡片内边距
+$gap: 24rpx;          // 卡片间距
+
+/* ========== 阴影 ========== */
+$shadow-card: 0 4rpx 20rpx rgba(58, 70, 61, 0.06);
+$shadow-float: 0 12rpx 32rpx rgba(58, 70, 61, 0.18);
+$shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
+
+/* ========== 页面骨架 ========== */
 .page {
   min-height: 100vh;
   background-color: $color-bg;
   color: $color-text;
-  font-size: 28rpx;
+  font-size: $fs-body;
+  box-sizing: border-box;
 }
 
+/* 卡片 */
 .card {
   background: $color-card;
   border-radius: $radius-lg;
-  padding: $pad;
-  margin: 0 $pad 24rpx;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+  padding: $pad-card;
+  margin: 0 $pad $gap;
+  box-shadow: $shadow-card;
+  box-sizing: border-box;
 }
 
+/* 区块标题（页面内分组） */
+.section-title {
+  display: flex;
+  align-items: center;
+  font-size: $fs-sub;
+  color: $color-text-sub;
+  padding: 8rpx $pad 20rpx;
+  font-weight: 500;
+}
+
+/* ========== 按钮（默认全宽；横排场景由 flex 布局控制） ========== */
 .btn-primary {
+  display: block;
+  width: 100%;
   background: $color-primary;
   color: #fff;
   border-radius: $radius;
-  font-size: 30rpx;
-  padding: 22rpx 0;
+  font-size: $fs-body;
+  font-weight: 500;
+  padding: 24rpx 0;
   text-align: center;
   border: none;
-  &.disabled { opacity: 0.5; }
+  line-height: 1;
+  &::after { border: none; }
+  &.disabled { opacity: 0.55; }
 }
-
 .btn-ghost {
+  display: block;
+  width: 100%;
   background: transparent;
   color: $color-primary;
-  border: 1rpx solid $color-primary;
+  border: 2rpx solid $color-primary;
   border-radius: $radius;
-  padding: 20rpx 0;
+  font-size: $fs-body;
+  font-weight: 500;
+  padding: 22rpx 0;
   text-align: center;
+  line-height: 1;
+  &::after { border: none; }
 }
-
-.input {
-  background: #fff;
-  border: 1rpx solid $color-line;
+.btn-soft {
+  display: block;
+  width: 100%;
+  background: $color-primary-bg;
+  color: $color-primary;
+  border: none;
   border-radius: $radius;
-  padding: 20rpx 24rpx;
-  font-size: 28rpx;
+  font-size: $fs-body;
+  font-weight: 500;
+  padding: 22rpx 0;
+  text-align: center;
+  line-height: 1;
+  &::after { border: none; }
+}
+.btn-danger-ghost {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: $color-danger;
+  border: 2rpx solid $color-danger;
+  border-radius: $radius;
+  font-size: $fs-body;
+  font-weight: 500;
+  padding: 22rpx 0;
+  text-align: center;
+  line-height: 1;
+  &::after { border: none; }
 }
 
+/* ========== 输入 ========== */
+.input {
+  background: $color-bg;
+  border: 2rpx solid transparent;
+  border-radius: $radius;
+  padding: 22rpx 28rpx;
+  font-size: $fs-body;
+  color: $color-text;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+  &:focus { border-color: $color-primary; }
+}
+
+/* ========== 标签 ========== */
 .tag {
   display: inline-block;
-  font-size: 22rpx;
-  padding: 4rpx 16rpx;
-  border-radius: 999rpx;
-  background: rgba(94, 128, 104, 0.12);
+  font-size: $fs-caption;
+  line-height: 1;
+  padding: 8rpx 18rpx;
+  border-radius: $radius-full;
+  background: $color-primary-bg;
   color: $color-primary;
-  &.warn { background: rgba(201, 154, 91, 0.15); color: $color-warn; }
-  &.danger { background: rgba(192, 101, 90, 0.12); color: $color-danger; }
+  &.warn { background: $color-warn-bg; color: $color-warn; }
+  &.danger { background: $color-danger-bg; color: $color-danger; }
   &.plain { background: #F0EDE6; color: $color-text-sub; }
 }
 
-.section-title {
-  font-size: 26rpx;
-  color: $color-text-sub;
-  padding: 0 $pad 16rpx;
+/* ========== 列表单元格 ========== */
+.cell {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid $color-line;
+  &:last-child { border-bottom: none; }
+  .arrow { color: $color-text-hint; }
 }
 
-.empty {
+/* ========== 悬浮按钮 ========== */
+.fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: calc(60rpx + var(--window-bottom, 0px));
+  width: 112rpx;
+  height: 112rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-primary;
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: $shadow-primary;
+  z-index: 50;
+}
+
+/* ========== 加载更多 ========== */
+.load-more {
   text-align: center;
+  color: $color-primary;
+  padding: 28rpx;
+  font-size: $fs-sub;
+}
+
+/* ========== 分割线 ========== */
+.divider {
+  height: 1rpx;
+  background: $color-line;
+}
+
+/* ========== 搜索栏 ========== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 8rpx $pad 24rpx;
+}
+
+/* ========== 胶囊筛选 ========== */
+.chip-bar {
+  white-space: nowrap;
+  padding: 0 $pad 24rpx;
+  .chip {
+    display: inline-block;
+    padding: 14rpx 30rpx;
+    margin-right: 16rpx;
+    background: $color-card;
+    border-radius: $radius-full;
+    font-size: $fs-sub;
+    color: $color-text-sub;
+    border: 1rpx solid $color-line;
+    transition: all 0.2s;
+    &.active {
+      background: $color-primary;
+      color: #fff;
+      border-color: $color-primary;
+      font-weight: 500;
+    }
+  }
+}
+
+/* ========== 横向筛选组（待办/提醒/历史） ========== */
+.filter-bar {
+  display: flex;
+  gap: 14rpx;
+  padding: 8rpx $pad 24rpx;
+  flex-wrap: wrap;
+  .filter {
+    padding: 14rpx 30rpx;
+    background: $color-card;
+    border-radius: $radius-full;
+    font-size: $fs-sub;
+    color: $color-text-sub;
+    border: 1rpx solid $color-line;
+    transition: all 0.2s;
+    &.active {
+      background: $color-primary;
+      color: #fff;
+      border-color: $color-primary;
+      font-weight: 500;
+    }
+  }
+}
+
+/* ========== 卡片内小操作按钮 ========== */
+.mini-btn {
+  font-size: $fs-caption;
+  color: $color-primary;
+  border: 1rpx solid $color-primary;
+  padding: 10rpx 24rpx;
+  border-radius: $radius-full;
+  text-align: center;
+  line-height: 1.2;
+  &.danger { color: $color-danger; border-color: $color-danger; }
+}
+
+/* ========== 表单行（item-form/todo-form） ========== */
+.f-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid $color-line;
+  &:last-child { border-bottom: none; }
+}
+.f-label {
+  width: 190rpx;
+  flex-shrink: 0;
+  font-size: $fs-sub;
   color: $color-text-sub;
-  padding: 80rpx 0;
-  font-size: 26rpx;
+}
+.f-input {
+  flex: 1;
+  font-size: $fs-body;
+  color: $color-text;
+}
+
+/* ========== AI 解析按钮 ========== */
+.ai-btn {
+  padding: 0 36rpx;
+  line-height: 76rpx;
+  background: $color-primary;
+  color: #fff;
+  border-radius: $radius;
+  font-size: $fs-sub;
+  font-weight: 500;
+  flex-shrink: 0;
 }

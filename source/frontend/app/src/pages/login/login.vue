@@ -1,7 +1,9 @@
 <template>
   <view class="login-page">
     <view class="hero">
-      <view class="logo-circle">家</view>
+      <view class="logo-ring">
+        <app-icon name="home" :size="72" color="white" />
+      </view>
       <view class="title">家庭生活助手</view>
       <view class="subtitle">记录物品 · 安排事务 · 不忘提醒</view>
     </view>
@@ -23,8 +25,10 @@
 <script>
 import { apiLogin } from "../../api";
 import { setToken, saveUser, isLoggedIn } from "../../api/request";
+import AppIcon from "../../components/app-icon/app-icon.vue";
 
 export default {
+  components: { AppIcon },
   data() {
     return { username: "", password: "", loading: false };
   },
@@ -72,27 +76,28 @@ export default {
 }
 .hero {
   text-align: center;
-  padding: 60rpx 0 80rpx;
+  padding: 40rpx 0 80rpx;
 }
-.logo-circle {
-  width: 140rpx;
-  height: 140rpx;
-  line-height: 140rpx;
-  margin: 0 auto 30rpx;
+.logo-ring {
+  width: 152rpx;
+  height: 152rpx;
+  margin: 0 auto 32rpx;
   border-radius: 50%;
-  background: $color-primary;
-  color: #fff;
-  font-size: 64rpx;
+  background: linear-gradient(160deg, $color-primary 0%, $color-primary-dark 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: $shadow-primary;
 }
 .title {
-  font-size: 44rpx;
+  font-size: $fs-display;
   font-weight: 600;
   color: $color-text;
   letter-spacing: 4rpx;
 }
 .subtitle {
   margin-top: 16rpx;
-  font-size: 26rpx;
+  font-size: $fs-sub;
   color: $color-text-sub;
 }
 .form {
@@ -108,6 +113,6 @@ export default {
 }
 .link {
   color: $color-primary;
-  font-size: 26rpx;
+  font-size: $fs-sub;
 }
 </style>

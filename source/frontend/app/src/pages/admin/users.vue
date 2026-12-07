@@ -1,11 +1,15 @@
 <template>
   <view class="page users-page">
     <view class="search-bar">
-      <input class="input" v-model="keyword" placeholder="搜索用户名/昵称/手机号" @confirm="reload" />
+      <view class="search-box">
+        <app-icon name="search" :size="32" color="grey" />
+        <input class="search-input" v-model="keyword" placeholder="搜索用户名/昵称/手机号" @confirm="reload" />
+      </view>
       <view class="btn" @click="reload">搜索</view>
     </view>
 
     <view class="user-card" v-for="u in list" :key="u.id">
+      <view class="avatar">{{ (u.nickname || u.username || "?").slice(0, 1) }}</view>
       <view class="main">
         <view class="name">{{ u.nickname || u.username }} <text class="sub">@{{ u.username }}</text></view>
         <view class="meta">
@@ -21,7 +25,9 @@
         <view class="mini-btn" @click="resetPassword(u)">重置密码</view>
       </view>
     </view>
-    <view v-if="!list.length" class="empty">没有找到用户</view>
+    <view class="card" v-if="!list.length">
+      <empty-state icon="users" title="没有找到用户" />
+    </view>
   </view>
 </template>
 
@@ -29,8 +35,11 @@
 import { apiAdminUsers, apiAdminUserStatus, apiAdminResetPassword } from "../../api";
 import { formatDate } from "../../utils/format";
 import { ensureAdmin } from "../../utils/auth";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { AppIcon, EmptyState },
   data() {
     return { keyword: "", list: [], total: 0, page: 1 };
   },
@@ -81,26 +90,39 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.users-page { padding: 24rpx 0 40rpx; }
-.search-bar { display: flex; gap: 16rpx; padding: 0 $pad 20rpx; }
-.search-bar .input { flex: 1; }
+.users-page { padding: 16rpx 0 48rpx; }
+.search-bar {
+  display: flex; align-items: center; gap: 16rpx; padding: 8rpx $pad 24rpx;
+}
+.search-box {
+  flex: 1; display: flex; align-items: center; gap: 12rpx;
+  background: $color-card; border-radius: $radius-full;
+  padding: 0 28rpx; height: 76rpx;
+  box-shadow: $shadow-card;
+  .search-input { flex: 1; font-size: $fs-sub; }
+}
 .btn {
-  padding: 0 36rpx; line-height: 72rpx; background: $color-primary; color: #fff;
-  border-radius: $radius; font-size: 26rpx;
+  padding: 0 34rpx; height: 76rpx; line-height: 76rpx;
+  background: $color-primary; color: #fff;
+  border-radius: $radius-full; font-size: $fs-sub; font-weight: 500;
 }
 .user-card {
-  display: flex; align-items: center; margin: 0 $pad 20rpx; padding: 24rpx;
-  background: #fff; border-radius: $radius-lg;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+  display: flex; align-items: center; gap: 20rpx; margin: 0 $pad 20rpx; padding: 26rpx;
+  background: $color-card; border-radius: $radius-lg;
+  box-shadow: $shadow-card; box-sizing: border-box;
 }
-.main { flex: 1; }
-.name { font-size: 28rpx; font-weight: 500; .sub { font-size: 22rpx; color: $color-text-sub; font-weight: 400; } }
+.avatar {
+  width: 84rpx; height: 84rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary-bg; color: $color-primary;
+  border-radius: 50%; font-size: 34rpx; font-weight: 600;
+}
+.main { flex: 1; min-width: 0; }
+.name {
+  font-size: $fs-body; font-weight: 500;
+  .sub { font-size: $fs-caption; color: $color-text-sub; font-weight: 400; }
+}
 .meta { margin-top: 10rpx; display: flex; gap: 14rpx; align-items: center; }
-.time { font-size: 22rpx; color: $color-text-sub; }
-.actions { display: flex; flex-direction: column; gap: 10rpx; }
-.mini-btn {
-  font-size: 22rpx; color: $color-primary; border: 1rpx solid $color-primary;
-  padding: 6rpx 20rpx; border-radius: 999rpx; text-align: center;
-  &.danger { color: $color-danger; border-color: $color-danger; }
-}
+.time { font-size: $fs-caption; color: $color-text-sub; }
+.actions { display: flex; flex-direction: column; gap: 12rpx; }
 </style>

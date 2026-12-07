@@ -13,10 +13,18 @@
     <view class="section-title">账户安全</view>
     <view class="card">
       <view class="cell" @click="showChangePassword">
-        <text>修改密码</text><text class="arrow">›</text>
+        <view class="cell-left">
+          <view class="cell-icon"><app-icon name="shield" :size="34" color="primary" /></view>
+          <text>修改密码</text>
+        </view>
+        <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
       </view>
       <view class="cell" @click="showEditProfile">
-        <text>修改昵称</text><text class="arrow">›</text>
+        <view class="cell-left">
+          <view class="cell-icon"><app-icon name="edit" :size="34" color="primary" /></view>
+          <text>修改昵称</text>
+        </view>
+        <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
       </view>
     </view>
 
@@ -24,19 +32,36 @@
     <view class="section-title">数据与服务</view>
     <view class="card">
       <view class="cell" @click="goBackup">
-        <text>数据备份恢复</text><text class="arrow">›</text>
+        <view class="cell-left">
+          <view class="cell-icon"><app-icon name="database" :size="34" color="primary" /></view>
+          <text>数据备份恢复</text>
+        </view>
+        <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
       </view>
       <view class="cell" @click="goReminders">
-        <text>提醒中心</text><text class="arrow">›</text>
+        <view class="cell-left">
+          <view class="cell-icon"><app-icon name="bell" :size="34" color="primary" /></view>
+          <text>提醒中心</text>
+        </view>
+        <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
       </view>
       <view class="cell" @click="goStats">
-        <text>数据统计</text><text class="arrow">›</text>
+        <view class="cell-left">
+          <view class="cell-icon"><app-icon name="chart" :size="34" color="primary" /></view>
+          <text>数据统计</text>
+        </view>
+        <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
       </view>
     </view>
 
     <!-- 退出 -->
     <view class="card">
-      <button class="btn-ghost danger full" @click="onLogout">退出登录</button>
+      <button class="btn-danger-ghost" @click="onLogout">
+        <view class="logout-inner">
+          <app-icon name="logout" :size="32" color="danger" />
+          <text>退出登录</text>
+        </view>
+      </button>
     </view>
 
     <prompt-form
@@ -62,9 +87,10 @@ import { apiChangePassword, apiUpdateProfile, apiLogout } from "../../api";
 import { request } from "../../api/request";
 import { getUser, saveUser, clearAuth } from "../../api/request";
 import PromptForm from "../../components/prompt-form/prompt-form.vue";
+import AppIcon from "../../components/app-icon/app-icon.vue";
 
 export default {
-  components: { PromptForm },
+  components: { PromptForm, AppIcon },
   data() {
     return {
       spaceName: "",
@@ -144,20 +170,29 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.profile-page { padding: 24rpx 0 40rpx; }
-.user-card { display: flex; align-items: center; gap: 24rpx; }
+.profile-page { padding: 16rpx 0 48rpx; }
+
+.user-card {
+  display: flex; align-items: center; gap: 26rpx;
+  padding: 36rpx $pad-card;
+}
 .avatar {
-  width: 110rpx; height: 110rpx; line-height: 110rpx; text-align: center;
-  background: $color-primary; color: #fff; border-radius: 50%; font-size: 44rpx;
+  width: 116rpx; height: 116rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, $color-primary 0%, $color-primary-dark 100%);
+  color: #fff; border-radius: 50%; font-size: 46rpx; font-weight: 600;
+  box-shadow: $shadow-primary;
 }
-.user-name { font-size: 34rpx; font-weight: 600; }
-.user-sub { margin-top: 8rpx; font-size: 24rpx; color: $color-text-sub; }
-.cell {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 24rpx 0; border-bottom: 1rpx solid $color-line;
-  &:last-child { border-bottom: none; }
-  .arrow { color: $color-text-sub; font-size: 32rpx; }
+.user-name { font-size: $fs-title; font-weight: 600; }
+.user-sub { margin-top: 10rpx; font-size: $fs-sub; color: $color-text-sub; }
+
+.cell-left { display: flex; align-items: center; gap: 20rpx; }
+.cell-icon {
+  width: 64rpx; height: 64rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary-bg; border-radius: $radius;
 }
-.full { width: 100%; }
-.danger { color: $color-danger; border-color: $color-danger; }
+.logout-inner {
+  display: flex; align-items: center; justify-content: center; gap: 10rpx;
+}
 </style>

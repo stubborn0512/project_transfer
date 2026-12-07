@@ -9,12 +9,15 @@
     </view>
 
     <view class="rem-card" v-for="r in list" :key="r.id">
-      <view class="rem-left">
-        <text class="tag" :class="levelClass(r.level)">{{ r.level === "OVERDUE" ? "已逾期" : "临近" }}</text>
-        <text class="tag plain">{{ typeText[r.reminder_type] }}</text>
+      <view class="rem-icon" :class="r.level === 'OVERDUE' ? 'danger' : 'warn'">
+        <app-icon name="bell" :size="36" :color="r.level === 'OVERDUE' ? 'danger' : 'warn'" />
       </view>
       <view class="rem-main">
         <view class="rem-title">{{ r.title }}</view>
+        <view class="rem-meta">
+          <text class="tag" :class="levelClass(r.level)">{{ r.level === "OVERDUE" ? "已逾期" : "临近" }}</text>
+          <text class="tag plain">{{ typeText[r.reminder_type] }}</text>
+        </view>
         <view class="rem-time">提醒时间：{{ formatDate(r.remind_at, true) }}</view>
       </view>
       <view class="rem-actions" v-if="r.status !== 'DONE' && r.status !== 'CANCELLED'">
@@ -24,15 +27,19 @@
       <text v-else class="tag plain">已结束</text>
     </view>
 
-    <view v-if="!list.length" class="empty">暂无提醒。设置物品有效期/保修/耗材周期或待办截止时间后，系统会自动生成提醒。</view>
+    <empty-state v-if="!list.length" icon="bell" title="暂无提醒"
+      desc="设置物品有效期/保修/耗材周期或待办截止时间后，系统会自动生成提醒" />
   </view>
 </template>
 
 <script>
 import { apiReminders, apiMarkRead } from "../../api";
 import { formatDate, REMINDER_TYPE_TEXT } from "../../utils/format";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { AppIcon, EmptyState },
   data() {
     return {
       type: "", list: [], total: 0, page: 1,
@@ -72,26 +79,23 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.reminders-page { padding: 24rpx 0 40rpx; }
-.filter-bar { display: flex; gap: 12rpx; padding: 0 $pad 24rpx; flex-wrap: wrap; }
-.filter {
-  padding: 12rpx 30rpx; background: #fff; border-radius: 999rpx;
-  font-size: 26rpx; color: $color-text-sub;
-  &.active { background: $color-primary; color: #fff; }
-}
+.reminders-page { padding: 16rpx 0 48rpx; }
+
 .rem-card {
-  display: flex; align-items: center; gap: 16rpx; margin: 0 $pad 20rpx;
-  padding: 24rpx; background: #fff; border-radius: $radius-lg;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+  display: flex; align-items: center; gap: 20rpx; margin: 0 $pad 20rpx;
+  padding: 26rpx; background: $color-card; border-radius: $radius-lg;
+  box-shadow: $shadow-card; box-sizing: border-box;
 }
-.rem-left { display: flex; flex-direction: column; gap: 8rpx; }
-.rem-main { flex: 1; }
-.rem-title { font-size: 28rpx; }
-.rem-time { margin-top: 6rpx; font-size: 22rpx; color: $color-text-sub; }
-.rem-actions { display: flex; flex-direction: column; gap: 10rpx; }
-.mini-btn {
-  font-size: 22rpx; color: $color-primary; border: 1rpx solid $color-primary;
-  padding: 6rpx 20rpx; border-radius: 999rpx; text-align: center;
-  &.danger { color: $color-danger; border-color: $color-danger; }
+.rem-icon {
+  width: 76rpx; height: 76rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: $radius;
+  &.warn { background: $color-warn-bg; }
+  &.danger { background: $color-danger-bg; }
 }
+.rem-main { flex: 1; min-width: 0; }
+.rem-title { font-size: $fs-body; font-weight: 500; }
+.rem-meta { margin-top: 10rpx; display: flex; gap: 10rpx; }
+.rem-time { margin-top: 8rpx; font-size: $fs-caption; color: $color-text-sub; }
+.rem-actions { display: flex; flex-direction: column; gap: 12rpx; }
 </style>

@@ -1,7 +1,9 @@
 <template>
   <view class="admin-login">
     <view class="hero">
-      <view class="logo-circle">管</view>
+      <view class="logo-ring">
+        <app-icon name="shield" :size="68" color="white" />
+      </view>
       <view class="title">管理控制台</view>
       <view class="subtitle">管理员账号登录 · 与用户端权限隔离</view>
     </view>
@@ -19,8 +21,10 @@
 <script>
 import { apiLogin } from "../../api";
 import { setToken, saveUser, isLoggedIn, getUser } from "../../api/request";
+import AppIcon from "../../components/app-icon/app-icon.vue";
 
 export default {
+  components: { AppIcon },
   data() {
     return { username: "", password: "", loading: false };
   },
@@ -58,15 +62,20 @@ export default {
 @import "../../styles/theme.scss";
 
 .admin-login {
-  min-height: 100vh; background: $color-bg; padding-top: 140rpx;
+  min-height: 100vh;
+  background: $color-bg;
+  padding-top: 140rpx;
 }
 .hero { text-align: center; padding: 40rpx 0 70rpx; }
-.logo-circle {
-  width: 130rpx; height: 130rpx; line-height: 130rpx; margin: 0 auto 26rpx;
-  border-radius: 50%; background: $color-primary-dark; color: #fff; font-size: 58rpx;
+.logo-ring {
+  width: 152rpx; height: 152rpx; margin: 0 auto 30rpx;
+  border-radius: 50%;
+  background: linear-gradient(160deg, $color-primary-dark 0%, #35493C 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: $shadow-primary;
 }
-.title { font-size: 42rpx; font-weight: 600; }
-.subtitle { margin-top: 14rpx; font-size: 24rpx; color: $color-text-sub; }
+.title { font-size: $fs-display; font-weight: 600; }
+.subtitle { margin-top: 14rpx; font-size: $fs-sub; color: $color-text-sub; }
 .form { margin: 0 48rpx; display: flex; flex-direction: column; gap: 26rpx; }
-.back { text-align: center; color: $color-primary; font-size: 26rpx; }
+.back { text-align: center; color: $color-primary; font-size: $fs-sub; }
 </style>

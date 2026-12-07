@@ -84,21 +84,25 @@
   "globalStyle": {
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "家庭生活助手",
-    "navigationBarBackgroundColor": "#5E8068",
-    "backgroundColor": "#FAF8F3",
+    "navigationBarBackgroundColor": "#486653",
+    "backgroundColor": "#F7F5F1",
     "backgroundTextStyle": "light"
   },
   "tabBar": {
-    "color": "#8C9B8F",
+    "color": "#9AA69C",
     "selectedColor": "#5E8068",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
+    "height": "56px",
+    "fontSize": "11px",
+    "iconWidth": "26px",
+    "spacing": "3px",
     "list": [
-      { "pagePath": "pages/home/home", "text": "首页" },
-      { "pagePath": "pages/items/items", "text": "物品" },
-      { "pagePath": "pages/todos/todos", "text": "待办" },
-      { "pagePath": "pages/ai/ai", "text": "AI助手" },
-      { "pagePath": "pages/profile/profile", "text": "我的" }
+      { "pagePath": "pages/home/home", "text": "首页", "iconPath": "static/tabbar/home-grey.png", "selectedIconPath": "static/tabbar/home-primary.png" },
+      { "pagePath": "pages/items/items", "text": "物品", "iconPath": "static/tabbar/box-grey.png", "selectedIconPath": "static/tabbar/box-primary.png" },
+      { "pagePath": "pages/todos/todos", "text": "待办", "iconPath": "static/tabbar/calendar-check-grey.png", "selectedIconPath": "static/tabbar/calendar-check-primary.png" },
+      { "pagePath": "pages/ai/ai", "text": "AI助手", "iconPath": "static/tabbar/chat-grey.png", "selectedIconPath": "static/tabbar/chat-primary.png" },
+      { "pagePath": "pages/profile/profile", "text": "我的", "iconPath": "static/tabbar/user-grey.png", "selectedIconPath": "static/tabbar/user-primary.png" }
     ]
   }
 }

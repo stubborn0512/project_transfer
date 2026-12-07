@@ -1,13 +1,16 @@
 <template>
   <view class="page home">
-    <!-- 欢迎/空间标识 -->
+    <!-- 欢迎区 -->
     <view class="welcome">
       <view>
         <view class="hello">{{ greeting }}，{{ nickname }}</view>
-        <view class="space">{{ spaceName }}</view>
+        <view class="space">
+          <app-icon name="home" :size="26" color="grey" />
+          <text class="space-text">{{ spaceName }}</text>
+        </view>
       </view>
       <view class="bell" @click="goReminders">
-        <text class="bell-icon">铃</text>
+        <app-icon name="bell" :size="44" color="primary" />
         <view v-if="unread > 0" class="badge">{{ unread > 99 ? "99+" : unread }}</view>
       </view>
     </view>
@@ -17,10 +20,12 @@
 
     <!-- 全局公告 -->
     <view v-if="topNotice" class="notice-bar" @click="showNoticeDetail">
+      <app-icon name="megaphone" :size="32" :color="topNotice.level === 'IMPORTANT' ? 'danger' : 'primary'" />
       <text class="notice-level" :class="{ important: topNotice.level === 'IMPORTANT' }">
         {{ topNotice.level === "IMPORTANT" ? "重要" : "公告" }}
       </text>
       <text class="notice-title">{{ topNotice.title }}</text>
+      <app-icon name="chevron-right" :size="28" color="grey" />
     </view>
     <view v-else-if="errors.notice" class="module-error" @click="loadNotices">
       公告加载失败，点击重试（{{ errorText(errors.notice) }}）
@@ -30,7 +35,7 @@
     <view v-if="errors.stats" class="module-error" @click="loadStats">
       统计加载失败，点击重试（{{ errorText(errors.stats) }}）
     </view>
-    <view v-else class="card stats-grid">
+    <view v-else class="card stats-card">
       <view class="stat" @click="goItems">
         <view class="num">{{ loading.stats ? "…" : (overview.item_total || 0) }}</view>
         <view class="label">物品</view>
@@ -60,28 +65,42 @@
     <view class="card" v-else-if="todayTodos.length">
       <view class="todo-row" v-for="t in todayTodos" :key="t.id">
         <view class="todo-check" :class="{ done: t.status === 'COMPLETED' }" @click="toggleTodo(t)">
-          {{ t.status === "COMPLETED" ? "✓" : "" }}
+          <app-icon v-if="t.status === 'COMPLETED'" name="check" :size="24" color="white" />
         </view>
-        <view class="todo-main">
+        <view class="todo-main" @click="goTodos">
           <view class="todo-title" :class="{ done: t.status === 'COMPLETED' }">{{ t.title }}</view>
           <view class="todo-due">{{ t.due_at ? formatDate(t.due_at, true) : "无截止时间" }}</view>
         </view>
         <text class="tag" :class="priorityClass(t.priority)">{{ priorityText[t.priority] }}</text>
       </view>
-      <view class="more-link" @click="goTodos">查看全部待办 →</view>
+      <view class="more-link" @click="goTodos">
+        <text>查看全部待办</text>
+        <app-icon name="chevron-right" :size="26" color="primary" />
+      </view>
     </view>
     <view class="card" v-else>
-      <view class="empty-inline">今天没有待办，安排点什么事吧</view>
-      <view class="more-link" @click="goTodoForm">+ 新建待办</view>
+      <empty-state icon="list-check" title="今天没有待办" desc="安排点什么事吧" action-text="新建待办" @action="goTodoForm" />
     </view>
 
     <!-- 快捷入口 -->
     <view class="section-title">快捷入口</view>
     <view class="quick-grid">
-      <view class="quick" @click="goItems"><text class="q-icon">物</text><text>物品管理</text></view>
-      <view class="quick" @click="goHistory"><text class="q-icon">史</text><text>历史记录</text></view>
-      <view class="quick" @click="goStats"><text class="q-icon">统</text><text>数据统计</text></view>
-      <view class="quick" @click="goBackup"><text class="q-icon">备</text><text>备份恢复</text></view>
+      <view class="quick" @click="goItems">
+        <view class="q-icon"><app-icon name="box" :size="40" color="primary" /></view>
+        <text class="q-label">物品管理</text>
+      </view>
+      <view class="quick" @click="goHistory">
+        <view class="q-icon"><app-icon name="history" :size="40" color="primary" /></view>
+        <text class="q-label">历史记录</text>
+      </view>
+      <view class="quick" @click="goStats">
+        <view class="q-icon"><app-icon name="chart" :size="40" color="primary" /></view>
+        <text class="q-label">数据统计</text>
+      </view>
+      <view class="quick" @click="goBackup">
+        <view class="q-icon"><app-icon name="database" :size="40" color="primary" /></view>
+        <text class="q-label">备份恢复</text>
+      </view>
     </view>
   </view>
 </template>
@@ -92,8 +111,11 @@ import {
 } from "../../api";
 import { formatDate, PRIORITY_TEXT, PRIORITY_CLASS } from "../../utils/format";
 import { getUser } from "../../api/request";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { AppIcon, EmptyState },
   data() {
     return {
       overview: {},
@@ -206,73 +228,102 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.home { padding: 24rpx 0 40rpx; }
+.home { padding: 16rpx 0 48rpx; }
+
+/* 欢迎区 */
 .welcome {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 24rpx $pad 32rpx;
+  padding: 32rpx $pad 36rpx;
 }
-.hello { font-size: 38rpx; font-weight: 600; }
-.space { margin-top: 8rpx; font-size: 24rpx; color: $color-text-sub; }
-.bell { position: relative; width: 80rpx; height: 80rpx; }
-.bell-icon {
-  display: block; width: 80rpx; height: 80rpx; line-height: 80rpx; text-align: center;
-  background: #fff; border-radius: 50%; color: $color-primary; font-size: 34rpx;
+.hello { font-size: $fs-display; font-weight: 600; line-height: 1.3; }
+.space {
+  margin-top: 12rpx; display: flex; align-items: center; gap: 8rpx;
+  .space-text { font-size: $fs-sub; color: $color-text-sub; }
+}
+.bell {
+  position: relative;
+  width: 88rpx; height: 88rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-card; border-radius: 50%;
+  box-shadow: $shadow-card;
 }
 .badge {
-  position: absolute; top: -6rpx; right: -6rpx; min-width: 34rpx; height: 34rpx;
+  position: absolute; top: -4rpx; right: -4rpx; min-width: 34rpx; height: 34rpx;
   line-height: 34rpx; text-align: center; background: $color-danger; color: #fff;
-  border-radius: 999rpx; font-size: 20rpx; padding: 0 8rpx;
+  border-radius: $radius-full; font-size: 20rpx; padding: 0 8rpx; box-sizing: border-box;
 }
+.inline-error {
+  margin: -12rpx $pad 12rpx; font-size: $fs-caption; color: $color-danger;
+}
+
+/* 公告栏 */
 .notice-bar {
-  display: flex; align-items: center; gap: 16rpx;
-  margin: 0 $pad 24rpx; padding: 20rpx 24rpx;
-  background: rgba(94, 128, 104, 0.08); border-radius: $radius;
+  display: flex; align-items: center; gap: 14rpx;
+  margin: 0 $pad $gap; padding: 22rpx 26rpx;
+  background: $color-card; border-radius: $radius;
+  box-shadow: $shadow-card;
+  box-sizing: border-box;
 }
 .notice-level {
-  font-size: 22rpx; color: $color-primary;
-  &.important { color: $color-danger; font-weight: 600; }
+  font-size: $fs-caption; color: $color-primary; font-weight: 500; flex-shrink: 0;
+  &.important { color: $color-danger; }
 }
-.notice-title { flex: 1; font-size: 26rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.notice-title {
+  flex: 1; font-size: $fs-sub; color: $color-text;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
 
-.stats-grid {
-  display: flex; justify-content: space-around; padding: 30rpx 0;
+/* 统计卡片 */
+.stats-card {
+  display: flex; padding: 36rpx 0;
 }
-.stat { text-align: center; }
-.num { font-size: 40rpx; font-weight: 600; color: $color-primary; }
+.stat {
+  flex: 1; text-align: center;
+  & + .stat { border-left: 1rpx solid $color-line; }
+}
+.num { font-size: 44rpx; font-weight: 600; color: $color-primary; line-height: 1.1; }
 .warn-num { color: $color-warn; }
-.label { margin-top: 8rpx; font-size: 22rpx; color: $color-text-sub; }
+.label { margin-top: 12rpx; font-size: $fs-caption; color: $color-text-sub; }
 
+/* 待办概览 */
 .todo-row {
-  display: flex; align-items: center; gap: 20rpx; padding: 16rpx 0;
+  display: flex; align-items: center; gap: 20rpx; padding: 18rpx 0;
+  & + .todo-row { border-top: 1rpx solid $color-line; }
 }
 .todo-check {
-  width: 44rpx; height: 44rpx; line-height: 40rpx; text-align: center;
-  border: 2rpx solid $color-primary; border-radius: 50%; color: $color-primary;
-  &.done { background: $color-primary; color: #fff; }
+  width: 44rpx; height: 44rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 2rpx solid $color-primary-light; border-radius: 50%;
+  &.done { background: $color-primary; border-color: $color-primary; }
 }
-.todo-main { flex: 1; }
-.todo-title { font-size: 28rpx; &.done { color: $color-text-sub; text-decoration: line-through; } }
-.todo-due { margin-top: 4rpx; font-size: 22rpx; color: $color-text-sub; }
-.more-link { margin-top: 16rpx; color: $color-primary; font-size: 26rpx; }
-.empty-inline { color: $color-text-sub; font-size: 26rpx; padding: 12rpx 0; }
-.inline-error {
-  margin: -12rpx $pad 12rpx; font-size: 22rpx; color: $color-danger;
+.todo-main { flex: 1; min-width: 0; }
+.todo-title { font-size: $fs-body; font-weight: 500;
+  &.done { color: $color-text-hint; text-decoration: line-through; } }
+.todo-due { margin-top: 6rpx; font-size: $fs-caption; color: $color-text-sub; }
+.more-link {
+  margin-top: 16rpx; padding-top: 20rpx; border-top: 1rpx solid $color-line;
+  color: $color-primary; font-size: $fs-sub; font-weight: 500;
+  display: flex; align-items: center; justify-content: center; gap: 4rpx;
 }
+.empty-inline { color: $color-text-sub; font-size: $fs-sub; padding: 12rpx 0; }
 .module-error {
-  margin: 0 $pad 24rpx; padding: 24rpx; background: #fff; border-radius: $radius;
-  font-size: 24rpx; color: $color-danger; box-sizing: border-box;
+  margin: 0 $pad $gap; padding: 28rpx; background: $color-card; border-radius: $radius;
+  font-size: $fs-caption; color: $color-danger; box-sizing: border-box;
 }
 
+/* 快捷入口 */
 .quick-grid {
-  display: flex; gap: 20rpx; padding: 0 $pad; flex-wrap: wrap;
+  display: flex; flex-wrap: wrap; gap: $gap; padding: 0 $pad;
 }
 .quick {
-  width: calc(50% - 10rpx); background: #fff; border-radius: $radius-lg;
-  padding: 30rpx; display: flex; align-items: center; gap: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06); box-sizing: border-box;
+  width: calc(50% - 12rpx); background: $color-card; border-radius: $radius-lg;
+  padding: 32rpx; display: flex; align-items: center; gap: 22rpx;
+  box-shadow: $shadow-card; box-sizing: border-box;
 }
 .q-icon {
-  width: 64rpx; height: 64rpx; line-height: 64rpx; text-align: center;
-  background: rgba(94, 128, 104, 0.12); color: $color-primary; border-radius: 50%;
+  width: 76rpx; height: 76rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary-bg; border-radius: $radius;
 }
+.q-label { font-size: $fs-body; font-weight: 500; }
 </style>

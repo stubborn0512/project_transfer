@@ -12,13 +12,16 @@
           <text class="bar-num">{{ s.count }} ({{ s.percentage }}%)</text>
         </view>
       </view>
-      <view v-else class="empty">暂无物品数据</view>
+      <empty-state v-else icon="chart" title="暂无物品数据" />
     </view>
 
     <!-- 购买支出（近6个月） -->
     <view class="section-title">购买支出（近6个月）</view>
     <view class="card">
-      <view class="total-line">合计支出 <text class="money">{{ formatMoney(expenseTotal) }}</text></view>
+      <view class="total-line">
+        <text class="tl-label">合计支出</text>
+        <text class="money">{{ formatMoney(expenseTotal) }}</text>
+      </view>
       <view class="chart" v-if="expense.length">
         <view class="col" v-for="m in expense" :key="m.month">
           <view class="col-bar" :style="{ height: barHeight(m.expense) + 'rpx' }">
@@ -27,14 +30,14 @@
           <text class="col-label">{{ m.month.slice(5) }}月</text>
         </view>
       </view>
-      <view v-else class="empty">暂无支出数据</view>
+      <empty-state v-else icon="wallet" title="暂无支出数据" />
     </view>
 
     <!-- 待办完成情况 -->
     <view class="section-title">待办完成情况（近7天）</view>
     <view class="card">
       <view class="rate-line">
-        <view class="rate-num">{{ todoStats.overall_rate || 0 }}%</view>
+        <view class="rate-num">{{ todoStats.overall_rate || 0 }}<text class="rate-unit">%</text></view>
         <view class="rate-sub">累计完成率（{{ todoStats.todo_done || 0 }}/{{ todoStats.todo_total || 0 }}）</view>
       </view>
       <view class="chart" v-if="completion.length">
@@ -51,9 +54,18 @@
     <view class="section-title">提醒统计</view>
     <view class="card">
       <view class="rem-stats">
-        <view class="rem-stat"><view class="rn">{{ overview.unread_reminders || 0 }}</view><view class="rl">未读提醒</view></view>
-        <view class="rem-stat"><view class="rn">{{ overview.expiring_soon || 0 }}</view><view class="rl">临期物品</view></view>
-        <view class="rem-stat"><view class="rn">{{ overview.item_total || 0 }}</view><view class="rl">物品总数</view></view>
+        <view class="rem-stat">
+          <view class="rn">{{ overview.unread_reminders || 0 }}</view>
+          <view class="rl">未读提醒</view>
+        </view>
+        <view class="rem-stat">
+          <view class="rn warn-num">{{ overview.expiring_soon || 0 }}</view>
+          <view class="rl">临期物品</view>
+        </view>
+        <view class="rem-stat">
+          <view class="rn">{{ overview.item_total || 0 }}</view>
+          <view class="rl">物品总数</view>
+        </view>
       </view>
     </view>
   </view>
@@ -64,8 +76,10 @@ import {
   apiStatsOverview, apiStatsItemsCount, apiStatsPurchaseExpense, apiStatsTodoCompletion,
 } from "../../api";
 import { formatMoney } from "../../utils/format";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { EmptyState },
   data() {
     return {
       overview: {}, catStats: [], expense: [], expenseTotal: 0,
@@ -108,41 +122,58 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.stats-page { padding: 24rpx 0 40rpx; }
-.bars { display: flex; flex-direction: column; gap: 20rpx; }
+.stats-page { padding: 16rpx 0 48rpx; }
+
+/* 分类占比横条 */
+.bars { display: flex; flex-direction: column; gap: 24rpx; }
 .bar-row { display: flex; align-items: center; gap: 16rpx; }
-.bar-name { width: 160rpx; font-size: 26rpx; flex-shrink: 0; }
+.bar-name { width: 160rpx; font-size: $fs-sub; flex-shrink: 0; }
 .bar-track {
-  flex: 1; height: 24rpx; background: rgba(94, 128, 104, 0.1); border-radius: 999rpx;
+  flex: 1; height: 22rpx; background: $color-primary-bg; border-radius: $radius-full;
   overflow: hidden;
 }
-.bar-fill { height: 100%; background: $color-primary; border-radius: 999rpx; transition: width 0.4s; }
-.bar-num { width: 150rpx; text-align: right; font-size: 22rpx; color: $color-text-sub; }
+.bar-fill {
+  height: 100%; background: linear-gradient(90deg, $color-primary-light, $color-primary);
+  border-radius: $radius-full; transition: width 0.4s;
+}
+.bar-num { width: 150rpx; text-align: right; font-size: $fs-caption; color: $color-text-sub; }
 
-.total-line { font-size: 26rpx; color: $color-text-sub; margin-bottom: 20rpx;
-  .money { color: $color-primary; font-size: 34rpx; font-weight: 600; } }
+/* 支出柱状图 */
+.total-line {
+  display: flex; align-items: baseline; gap: 16rpx; margin-bottom: 24rpx;
+  .tl-label { font-size: $fs-sub; color: $color-text-sub; }
+  .money { color: $color-primary; font-size: 40rpx; font-weight: 600; }
+}
 .chart {
   display: flex; justify-content: space-between; align-items: flex-end;
   height: 300rpx; padding: 10rpx 0;
 }
 .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; }
 .col-bar {
-  width: 40rpx; background: rgba(94, 128, 104, 0.75); border-radius: 8rpx 8rpx 0 0;
+  width: 44rpx; background: linear-gradient(180deg, $color-primary-light, $color-primary);
+  border-radius: 12rpx 12rpx 4rpx 4rpx;
   position: relative; min-height: 8rpx;
-  &.todo { background: rgba(201, 154, 91, 0.75); }
+  &.todo { background: linear-gradient(180deg, #DBB87E, $color-warn); }
 }
 .col-num {
-  position: absolute; top: -34rpx; left: 50%; transform: translateX(-50%);
+  position: absolute; top: -36rpx; left: 50%; transform: translateX(-50%);
   font-size: 20rpx; color: $color-text-sub; white-space: nowrap;
 }
-.col-label { margin-top: 10rpx; font-size: 20rpx; color: $color-text-sub; }
+.col-label { margin-top: 12rpx; font-size: 20rpx; color: $color-text-sub; }
 
-.rate-line { display: flex; align-items: baseline; gap: 20rpx; margin-bottom: 20rpx; }
-.rate-num { font-size: 56rpx; font-weight: 600; color: $color-primary; }
-.rate-sub { font-size: 24rpx; color: $color-text-sub; }
+/* 完成率 */
+.rate-line { display: flex; align-items: baseline; gap: 20rpx; margin-bottom: 24rpx; }
+.rate-num { font-size: 60rpx; font-weight: 600; color: $color-primary; line-height: 1;
+  .rate-unit { font-size: 28rpx; font-weight: 500; } }
+.rate-sub { font-size: $fs-sub; color: $color-text-sub; }
 
-.rem-stats { display: flex; justify-content: space-around; padding: 10rpx 0; }
-.rem-stat { text-align: center; }
-.rn { font-size: 44rpx; font-weight: 600; color: $color-primary; }
-.rl { margin-top: 8rpx; font-size: 22rpx; color: $color-text-sub; }
+/* 提醒统计 */
+.rem-stats { display: flex; padding: 12rpx 0; }
+.rem-stat {
+  flex: 1; text-align: center;
+  & + .rem-stat { border-left: 1rpx solid $color-line; }
+}
+.rn { font-size: 44rpx; font-weight: 600; color: $color-primary; line-height: 1.1;
+  &.warn-num { color: $color-warn; } }
+.rl { margin-top: 10rpx; font-size: $fs-caption; color: $color-text-sub; }
 </style>

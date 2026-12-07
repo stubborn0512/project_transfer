@@ -2,12 +2,18 @@
   <view class="page cat-page">
     <view class="card">
       <view class="add-row">
-        <input class="input add-input" v-model="newName" placeholder="新分类名称" />
+        <view class="add-input-wrap">
+          <app-icon name="plus" :size="30" color="grey" />
+          <input class="add-input" v-model="newName" placeholder="新分类名称" />
+        </view>
         <view class="btn" @click="onAdd">新增</view>
       </view>
     </view>
 
     <view class="cat-card" v-for="c in list" :key="c.id">
+      <view class="cat-icon">
+        <app-icon name="tag" :size="34" color="primary" />
+      </view>
       <view class="main">
         <view class="name">{{ c.name }}</view>
         <view class="meta">关联物品 {{ c.item_count }} 件 · 排序 {{ c.sort_order }}</view>
@@ -19,7 +25,9 @@
         <view class="mini-btn danger" @click="onDelete(c)">删除</view>
       </view>
     </view>
-    <view v-if="!list.length" class="empty">暂无分类</view>
+    <view class="card" v-if="!list.length">
+      <empty-state icon="tag" title="暂无分类" />
+    </view>
 
     <prompt-form
       :visible="editVisible"
@@ -35,9 +43,11 @@
 import { apiAdminCategories, apiAdminCreateCategory, apiAdminUpdateCategory, apiAdminDeleteCategory } from "../../api";
 import { ensureAdmin } from "../../utils/auth";
 import PromptForm from "../../components/prompt-form/prompt-form.vue";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
-  components: { PromptForm },
+  components: { PromptForm, AppIcon, EmptyState },
   data() {
     return { list: [], newName: "", editVisible: false, editId: null, editFields: [] };
   },
@@ -94,25 +104,31 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.cat-page { padding: 24rpx 0 40rpx; }
+.cat-page { padding: 16rpx 0 48rpx; }
 .add-row { display: flex; gap: 16rpx; }
-.add-input { flex: 1; }
+.add-input-wrap {
+  flex: 1; display: flex; align-items: center; gap: 12rpx;
+  background: $color-bg; border-radius: $radius;
+  padding: 0 24rpx; height: 76rpx;
+  .add-input { flex: 1; font-size: $fs-sub; }
+}
 .btn {
-  padding: 0 36rpx; line-height: 72rpx; background: $color-primary; color: #fff;
-  border-radius: $radius; font-size: 26rpx;
+  padding: 0 36rpx; height: 76rpx; line-height: 76rpx;
+  background: $color-primary; color: #fff;
+  border-radius: $radius; font-size: $fs-sub; font-weight: 500;
 }
 .cat-card {
-  display: flex; align-items: center; margin: 0 $pad 20rpx; padding: 24rpx;
-  background: #fff; border-radius: $radius-lg;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+  display: flex; align-items: center; gap: 20rpx; margin: 0 $pad 20rpx; padding: 26rpx;
+  background: $color-card; border-radius: $radius-lg;
+  box-shadow: $shadow-card; box-sizing: border-box;
 }
-.main { flex: 1; }
-.name { font-size: 28rpx; font-weight: 500; }
-.meta { margin-top: 8rpx; font-size: 22rpx; color: $color-text-sub; }
+.cat-icon {
+  width: 72rpx; height: 72rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: $color-primary-bg; border-radius: $radius;
+}
+.main { flex: 1; min-width: 0; }
+.name { font-size: $fs-body; font-weight: 500; }
+.meta { margin-top: 8rpx; font-size: $fs-caption; color: $color-text-sub; }
 .actions { display: flex; gap: 10rpx; flex-wrap: wrap; justify-content: flex-end; }
-.mini-btn {
-  font-size: 22rpx; color: $color-primary; border: 1rpx solid $color-primary;
-  padding: 6rpx 18rpx; border-radius: 999rpx;
-  &.danger { color: $color-danger; border-color: $color-danger; }
-}
 </style>

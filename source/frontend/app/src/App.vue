@@ -25,13 +25,17 @@ export default {
 </script>
 
 <style>
-/* 全局基础样式（家庭生活助手 · 低饱和绿主题） */
+/* 全局基础样式（家庭生活助手 · 设计系统 v2） */
 page {
-  background-color: #FAF8F3;
-  color: #3A423C;
+  background-color: #F7F5F1;
+  color: #2F3A33;
   font-size: 28rpx;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
     "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 button::after { border: none; }
+/* 统一原生导航栏标题字重 */
+uni-page-head .uni-page-head-hd,
+uni-page-head .uni-page-head-bd { font-weight: 500; }
 </style>

@@ -11,32 +11,43 @@
     <!-- 待办卡片 -->
     <view class="todo-card" v-for="t in list" :key="t.id">
       <view class="todo-check" :class="{ done: t.status === 'COMPLETED' }"
-            @click="toggle(t)">{{ t.status === "COMPLETED" ? "✓" : "" }}</view>
+            @click="toggle(t)">
+        <app-icon v-if="t.status === 'COMPLETED'" name="check" :size="26" color="white" />
+      </view>
       <view class="todo-main" @click="goEdit(t)">
         <view class="todo-title" :class="{ done: t.status === 'COMPLETED' }">{{ t.title }}</view>
         <view class="todo-meta">
           <text v-if="t.category_name" class="tag">{{ t.category_name }}</text>
           <text class="tag" :class="priorityClass(t.priority)">{{ priorityText[t.priority] }}</text>
           <text class="due" :class="{ overdue: isOverdue(t) }">
+            <app-icon v-if="isOverdue(t)" name="clock" :size="24" color="danger" />
             {{ t.due_at ? formatDate(t.due_at, true) : "无截止" }}
           </text>
         </view>
       </view>
-      <view class="del" @click="onDelete(t)">删</view>
+      <view class="del" @click="onDelete(t)">
+        <app-icon name="trash" :size="34" color="danger" />
+      </view>
     </view>
 
-    <view v-if="!list.length" class="empty">暂无待办，点击 + 新建</view>
+    <empty-state v-if="!list.length" icon="list-check" title="暂无待办"
+      desc="点击右下角 + 新建一条待办" />
     <view v-if="hasMore" class="load-more" @click="loadMore">加载更多</view>
 
-    <view class="fab" @click="goForm()">+</view>
+    <view class="fab" @click="goForm()">
+      <app-icon name="plus" :size="52" color="white" />
+    </view>
   </view>
 </template>
 
 <script>
 import { apiTodos, apiCompleteTodo, apiDeleteTodo } from "../../api";
 import { formatDate, PRIORITY_TEXT, PRIORITY_CLASS, TODO_STATUS_TEXT } from "../../utils/format";
+import AppIcon from "../../components/app-icon/app-icon.vue";
+import EmptyState from "../../components/empty-state/empty-state.vue";
 
 export default {
+  components: { AppIcon, EmptyState },
   data() {
     return {
       status: "", list: [], page: 1, total: 0, pageSize: 20,
@@ -109,39 +120,36 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.todos-page { padding: 24rpx 0 120rpx; }
-.filter-bar {
-  display: flex; gap: 16rpx; padding: 0 $pad 20rpx;
-}
-.filter {
-  flex: 1; text-align: center; padding: 14rpx 0; background: #fff;
-  border-radius: 999rpx; font-size: 26rpx; color: $color-text-sub;
-  &.active { background: $color-primary; color: #fff; }
-}
+.todos-page { padding: 16rpx 0 140rpx; }
+
 .todo-card {
   display: flex; align-items: center; gap: 20rpx; margin: 0 $pad 20rpx;
-  padding: 24rpx; background: #fff; border-radius: $radius-lg;
-  box-shadow: 0 2rpx 12rpx rgba(94, 128, 104, 0.06);
+  padding: 28rpx 26rpx; background: $color-card; border-radius: $radius-lg;
+  box-shadow: $shadow-card; box-sizing: border-box;
 }
 .todo-check {
-  width: 48rpx; height: 48rpx; line-height: 44rpx; text-align: center; flex-shrink: 0;
-  border: 2rpx solid $color-primary; border-radius: 50%; color: $color-primary;
-  &.done { background: $color-primary; color: #fff; }
+  width: 48rpx; height: 48rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 2rpx solid $color-primary-light; border-radius: 50%;
+  &.done { background: $color-primary; border-color: $color-primary; }
 }
 .todo-main { flex: 1; min-width: 0; }
-.todo-title { font-size: 30rpx; font-weight: 500; &.done { color: $color-text-sub; text-decoration: line-through; } }
-.todo-meta { margin-top: 10rpx; display: flex; gap: 12rpx; align-items: center; flex-wrap: wrap; }
-.due { font-size: 22rpx; color: $color-text-sub; &.overdue { color: $color-danger; font-weight: 600; } }
+.todo-title {
+  font-size: $fs-subtitle; font-weight: 500;
+  &.done { color: $color-text-hint; text-decoration: line-through; }
+}
+.todo-meta {
+  margin-top: 12rpx; display: flex; gap: 12rpx; align-items: center; flex-wrap: wrap;
+}
+.due {
+  font-size: $fs-caption; color: $color-text-sub;
+  display: inline-flex; align-items: center; gap: 4rpx;
+  &.overdue { color: $color-danger; font-weight: 600; }
+}
 .del {
-  color: $color-danger; font-size: 24rpx; padding: 8rpx 16rpx;
-  border: 1rpx solid $color-danger; border-radius: 999rpx;
+  width: 64rpx; height: 64rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
 }
-.fab {
-  position: fixed; right: 40rpx;
-  bottom: calc(60rpx + var(--window-bottom, 0px));
-  width: 108rpx; height: 108rpx;
-  line-height: 100rpx; text-align: center; background: $color-primary; color: #fff;
-  border-radius: 50%; font-size: 56rpx; box-shadow: 0 8rpx 24rpx rgba(94, 128, 104, 0.35);
-}
-.load-more { text-align: center; color: $color-primary; padding: 24rpx; font-size: 26rpx; }
+.fab { line-height: 1; }
+.load-more { text-align: center; color: $color-primary; padding: 28rpx; font-size: $fs-sub; }
 </style>

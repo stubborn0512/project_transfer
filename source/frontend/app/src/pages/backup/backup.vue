@@ -35,7 +35,7 @@
           {{ importing ? "导入中…" : "确认导入" }}
         </button>
         <view class="p-note" v-if="strategy === 'overwrite'">
-          ⚠️ 覆盖将替换同 ID 记录的数据，请谨慎操作。
+          覆盖将替换同 ID 记录的数据，请谨慎操作。
         </view>
       </view>
     </view>
@@ -137,24 +137,39 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.backup-page { padding: 24rpx 0 40rpx; }
-.scope-row { display: flex; gap: 16rpx; margin-bottom: 24rpx; }
+.backup-page { padding: 16rpx 0 48rpx; }
+.scope-row { display: flex; gap: 16rpx; margin-bottom: 28rpx; }
 .scope {
-  flex: 1; text-align: center; padding: 16rpx 0; background: #fff;
-  border: 1rpx solid $color-line; border-radius: $radius; font-size: 26rpx; color: $color-text-sub;
-  &.active { background: $color-primary; color: #fff; border-color: $color-primary; }
+  flex: 1; text-align: center; padding: 18rpx 0; background: $color-bg;
+  border: 1rpx solid $color-line; border-radius: $radius;
+  font-size: $fs-sub; color: $color-text-sub;
+  transition: all 0.2s;
+  &.active {
+    background: $color-primary; color: #fff; border-color: $color-primary;
+    font-weight: 500;
+  }
 }
-.export-result { margin-top: 20rpx; font-size: 24rpx; color: $color-primary; }
-.preview { margin-top: 24rpx; }
-.p-row { font-size: 26rpx; color: $color-text-sub; padding: 8rpx 0;
-  &.warn { color: $color-warn; } }
+.export-result {
+  margin-top: 22rpx; font-size: $fs-caption; color: $color-primary;
+  background: $color-primary-bg; border-radius: $radius-sm; padding: 16rpx 20rpx;
+}
+.preview { margin-top: 28rpx; }
+.p-row {
+  font-size: $fs-sub; color: $color-text-sub; padding: 10rpx 0;
+  &.warn { color: $color-warn; font-weight: 500; }
+}
 .strategy {
-  text { margin-right: 24rpx; color: $color-text-sub;
-    &.active { color: $color-primary; font-weight: 600; } }
+  text {
+    margin-right: 24rpx; color: $color-text-sub;
+    &.active { color: $color-primary; font-weight: 600; }
+  }
 }
-.p-note { margin-top: 16rpx; font-size: 22rpx; color: $color-danger; }
+.p-note {
+  margin-top: 18rpx; font-size: $fs-caption; color: $color-danger;
+  background: $color-danger-bg; border-radius: $radius-sm; padding: 14rpx 20rpx;
+}
 .result {
-  .r-title { font-size: 30rpx; font-weight: 600; margin-bottom: 12rpx; }
-  .r-row { font-size: 26rpx; color: $color-text-sub; padding: 4rpx 0; }
+  .r-title { font-size: $fs-subtitle; font-weight: 600; margin-bottom: 14rpx; }
+  .r-row { font-size: $fs-sub; color: $color-text-sub; padding: 6rpx 0; }
 }
 </style>

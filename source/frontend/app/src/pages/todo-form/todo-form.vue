@@ -3,7 +3,10 @@
     <view class="section-title">AI 一句话录入</view>
     <view class="card ai-card">
       <view class="ai-row">
-        <input class="input ai-input" v-model="aiText" placeholder="如：明天下午3点交电费，高优先级" />
+        <view class="ai-input-wrap">
+          <app-icon name="sparkles" :size="32" color="primary" />
+          <input class="ai-input" v-model="aiText" placeholder="如：明天下午3点交电费，高优先级" />
+        </view>
         <view class="ai-btn" @click="aiParse">解析</view>
       </view>
       <view v-if="aiDraft" class="ai-draft">
@@ -28,19 +31,27 @@
         <input class="f-input" v-model="form.title" placeholder="必填" /></view>
       <view class="f-row"><text class="f-label">分类</text>
         <picker class="f-input" :range="categoryNames" @change="onPickCategory">
-          <view>{{ categoryName || "请选择" }}</view>
+          <view class="picker-text">{{ categoryName || "请选择" }}
+            <app-icon name="chevron-right" :size="26" color="grey" />
+          </view>
         </picker></view>
       <view class="f-row"><text class="f-label">优先级</text>
         <picker class="f-input" :range="priorityNames" :value="priorityIndex" @change="onPickPriority">
-          <view>{{ priorityText[form.priority] }}</view>
+          <view class="picker-text">{{ priorityText[form.priority] }}
+            <app-icon name="chevron-right" :size="26" color="grey" />
+          </view>
         </picker></view>
       <view class="f-row"><text class="f-label">截止时间</text>
         <picker class="f-input" mode="date" :value="datePart" @change="onPickDate">
-          <view>{{ form.due_at || "选择截止时间" }}</view>
+          <view class="picker-text">{{ form.due_at || "选择截止时间" }}
+            <app-icon name="calendar" :size="26" color="grey" />
+          </view>
         </picker></view>
       <view class="f-row" v-if="form.due_at"><text class="f-label">时刻</text>
         <picker class="f-input" mode="time" :value="timePart" @change="onPickTime">
-          <view>{{ timePart || "00:00" }}</view>
+          <view class="picker-text">{{ timePart || "00:00" }}
+            <app-icon name="clock" :size="26" color="grey" />
+          </view>
         </picker></view>
       <view class="f-row"><text class="f-label">备注</text>
         <input class="f-input" v-model="form.description" /></view>
@@ -55,8 +66,10 @@
 <script>
 import { apiTodo, apiCreateTodo, apiUpdateTodo, apiTodoCategories, apiAiParse, apiAiConfirm } from "../../api";
 import { PRIORITY_TEXT } from "../../utils/format";
+import AppIcon from "../../components/app-icon/app-icon.vue";
 
 export default {
+  components: { AppIcon },
   data() {
     return {
       id: null, isEdit: false, saving: false,
@@ -159,30 +172,30 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.form-page { padding: 24rpx 0 40rpx; }
-.f-row {
-  display: flex; align-items: center; gap: 20rpx; padding: 16rpx 0;
-  border-bottom: 1rpx solid $color-line;
-  &:last-child { border-bottom: none; }
-}
-.f-label { width: 180rpx; flex-shrink: 0; font-size: 26rpx; color: $color-text-sub; }
-.f-input { flex: 1; font-size: 28rpx; }
+.form-page { padding: 16rpx 0 48rpx; }
+
 .ai-row { display: flex; gap: 16rpx; }
-.ai-input { flex: 1; }
-.ai-btn {
-  padding: 0 36rpx; line-height: 72rpx; background: $color-primary; color: #fff;
-  border-radius: $radius; font-size: 26rpx; flex-shrink: 0;
+.ai-input-wrap {
+  flex: 1; display: flex; align-items: center; gap: 12rpx;
+  background: $color-primary-bg; border-radius: $radius;
+  padding: 0 24rpx; height: 76rpx;
+  .ai-input { flex: 1; font-size: $fs-sub; color: $color-text; }
 }
-.ai-draft { margin-top: 24rpx; border-top: 1rpx solid $color-line; padding-top: 16rpx; }
+.ai-draft { margin-top: 24rpx; border-top: 1rpx solid $color-line; padding-top: 20rpx; }
 .ai-draft-head {
-  display: flex; justify-content: space-between; font-size: 24rpx; color: $color-text-sub;
-  padding-bottom: 8rpx;
+  display: flex; justify-content: space-between; font-size: $fs-caption; color: $color-text-sub;
+  padding-bottom: 12rpx;
   .discard { color: $color-danger; }
 }
 .ai-field {
-  display: flex; align-items: center; gap: 16rpx; padding: 10rpx 0;
+  display: flex; align-items: center; gap: 16rpx; padding: 12rpx 0;
   .f-label { width: 200rpx; }
-  .f-input { border: 1rpx solid $color-line; border-radius: $radius; padding: 10rpx 16rpx; }
+  .f-input { border: 1rpx solid $color-line; border-radius: $radius; padding: 12rpx 20rpx; }
 }
-.ai-missing { color: $color-warn; font-size: 24rpx; padding: 10rpx 0; }
+.ai-missing { color: $color-warn; font-size: $fs-caption; padding: 12rpx 0; }
+
+.picker-text {
+  display: flex; align-items: center; justify-content: space-between;
+  color: $color-text;
+}
 </style>
