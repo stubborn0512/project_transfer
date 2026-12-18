@@ -327,3 +327,7 @@
 - 5 个 tab 页逐一验证：选中态正确、原生 tabbar 均已隐藏、破图 0、错误 0
 - 6 宫格跳转验证：点击"厨房用品"→跳 items→搜索框预填"厨房"→storage 消费清空
 - `npm run build:h5` 与 `npm run build:mp-weixin` 均构建通过（仅 Sass 弃用警告）
+- 验证截图：`ui-upgrade/screenshots/home-redesign/`（home-viewport.png / home-redesign.png）
+
+**Commit**：`b522243`（v0.7.0 主体，16 文件）+ `3fb9ce6`（清理冗余截图）
+**推送结果**：已提交本地 `work` 分支，未推送远程（等待用户确认；main 分支按约定需明确授权后才同步）
