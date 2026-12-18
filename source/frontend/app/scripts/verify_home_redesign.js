@@ -77,7 +77,7 @@ async function apiLogin(username, password) {
     };
   });
 
-  await page.screenshot({ path: path.join(OUT, "home-viewport.png"), fullPage: false });
+  await page.screenshot({ path: path.join(OUT, "home-glass.png"), fullPage: false });
   console.log(JSON.stringify(result, null, 2));
   console.log("console errors:", errors.length, errors);
   await browser.close();

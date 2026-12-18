@@ -16,7 +16,9 @@
 
 <script>
 /**
- * 自定义 TabBar【首页贴近预览图重做 2026-12-18】
+ * 自定义 TabBar【首页贴近预览图重做 2026-12-18 / 玻璃质感 2026-12-18】
+ * bar 本体为毛玻璃：半透明白底 + backdrop-filter 模糊 + 顶部细线 + 柔和投影。
+ *   参考 adol 管理后台 .floating-savebar 的玻璃实现（#fffffff2 + blur(8px)）。
  * 选中项为浅绿胶囊底 + 绿色图标，贴合预览图圆润风格。
  * 当前页自动识别，页面无需传参；switchTab 跳转，兼容 H5/小程序/App。
  */
@@ -59,8 +61,12 @@ export default {
   height: 118rpx;
   padding: 10rpx 16rpx calc(10rpx + env(safe-area-inset-bottom));
   display: flex; align-items: center; justify-content: space-around;
-  background: #FFFFFF;
-  box-shadow: 0 -4rpx 24rpx rgba(46, 58, 51, 0.06);
+  /* 毛玻璃：半透明白底 + 背景模糊 + 顶部细线 + 柔和投影（参考 adol 管理后台玻璃栏） */
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 -4rpx 24rpx rgba(46, 58, 51, 0.1);
   z-index: 999;
   box-sizing: border-box;
 }
@@ -70,9 +76,15 @@ export default {
 .ct-pill {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 4rpx; padding: 10rpx 22rpx; border-radius: 999rpx;
-  transition: background 0.2s ease;
+  border: 1rpx solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
-.ct-pill.active { background: #EEF2EC; }
+.ct-pill.active {
+  background: rgba(224, 236, 224, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(255, 255, 255, 0.55);
+}
 .ct-icon { width: 44rpx; height: 44rpx; }
 .ct-text { font-size: 20rpx; color: #9AA69C; }
 .ct-text.active { color: #5E8068; font-weight: 600; }

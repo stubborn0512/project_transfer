@@ -331,3 +331,14 @@
 
 **Commit**：`b522243`（v0.7.0 主体，16 文件）+ `3fb9ce6`（清理冗余截图）
 **推送结果**：已提交本地 `work` 分支，未推送远程（等待用户确认；main 分支按约定需明确授权后才同步）
+
+---
+
+## v0.7.1 — 2026-12-18 — TabBar 毛玻璃质感
+
+**改动**
+- 用户提供参考：`E:/Anything/AnywhereWifi/adol_plan_...(网络加速后台)` 的玻璃视觉。精确定位其玻璃实现在 `.floating-savebar`：`#fffffff2` 半透明 + `backdrop-filter:blur(8px)` + 顶细线 + 柔和投影
+- `components/custom-tabbar/custom-tabbar.vue`：bar 本体改为毛玻璃（`rgba(255,255,255,0.86)` + `blur(20px) saturate(160%)` + 半透明顶边 + 柔和投影）；选中胶囊改为半透明玻璃绿（`rgba(224,236,224,0.72)` + blur + 白色描边），统一透明描边避免尺寸跳动。保留预览图的胶囊选中态
+- 多端兼容：backdrop-filter 带 `-webkit-` 前缀，H5 dev 探测生效（barBg/barBackdrop/胶囊 bg 均符合预期），原生 tabbar 仍隐藏
+
+**测试**：首页专项验证 0 破图 0 错误；H5 与微信小程序构建通过；截图 `ui-upgrade/screenshots/home-redesign/home-glass.png`
