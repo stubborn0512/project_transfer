@@ -57,16 +57,18 @@ export default {
 <style scoped>
 .cust-tabbar {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 118rpx;
-  padding: 10rpx 16rpx calc(10rpx + env(safe-area-inset-bottom));
+  left: 24rpx; right: 24rpx;
+  bottom: calc(18rpx + env(safe-area-inset-bottom));
+  height: 112rpx;
+  padding: 8rpx 10rpx;
   display: flex; align-items: center; justify-content: space-around;
-  /* 毛玻璃：半透明白底 + 背景模糊 + 顶部细线 + 柔和投影（参考 adol 管理后台玻璃栏） */
+  border-radius: 999rpx;
+  /* 毛玻璃：半透明白底 + 背景模糊 + 柔和投影（参考 adol 管理后台玻璃栏） */
   background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-top: 1rpx solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 -4rpx 24rpx rgba(46, 58, 51, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8rpx 30rpx rgba(46, 58, 51, 0.14);
   z-index: 999;
   box-sizing: border-box;
 }

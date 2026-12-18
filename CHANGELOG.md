@@ -361,3 +361,20 @@
 - `verify_home_redesign.js`：6 宫格/横幅/AI 气泡破图 0、控制台错误 0、TabBar 胶囊态正常
 - 首页视口 + 下半屏截图：`ui-upgrade/screenshots/home-redesign/home-glass.png`、`home-lower.png`
 - `npm run build:h5` 与 `npm run build:mp-weixin` 均构建通过
+
+---
+
+## v0.9.0 — 2026-12-19 — 首页贴近参考图细节打磨（第二轮）
+
+**参照**：用户提供的 AI 效果图（Clipboard_Screenshot）。逐项对照后修正以下差距：
+
+- **大横幅**：3 个统计胶囊由竖排改**横排一行**落在横幅底部；标题字号 42rpx/700；横幅高 350rpx；背景 16:9 场景图 `cover`
+- **搜索行**：搜索框与扫码按钮由白底带阴影 → 浅米色 `#F2EFE8` 无阴影；扫码角标改灰（`$color-text-sub`）
+- **欢迎行**：副标题图标 home → map-pin；标题 46rpx/700；头像描边改暖米色
+- **今日待办**：标题挪进卡片内（`.card-title`）；勾选框由圆形改**圆角方形**（10rpx）；右侧显示时间（当天 HH:mm，否则 MM-DD）；去掉优先级 tag 与"查看全部"链接；`shortTime()` 格式化
+- **临期预警**：改为按真实临期物品渲染（新增 `apiItems({expiry_soon_days:7})`）：首颗实心红底白字「鲜牛奶（剩 1 天过期）」+ 次颗白底「待办 1 项」；`expiryText()` 计算剩余天数
+- **AI 生活助手**：副标题改深绿胶囊 `#4E7A62`（sparkles 白图标 + 白字）
+- **TabBar**：由通栏底部条改**悬浮圆角胶囊**（左右 24rpx、底 18rpx、radius 999rpx），保留毛玻璃
+- **首页导航栏**：`pages.json` home 设 `navigationStyle: custom` 隐藏绿色"首页"标题栏，`.home` 加 `var(--status-bar-height)` 安全间距
+
+**测试**：`verify_home_redesign.js` 破图 0、错误 0；5 个 tab 页逐一验证（active 正确、原生 tabbar 隐藏、破图 0、悬浮 radius=572.76px、left=13.76px）；H5 与微信小程序构建通过；截图 `home-glass.png` / `home-lower.png`

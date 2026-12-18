@@ -10,7 +10,7 @@
     },
     {
       "path": "pages/home/home",
-      "style": { "navigationBarTitleText": "首页" }
+      "style": { "navigationBarTitleText": "首页", "navigationStyle": "custom" }
     },
     {
       "path": "pages/items/items",
