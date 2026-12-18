@@ -37,6 +37,8 @@
     <view class="fab" @click="goForm()">
       <app-icon name="plus" :size="52" color="white" />
     </view>
+
+    <custom-tabbar />
   </view>
 </template>
 
@@ -45,10 +47,11 @@ import { apiTodos, apiCompleteTodo, apiDeleteTodo } from "../../api";
 import { formatDate, PRIORITY_TEXT, PRIORITY_CLASS, TODO_STATUS_TEXT } from "../../utils/format";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import EmptyState from "../../components/empty-state/empty-state.vue";
+import CustomTabbar from "../../components/custom-tabbar/custom-tabbar.vue";
 import { ensureUser } from "../../utils/auth";
 
 export default {
-  components: { AppIcon, EmptyState },
+  components: { AppIcon, EmptyState, CustomTabbar },
   data() {
     return {
       status: "", list: [], page: 1, total: 0, pageSize: 20,

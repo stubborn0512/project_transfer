@@ -93,6 +93,7 @@
     "backgroundTextStyle": "light"
   },
   "tabBar": {
+    "custom": true,
     "color": "#9AA69C",
     "selectedColor": "#5E8068",
     "backgroundColor": "#FFFFFF",

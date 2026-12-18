@@ -38,4 +38,9 @@ button::after { border: none; }
 /* 统一原生导航栏标题字重 */
 uni-page-head .uni-page-head-hd,
 uni-page-head .uni-page-head-bd { font-weight: 500; }
+/* H5 端使用自定义 tabbar（胶囊选中态），需隐藏 uni-app 原生 tabbar；
+   小程序/App 端 custom:true 会自动隐藏，故仅 H5 生效 */
+/* #ifdef H5 */
+uni-tabbar, .uni-tabbar { display: none !important; }
+/* #endif */
 </style>

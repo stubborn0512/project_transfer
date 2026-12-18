@@ -60,6 +60,8 @@
 
     <!-- 加载更多 -->
     <view v-if="hasMore" class="load-more" @click="loadMore">加载更多</view>
+
+    <custom-tabbar />
   </view>
 </template>
 
@@ -69,10 +71,11 @@ import { formatMoney } from "../../utils/format";
 import config from "../../config";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import EmptyState from "../../components/empty-state/empty-state.vue";
+import CustomTabbar from "../../components/custom-tabbar/custom-tabbar.vue";
 import { ensureUser } from "../../utils/auth";
 
 export default {
-  components: { AppIcon, EmptyState },
+  components: { AppIcon, EmptyState, CustomTabbar },
   data() {
     return {
       keyword: "", categoryId: null, showTrash: false,
@@ -89,6 +92,12 @@ export default {
   onShow() {
     if (!ensureUser()) return;
     this.loadCategories();
+    // 首页搜索框 / 分类九宫格跳转携带的预填关键词
+    const pre = uni.getStorageSync("homePreFillKeyword");
+    if (pre) {
+      this.keyword = pre;
+      uni.removeStorageSync("homePreFillKeyword");
+    }
     this.reload();
   },
   onPullDownRefresh() {

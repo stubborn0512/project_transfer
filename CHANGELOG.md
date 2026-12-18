@@ -302,3 +302,28 @@
 
 **Commit**：`7f6c286`（70 文件，638 insertions / 151 deletions）
 **推送结果**：✅ `7f6c286` 已推送至 `origin/work`（2026-12-18；远程核对 `3006f70..7f6c286`）
+
+---
+
+## v0.7.0 — 2026-12-18 — 首页贴近预览图重做 + 自定义胶囊 TabBar
+
+**类型**：UI 改版（首页视觉向用户提供的 AI 预览图对齐）
+
+**背景**
+- 用户反馈：风格 C 资源虽 100% 换上（MD5 逐张核对一致），但首页整体观感仍与 AI 生成的预览效果图有差距
+- 结论：预览图是**整屏 UI 效果图**（含布局/卡片/胶囊/宫格），项目此前只换了素材、未改页面骨架
+
+**改动**
+- `pages/home/home.vue` 重写首页骨架，贴近预览图：欢迎行（标题+圆形头像）→大横幅（书架/绿植/时钟场景+标题+3 胶囊统计：已登记/今日待办/临期）→搜索框+扫码按钮→6 宫格分类（厨房用品/衣服服饰/医药急救/五金工具/证件档案/食品干货）→今日待办→临期预警胶囊→AI 生活助手横幅。数据仍走原有真实接口（`apiStatsOverview`/`apiTodos`），容错逻辑保留
+- 新增 `components/custom-tabbar/custom-tabbar.vue`：5 项自定义 TabBar，选中项为浅绿胶囊底（#EEF2EC）+绿色图标，自动识别当前页；`pages.json` tabBar 加 `custom:true`；5 个 tab 页显式注册；`App.vue` 用 `#ifdef H5` 隐藏 H5 原生 tabbar（小程序/App 端 custom 自动隐藏）
+- 首页 6 宫格/搜索框点击带 `homePreFillKeyword` 跳转物品页，`items.vue` onShow 读取并预填搜索框后清除
+
+**素材状态（待用户生成）**
+- 新素材清单+逐张提示词已写入 `ui-upgrade/illustrations/HOME_PREVIEW_ASSETS.md`（A1 横幅 + A2~A7 六个分类立体图标 + A8 可选 AI 气泡）
+- 由用户自行生成后打包发回，当前 6 宫格图标先用现有线性图标占位；到位后替换 `home.vue` categories 的 icon 路径即可
+
+**测试**
+- `verify_home_redesign.js`（新建）：首页专项浏览器验证——大横幅标题/3 胶囊真实数据、6 宫格、TabBar 胶囊态（选中背景 rgb(238,242,236)）、破图 0、控制台错误 0
+- 5 个 tab 页逐一验证：选中态正确、原生 tabbar 均已隐藏、破图 0、错误 0
+- 6 宫格跳转验证：点击"厨房用品"→跳 items→搜索框预填"厨房"→storage 消费清空
+- `npm run build:h5` 与 `npm run build:mp-weixin` 均构建通过（仅 Sass 弃用警告）

@@ -86,6 +86,8 @@
       @update:visible="nickVisible = $event"
       @confirm="onNickConfirm"
     />
+
+    <custom-tabbar />
   </view>
 </template>
 
@@ -95,10 +97,11 @@ import { request } from "../../api/request";
 import { getUser, saveUser, clearAuth } from "../../api/request";
 import PromptForm from "../../components/prompt-form/prompt-form.vue";
 import AppIcon from "../../components/app-icon/app-icon.vue";
+import CustomTabbar from "../../components/custom-tabbar/custom-tabbar.vue";
 import { ensureUser } from "../../utils/auth";
 
 export default {
-  components: { PromptForm, AppIcon },
+  components: { PromptForm, AppIcon, CustomTabbar },
   data() {
     return {
       spaceName: "",
@@ -180,7 +183,7 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.profile-page { padding: 16rpx 0 48rpx; }
+.profile-page { padding: 16rpx 0 150rpx; }
 
 .user-card {
   display: flex; align-items: center; gap: 26rpx;
