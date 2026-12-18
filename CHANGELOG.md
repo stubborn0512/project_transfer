@@ -330,7 +330,7 @@
 - 验证截图：`ui-upgrade/screenshots/home-redesign/`（home-viewport.png / home-redesign.png）
 
 **Commit**：`b522243`（v0.7.0 主体，16 文件）+ `3fb9ce6`（清理冗余截图）
-**推送结果**：已提交本地 `work` 分支，未推送远程（等待用户确认；main 分支按约定需明确授权后才同步）
+**推送结果**：✅ 已推送 `origin/work`（2026-12-18，`49e0e83..eb8bc67`）；用户授权后 `main` 同步快进至 `eb8bc67`
 
 ---
 
@@ -342,3 +342,4 @@
 - 多端兼容：backdrop-filter 带 `-webkit-` 前缀，H5 dev 探测生效（barBg/barBackdrop/胶囊 bg 均符合预期），原生 tabbar 仍隐藏
 
 **测试**：首页专项验证 0 破图 0 错误；H5 与微信小程序构建通过；截图 `ui-upgrade/screenshots/home-redesign/home-glass.png`
+**推送结果**：✅ 已随 `work` 推送至 `origin`（`eb8bc67`，2026-12-18）；`main` 已同步快进
