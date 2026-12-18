@@ -247,3 +247,26 @@
 - 多端构建：build:h5 ✅ / build:mp-weixin ✅ / uni build -p app-android 资源包 ✅（APK 需 HBuilderX，未打包）
 
 **提交链**：`09851dd → bb10da8 → bc1c683 → eba02bb → 216ec85 → 4eef905 → 5fcecd5`（均推送 origin/work）
+
+---
+
+## v0.6.1 — 2026-12-18 — 用户端空状态插画素材
+
+**类型**：界面素材补充 + GitHub 参考状态同步
+
+**新增**
+- 三张已审核插画：`home-empty-todo.png`、`ai-empty-chat.png`、`items-empty.png`，统一归档到 `source/frontend/app/src/static/illustrations/`
+- `ui-upgrade/illustrations/PROMPTS.md`：8 张图的完整独立提示词，网站无上下文时复制一段即可生成一张
+- `ui-upgrade/illustrations/raw/`：保留 AI/物品原始大图，前端使用 1024px 优化版
+
+**文档同步**
+- README 将“用户端空状态插画素材体系”列为当前执行首项，并明确页面尚未接入
+- PROJECT_STATUS 同步当前执行首项与待办首项
+- EVIDENCE_INDEX 新增 E-V01~E-V05
+- `.gitignore` 排除 `*.miora` 工具临时文件与误生成重复截图目录
+
+**未做**
+- 尚未修改任何 Vue 页面；插画只是完成生成、审核、归档，未做页面接入与 H5 回归
+
+**Commit**：`ea51d48`
+**推送结果**：待推送（见本文件后续回填）

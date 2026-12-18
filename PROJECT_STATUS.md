@@ -119,8 +119,9 @@
 | 项 | 值 |
 |---|---|
 | 分支 | `work`（`main` 保持初始，未合并） |
-| 最近提交（本地=远端一致） | `5fcecd5` — fix(vite): deployEnvGuard 改用 loadEnv 读取 .env |
-| 本轮提交链 | `09851dd`（重置密码固定123456）→ `bb10da8`（支出联动）→ `bc1c683`（AI填表化）→ `eba02bb`（图片加固）→ `216ec85`（家庭空间）→ `4eef905`（配置安全）→ `5fcecd5`（vite 修正） |
+| 最近内容提交（代码/素材） | `ea51d48` — assets: 归档空状态插画素材并同步GitHub参考状态 |
+| 当前执行首项提交链 | `5fcecd5`（v0.6.0 末次修正）→ `ea51d48`（插画素材与参考状态同步） |
+| v0.6.0 功能提交链 | `09851dd`（重置密码固定123456）→ `bb10da8`（支出联动）→ `bc1c683`（AI填表化）→ `eba02bb`（图片加固）→ `216ec85`（家庭空间）→ `4eef905`（配置安全）→ `5fcecd5`（vite 修正） |
 | 远程仓库 | https://github.com/stubborn0512/project_transfer （**Private**） |
 | 推送状态 | ✅ `8e7e4b2..53cecc0 work -> work`（2026-12-07，已 `ls-remote` 核对） |
 
