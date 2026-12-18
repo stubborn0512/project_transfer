@@ -58,3 +58,7 @@ source/uploads/
 
 # IDE 本地配置
 source/frontend/app/.hbuilderx/
+
+# 本地工具临时文件与误生成的重复截图目录
+*.miora
+source/frontend/ui-upgrade/

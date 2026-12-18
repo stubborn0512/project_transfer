@@ -97,3 +97,13 @@
 | E-T13 | 家庭空间权限验证 | 真实 API+216ec85 | 2026-12-07 | USER读写通过/owner不可变/ADMIN 403(code=2003)；截图 18-space.png |
 | E-T14 | 生产配置守卫 | config.py+vite.config.js（4eef905/5fcecd5） | 2026-12-07 | 生产默认密钥拒启动；prod 占位域名构建拦截；.env 零跟踪 |
 | E-T15 | 多端构建产物 | dist/build/{h5,mp-weixin,app} | 2026-12-07 | H5/小程序/Android资源构建 DONE；APK 未打包（需 HBuilderX） |
+
+## 九、空状态插画素材证据（2026-12-18）
+
+| 编号 | 证据 | 文件位置 | 产生日期 | 说明 |
+|---|---|---|---|---|
+| E-V01 | 首页待办空状态插画成品 | `source/frontend/app/src/static/illustrations/home-empty-todo.png` | 2026-12-18 | 1254×1254，纯白底/鼠尾草绿；人工审核通过，尚未接入页面 |
+| E-V02 | AI问答空状态插画成品 | `source/frontend/app/src/static/illustrations/ai-empty-chat.png` | 2026-12-18 | 原始 2048 级素材缩至 1024×1024；色板与项目一致，尚未接入页面 |
+| E-V03 | 物品列表空状态插画成品 | `source/frontend/app/src/static/illustrations/items-empty.png` | 2026-12-18 | 原始素材缩至 1024×1024；色板与项目一致，尚未接入页面 |
+| E-V04 | 独立插画提示词规范 | `ui-upgrade/illustrations/PROMPTS.md` | 2026-12-18 | 8 张图的完整独立提示词、命名规则与审核流程 |
+| E-V05 | 原始生成素材 | `ui-upgrade/illustrations/raw/` | 2026-12-18 | 保留 AI/物品原始大图，便于后续重切或压缩 |
