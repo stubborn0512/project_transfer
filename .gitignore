@@ -69,3 +69,10 @@ source/frontend/ui-upgrade/
 family-life-assistant-style-c-v1.zip
 _stylec_extract/
 _stylec_backup/
+
+# 首页生成素材原始大图（2048px 原件，已压缩落盘到 source/frontend/app/src/static/illustrations/，
+# 原件不入库；参考文档见 ui-upgrade/illustrations/GEMINI_HOME_PROMPTS.md）
+/home-banner-scene.png
+/cat-*.png
+/ai-helper-bubble.png
+/Gemini_Generated_Image_*.png

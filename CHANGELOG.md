@@ -343,3 +343,21 @@
 
 **测试**：首页专项验证 0 破图 0 错误；H5 与微信小程序构建通过；截图 `ui-upgrade/screenshots/home-redesign/home-glass.png`
 **推送结果**：✅ 已随 `work` 推送至 `origin`（`eb8bc67`，2026-12-18）；`main` 已同步快进
+
+---
+
+## v0.8.0 — 2026-12-18 — 首页 7 张生成素材接入（banner + 6 分类立体图标 + AI 气泡）
+
+**改动**
+- 用户用 Gemini 生成的 7 张图经检查后接入（`cat-tools.png` 首次误存为 `cat-documents.png` 副本，已要求重生并替换为正确的扳手+螺丝刀图标）
+- 压缩落盘到 `src/static/illustrations/`：`home-banner-scene.png`（1344×756）、`cat-{kitchen,clothing,medicine,tools,documents,food}.png`（512×512）、`ai-helper-bubble.png`（256×256 透明）
+- `pages/home/home.vue`：
+  - 6 宫格分类图标由线性图标占位 → `/static/illustrations/cat-*.png`（112rpx，去底框直接显示立体图标）
+  - 大横幅背景 → `home-banner-scene.png`（16:9 全幅 `cover`，高 386rpx），标题限宽 50%、3 胶囊竖排落左侧留白区
+  - AI 横幅气泡 → `ai-helper-bubble.png`（替换原 sparkles 图标+白圆底）
+  - 旧 `home-hero-bg.png` 不再被首页引用（保留文件不删）
+
+**测试**
+- `verify_home_redesign.js`：6 宫格/横幅/AI 气泡破图 0、控制台错误 0、TabBar 胶囊态正常
+- 首页视口 + 下半屏截图：`ui-upgrade/screenshots/home-redesign/home-glass.png`、`home-lower.png`
+- `npm run build:h5` 与 `npm run build:mp-weixin` 均构建通过

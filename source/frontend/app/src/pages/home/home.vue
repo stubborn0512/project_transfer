@@ -89,7 +89,7 @@
         <view class="ai-title">AI 生活助手</view>
         <view class="ai-sub">问问AI：备用电池放在哪里了？</view>
       </view>
-      <view class="ai-bubble"><app-icon name="sparkles" :size="44" color="primary" /></view>
+      <image class="ai-bubble" src="/static/illustrations/ai-helper-bubble.png" mode="aspectFit" />
     </view>
 
     <!-- 全局公告（保留） -->
@@ -125,14 +125,14 @@ export default {
       priorityText: PRIORITY_TEXT,
       loading: { stats: true, unread: true, notice: true, todos: true },
       errors: { stats: null, unread: null, notice: null, todos: null },
-      // 图标先指向现有线性图标占位；AI 立体图标生成后把 icon 改为 /static/illustrations/cat-*.png
+      // 6 宫格立体分类图标（2026-12-18 生成的风格C 静物图标）
       categories: [
-        { key: "kitchen",   label: "厨房用品", kw: "厨房", icon: "/static/icons/box-primary.png" },
-        { key: "clothing",  label: "衣服服饰", kw: "服饰", icon: "/static/icons/tag-primary.png" },
-        { key: "medicine",  label: "医药急救", kw: "医药", icon: "/static/icons/shield-primary.png" },
-        { key: "tools",     label: "五金工具", kw: "五金", icon: "/static/icons/wrench-primary.png" },
-        { key: "docs",      label: "证件档案", kw: "证件", icon: "/static/icons/inbox-primary.png" },
-        { key: "food",      label: "食品干货", kw: "食品", icon: "/static/icons/apple-primary.png" },
+        { key: "kitchen",   label: "厨房用品", kw: "厨房", icon: "/static/illustrations/cat-kitchen.png" },
+        { key: "clothing",  label: "衣服服饰", kw: "服饰", icon: "/static/illustrations/cat-clothing.png" },
+        { key: "medicine",  label: "医药急救", kw: "医药", icon: "/static/illustrations/cat-medicine.png" },
+        { key: "tools",     label: "五金工具", kw: "五金", icon: "/static/illustrations/cat-tools.png" },
+        { key: "docs",      label: "证件档案", kw: "证件", icon: "/static/illustrations/cat-documents.png" },
+        { key: "food",      label: "食品干货", kw: "食品", icon: "/static/illustrations/cat-food.png" },
       ],
     };
   },
@@ -260,17 +260,17 @@ export default {
 /* 大横幅 */
 .hero {
   position: relative; overflow: hidden;
-  margin: 0 $pad $gap; min-height: 260rpx;
+  margin: 0 $pad $gap; height: 386rpx;
   border-radius: $radius-lg; box-shadow: $shadow-card;
-  background-color: #EFE7DA;
-  background-image: url("/static/illustrations/home-hero-bg.png");
-  background-size: cover; background-position: right center;
-  padding: 40rpx 32rpx 28rpx;
+  background-color: #F7F5F1;
+  background-image: url("/static/illustrations/home-banner-scene.png");
+  background-size: cover; background-position: center;
+  padding: 36rpx 32rpx 28rpx;
   display: flex; flex-direction: column; justify-content: space-between;
   box-sizing: border-box;
 }
-.hero-title { font-size: 40rpx; font-weight: 600; line-height: 1.35; color: #2F3A33; }
-.hero-caps { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 28rpx; }
+.hero-title { font-size: 38rpx; font-weight: 600; line-height: 1.35; color: #2F3A33; max-width: 50%; }
+.hero-caps { display: flex; flex-direction: column; align-items: flex-start; gap: 10rpx; margin-top: 24rpx; }
 .cap {
   font-size: $fs-caption; color: $color-text;
   background: rgba(255, 255, 255, 0.82);
@@ -309,11 +309,10 @@ export default {
   box-sizing: border-box;
 }
 .cat-img-wrap {
-  width: 92rpx; height: 92rpx; border-radius: 24rpx;
-  background: $color-primary-bg;
+  width: 112rpx; height: 112rpx;
   display: flex; align-items: center; justify-content: center;
 }
-.cat-img { width: 72rpx; height: 72rpx; }
+.cat-img { width: 112rpx; height: 112rpx; }
 .cat-label { font-size: $fs-sub; color: $color-text; font-weight: 500; }
 
 /* 区块标题 */
@@ -375,9 +374,7 @@ export default {
 .ai-title { font-size: $fs-title; font-weight: 600; color: $color-primary-dark; }
 .ai-sub { margin-top: 8rpx; font-size: $fs-sub; color: $color-text-sub; }
 .ai-bubble {
-  width: 84rpx; height: 84rpx; flex-shrink: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.75);
-  display: flex; align-items: center; justify-content: center;
+  width: 112rpx; height: 112rpx; flex-shrink: 0;
 }
 
 /* 公告栏 */
