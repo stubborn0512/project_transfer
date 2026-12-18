@@ -270,3 +270,35 @@
 
 **Commit**：`ea51d48`
 **推送结果**：✅ `ea51d48` 已推送至 `origin/work`（2026-12-18；远程核对链 `7b75762..5ef03b8`）
+
+---
+
+## v0.6.2 — 2026-12-18 — 风格 C 视觉资源套包全量替换接入
+
+**类型**：视觉资源整体替换 + 页面接入（不涉及业务逻辑变更）
+
+**资源替换**
+- 将 `family-life-assistant-style-c-v1.zip`（风格 C：低饱和磨砂轻立体静物风）静态资源全量替换进 `source/frontend/app/src/static/`
+  - 24 张业务插画/头图/默认封面/头像（首页 hero、登录/注册主视觉、各页空状态、AI 头像、家庭空间 hero 等）
+  - 228 张参数化线性图标（icons/）、10 张 TabBar 图标、logo.png（512² 替换旧 72² 占位）、favicon-32x32.png
+  - 多端 App 图标切图（iOS/Android/Web）保留在交付包，打包时按需取用；原始 17MB zip 按 .gitignore 排除不入库
+- `empty-state.vue` 升级支持 `image` 属性展示插画；`theme.scss` 升级 v3 设计系统（新增 `$shadow-clay-tile` 等变量）
+- `index.html` favicon 改用 `/static/favicon-32x32.png`；21 个页面完成资源路径接入（纯资源替换，业务代码零改动）
+
+**关键保护（taste-os 视觉审核 + 业务回归）**
+- 替换前逐一 diff 确认所有页面差异仅为资源路径，AI 填表（解析→填表→统一保存）、权限守卫（ensureUser 13 页）、三环境配置守卫均完整保留
+- 真机键盘 P0 修复注释补回完整表述（禁止给 `.input` 加 `box-sizing:border-box`，ADB 实测定位），防止 box-sizing 回归
+- theme.scss 以包内 v3 为基底但保留真机修复注释；item-form/todo-form 因内容零差异还原原始版本，避免换行符噪音
+
+**测试**
+- `verify_stylec_assets.js`（新建）：15 页真实浏览器验证，每页检索 `/static/` 图片 naturalWidth，破图 0、控制台错误 0；截图 15 张存 `ui-upgrade/screenshots/stylec-assets/`
+- H5 生产构建 `npm run build:h5` 通过（仅 Sass 弃用警告）
+- 后端回归 M1 105/105、M2 51/51（资源替换未触碰后端）
+- 视觉审核（taste-os tells 红线）：无渐变滥用/玻璃面板/emoji 图标/文字水印，配色严格遵循令牌，插画语义贴合页面
+
+**说明**
+- 曾有一轮验证脚本因 hash 路由注入时序产生"假通过"（15 张截图 13 张相同），已用 `evaluateOnNewDocument` 预置登录态修正，重跑确认 14 个不同页面真实渲染
+- 截图 login 因已登录被守卫重定向到首页（预期行为）
+
+**Commit**：见下方提交链（本文件后续回填 SHA）
+**推送结果**：待推送

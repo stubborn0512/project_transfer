@@ -15,9 +15,7 @@
     <!-- 消息区 -->
     <scroll-view scroll-y class="msg-list" :scroll-top="scrollTop" scroll-with-animation>
       <view v-if="!messages.length" class="chat-empty">
-        <view class="ai-logo">
-          <app-icon name="sparkles" :size="64" color="white" />
-        </view>
+        <image class="ai-empty-img" src="/static/illustrations/ai-empty-chat.png" mode="aspectFit" />
         <view class="hint-title">问问家里的情况</view>
         <view class="hint-sub">例如："我家还有几箱牛奶？" "最近买了什么？"</view>
         <view class="chips">
@@ -26,9 +24,7 @@
       </view>
 
       <view v-for="(m, i) in messages" :key="i" class="msg" :class="m.role === 'USER' ? 'mine' : 'theirs'">
-        <view v-if="m.role === 'ASSISTANT'" class="avatar-ai">
-          <app-icon name="sparkles" :size="30" color="white" />
-        </view>
+        <image v-if="m.role === 'ASSISTANT'" class="avatar-ai-img" src="/static/illustrations/ai-assistant-avatar.png" mode="aspectFill" />
         <view class="msg-body">
           <view class="bubble" :class="m.role === 'USER' ? 'mine' : 'theirs'">{{ m.content }}</view>
           <view v-if="m.role === 'ASSISTANT' && m.sources && m.sources.length" class="sources">
@@ -37,7 +33,7 @@
         </view>
       </view>
       <view v-if="sending" class="msg theirs">
-        <view class="avatar-ai"><app-icon name="sparkles" :size="30" color="white" /></view>
+        <image class="avatar-ai-img" src="/static/illustrations/ai-assistant-avatar.png" mode="aspectFill" />
         <view class="bubble theirs typing">AI 思考中…</view>
       </view>
     </scroll-view>
@@ -75,7 +71,7 @@
               <app-icon name="trash" :size="32" color="danger" />
             </view>
           </view>
-          <empty-state v-if="!conversations.length" icon="inbox" title="暂无历史会话" />
+          <empty-state v-if="!conversations.length" image="/static/illustrations/ai-history-empty.png" icon="inbox" title="暂无历史会话" />
         </scroll-view>
       </view>
     </view>
@@ -193,6 +189,8 @@ export default {
 /* 消息区 */
 .msg-list { flex: 1; padding: 0 $pad; box-sizing: border-box; }
 .chat-empty { padding-top: 100rpx; display: flex; flex-direction: column; align-items: center; }
+.ai-empty-img { width: 280rpx; height: 280rpx; margin-bottom: 16rpx; animation: clayFloat 3.6s ease-in-out infinite; }
+.avatar-ai-img { width: 60rpx; height: 60rpx; border-radius: 50%; flex-shrink: 0; box-shadow: $shadow-clay-tile; }
 .ai-logo {
   width: 128rpx; height: 128rpx;
   display: flex; align-items: center; justify-content: center;

@@ -1,0 +1,122 @@
+[
+  {
+    "page": "login",
+    "hash": "#/pages/home/home",
+    "staticImgs": 14,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "首页 晚上好，小明 小明的家庭空间 2 重要 系统维护通知 5 物品 1 临期 284.4 本月支出(元) 1 待办 待办概览 交电费 2026-12-08 15:00 高 查看全"
+  },
+  {
+    "page": "register",
+    "hash": "#/pages/register/register",
+    "staticImgs": 6,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "创建账号 注册后自动创建您的独立家庭空间 用户名（3-32位字母数字） 昵称（选填） 密码（至少6位） 确认密码 注 册 已有账号？返回登录"
+  },
+  {
+    "page": "admin-login",
+    "hash": "#/pages/admin/login",
+    "staticImgs": 6,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "管理控制台 管理员账号登录 · 与用户端权限隔离 管理员账号 密码 登 录 返回用户端登录"
+  },
+  {
+    "page": "home",
+    "hash": "#/pages/home/home",
+    "staticImgs": 14,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "首页 晚上好，小明 小明的家庭空间 2 重要 系统维护通知 5 物品 1 临期 284.4 本月支出(元) 1 待办 待办概览 交电费 2026-12-08 15:00 高 查看全"
+  },
+  {
+    "page": "items",
+    "hash": "#/pages/items/items",
+    "staticImgs": 12,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "物品 搜索名称/型号/备注/位置 搜索 全部食品饮品电子产品家用电器厨房用具清洁用品日用品服饰鞋帽文具书籍工具耗材母婴用品运动户外其他 正常物品回收站 测试电饭 数量 1件 删除 "
+  },
+  {
+    "page": "todos",
+    "hash": "#/pages/todos/todos",
+    "staticImgs": 12,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "待办 全部 未完成 已完成 已取消 交电费 缴费 高  2026-12-08 15:00 交电费 缴费 高 2026-12-08 18:00 清理冰箱冷 中 无截止 首页 物品 待"
+  },
+  {
+    "page": "reminders",
+    "hash": "#/pages/reminders/reminders",
+    "staticImgs": 12,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "提醒中心 全部 待办 有效期 保修 耗材 待办「交电费」即将到期 临近 待办提醒 提醒时间：2026-12-07 18:00 已结束 耗材「鲜牛奶」建议更换 临近 耗材更换 提醒时"
+  },
+  {
+    "page": "ai",
+    "hash": "#/pages/ai/ai",
+    "staticImgs": 9,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "AI 助手 历史会话 新对话 问问家里的情况 例如：\"我家还有几箱牛奶？\" \"最近买了什么？\" 我家有几箱牛奶？ 最近一个月买了什么？ 有什么快过期的物品？ 未完成的待办有哪些？ "
+  },
+  {
+    "page": "history",
+    "hash": "#/pages/history/history",
+    "staticImgs": 5,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "历史记录 全部 购买 维修 更换 完成待办 维修 2026-12-07 18:36 维修物品「鲜牛奶」 食品饮品改 · ¥35.00 完成待办 2026-12-07 18:25 完"
+  },
+  {
+    "page": "stats",
+    "hash": "#/pages/stats/stats",
+    "staticImgs": 5,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "数据统计 物品分类占比 食品饮品 2 (40%) 日用品 1 (20%) 清洁用品 1 (20%) 未分类 1 (20%) 购买支出（近6个月） 合计支出 ¥284.40 07月 "
+  },
+  {
+    "page": "backup",
+    "hash": "#/pages/backup/backup",
+    "staticImgs": 5,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "数据备份恢复 数据备份恢复 导出 JSON 归档 · 导入预检 · 冲突可控 数据导出（JSON） 全部 仅物品 仅待办 仅历史 生成备份文件 数据导入（预览 → 确认，默认跳过冲"
+  },
+  {
+    "page": "space",
+    "hash": "#/pages/space/space",
+    "staticImgs": 6,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "我的家庭空间 小明的家庭空间 创建于 2026-12-07 5 物品 3 待办 正常 状态 空间信息 空间名称 空间说明 如：记录家里日常物品与待办 单人家庭空间：空间与您的账号一"
+  },
+  {
+    "page": "profile",
+    "hash": "#/pages/profile/profile",
+    "staticImgs": 19,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "我的 小明 testuser1 · 小明的家庭空间（物品 5 / 待办 3） 账户安全 修改密码 修改昵称 数据与服务 我的家庭空间 数据备份恢复 提醒中心 数据统计 退出登录 首"
+  },
+  {
+    "page": "item-form",
+    "hash": "#/pages/item-form/item-form",
+    "staticImgs": 11,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "物品信息 AI 一句话录入 如：昨天买的牛奶两箱放冰箱保质期7天 解析 新增物品 名称 * 必填 分类 请选择 规格型号 存放位置 如：冰箱 / 储物柜 数量 单位 购买日期 选择"
+  },
+  {
+    "page": "todo-form",
+    "hash": "#/pages/todo-form/todo-form",
+    "staticImgs": 9,
+    "broken": 0,
+    "consoleErrors": 0,
+    "bodyText": "待办信息 AI 一句话录入 如：明天下午3点交电费，高优先级 解析 新建待办 标题 * 必填 分类 请选择 优先级 中 截止时间 选择截止时间 备注 保 存"
+  }
+]

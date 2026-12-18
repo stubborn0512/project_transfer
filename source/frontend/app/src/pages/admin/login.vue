@@ -1,9 +1,7 @@
 <template>
   <view class="admin-login">
     <view class="hero">
-      <view class="logo-ring">
-        <app-icon name="shield" :size="68" color="white" />
-      </view>
+      <image class="admin-logo" src="/static/illustrations/admin-shield-logo.png" mode="aspectFit" />
       <view class="title">管理控制台</view>
       <view class="subtitle">管理员账号登录 · 与用户端权限隔离</view>
     </view>
@@ -67,6 +65,7 @@ export default {
   padding-top: 140rpx;
 }
 .hero { text-align: center; padding: 40rpx 0 70rpx; }
+.admin-logo { width: 176rpx; height: 176rpx; margin: 0 auto 24rpx; display: block; }
 .logo-ring {
   width: 152rpx; height: 152rpx; margin: 0 auto 30rpx;
   border-radius: 50%;

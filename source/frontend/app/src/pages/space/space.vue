@@ -96,7 +96,7 @@ export default {
 
 .space-page { padding: 16rpx 0 48rpx; }
 
-.space-card { padding: 36rpx $pad-card; }
+.space-card { padding: 36rpx $pad-card; background-color: $color-bg; background-image: url("/static/illustrations/space-hero.png"); background-size: cover; background-position: right center; }
 .space-head { display: flex; align-items: center; gap: 26rpx; }
 .space-icon {
   width: 96rpx; height: 96rpx; flex-shrink: 0;

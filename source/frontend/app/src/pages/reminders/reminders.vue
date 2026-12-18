@@ -27,7 +27,7 @@
       <text v-else class="tag plain">已结束</text>
     </view>
 
-    <empty-state v-if="!list.length" icon="bell" title="暂无提醒"
+    <empty-state v-if="!list.length" image="/static/illustrations/reminders-empty.png" icon="bell" title="暂无提醒"
       desc="设置物品有效期/保修/耗材周期或待办截止时间后，系统会自动生成提醒" />
   </view>
 </template>

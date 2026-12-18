@@ -9,7 +9,7 @@
     </view>
 
     <view class="user-card" v-for="u in list" :key="u.id">
-      <view class="avatar">{{ (u.nickname || u.username || "?").slice(0, 1) }}</view>
+      <image class="avatar-img" src="/static/illustrations/default-avatar.png" mode="aspectFill" />
       <view class="main">
         <view class="name">{{ u.nickname || u.username }} <text class="sub">@{{ u.username }}</text></view>
         <view class="meta">
@@ -26,7 +26,7 @@
       </view>
     </view>
     <view class="card" v-if="!list.length">
-      <empty-state icon="users" title="没有找到用户" />
+      <empty-state image="/static/illustrations/admin-users-empty.png" icon="users" title="没有找到用户" />
     </view>
   </view>
 </template>
@@ -111,6 +111,7 @@ export default {
   background: $color-card; border-radius: $radius-lg;
   box-shadow: $shadow-card; box-sizing: border-box;
 }
+.avatar-img { width: 84rpx; height: 84rpx; flex-shrink: 0; border-radius: 50%; border: 3rpx solid #FFFFFF; box-shadow: $shadow-clay-tile; }
 .avatar {
   width: 84rpx; height: 84rpx; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;

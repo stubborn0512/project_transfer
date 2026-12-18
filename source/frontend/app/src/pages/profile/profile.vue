@@ -2,7 +2,7 @@
   <view class="page profile-page">
     <!-- 个人信息区 -->
     <view class="card user-card">
-      <view class="avatar">{{ (nickname || "?").slice(0, 1) }}</view>
+      <image class="avatar-img" src="/static/illustrations/default-avatar.png" mode="aspectFill" />
       <view class="user-main">
         <view class="user-name">{{ nickname }}</view>
         <view class="user-sub">{{ username }} · {{ spaceName }}</view>
@@ -186,6 +186,7 @@ export default {
   display: flex; align-items: center; gap: 26rpx;
   padding: 36rpx $pad-card;
 }
+.avatar-img { width: 116rpx; height: 116rpx; flex-shrink: 0; border-radius: 50%; border: 4rpx solid #FFFFFF; box-shadow: $shadow-clay-tile; }
 .avatar {
   width: 116rpx; height: 116rpx; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;

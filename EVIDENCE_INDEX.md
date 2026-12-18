@@ -102,8 +102,19 @@
 
 | 编号 | 证据 | 文件位置 | 产生日期 | 说明 |
 |---|---|---|---|---|
-| E-V01 | 首页待办空状态插画成品 | `source/frontend/app/src/static/illustrations/home-empty-todo.png` | 2026-12-18 | 1254×1254，纯白底/鼠尾草绿；人工审核通过，尚未接入页面 |
-| E-V02 | AI问答空状态插画成品 | `source/frontend/app/src/static/illustrations/ai-empty-chat.png` | 2026-12-18 | 原始 2048 级素材缩至 1024×1024；色板与项目一致，尚未接入页面 |
-| E-V03 | 物品列表空状态插画成品 | `source/frontend/app/src/static/illustrations/items-empty.png` | 2026-12-18 | 原始素材缩至 1024×1024；色板与项目一致，尚未接入页面 |
+| E-V01 | 首页待办空状态插画成品 | `source/frontend/app/src/static/illustrations/home-empty-todo.png` | 2026-12-18 | 早期扁平风成品，已在 v0.6.2 被风格 C 磨砂立体版替换并接入页面 |
+| E-V02 | AI问答空状态插画成品 | `source/frontend/app/src/static/illustrations/ai-empty-chat.png` | 2026-12-18 | 早期扁平风成品，已在 v0.6.2 被风格 C 版替换并接入页面 |
+| E-V03 | 物品列表空状态插画成品 | `source/frontend/app/src/static/illustrations/items-empty.png` | 2026-12-18 | 早期扁平风成品，已在 v0.6.2 被风格 C 版替换并接入页面 |
 | E-V04 | 独立插画提示词规范 | `ui-upgrade/illustrations/PROMPTS.md` | 2026-12-18 | 8 张图的完整独立提示词、命名规则与审核流程 |
 | E-V05 | 原始生成素材 | `ui-upgrade/illustrations/raw/` | 2026-12-18 | 保留 AI/物品原始大图，便于后续重切或压缩 |
+
+## 十、风格 C 视觉资源替换证据（2026-12-18）
+
+| 编号 | 证据 | 文件位置 | 产生日期 | 说明 |
+|---|---|---|---|---|
+| E-V06 | 风格 C 资源包交付说明 | `ui-upgrade/illustrations/STYLE_C_ASSET_MANIFEST.md` | 2026-12-18 | 25 项资源×页面一一对应表、目录结构、接入步骤；来源 zip 不入库 |
+| E-V07 | 风格 C 静态资源全套 | `source/frontend/app/src/static/` | 2026-12-18 | 24 插画 + 228 图标 + 10 TabBar + logo/favicon；MD5 审核非重复、引用全有效 |
+| E-V08 | 15 页浏览器验证脚本 | `source/frontend/app/scripts/verify_stylec_assets.js` | 2026-12-18 | evaluateOnNewDocument 预置登录态，逐页检测 /static/ 图片 naturalWidth + 控制台错误 |
+| E-V09 | 15 页验证结果 | `ui-upgrade/screenshots/stylec-assets/report.json` + 15 张截图 | 2026-12-18 | 破图 0、控制台错误 0；14 个不同页面真实渲染（login 被守卫重定向到 home 属预期） |
+| E-V10 | 视觉审核记录 | 会话记录（taste-os tells 红线） | 2026-12-18 | 无渐变滥用/玻璃面板/emoji 图标/文字水印；配色遵循令牌，插画语义贴合页面 |
+| E-V11 | 替换后回归 | 会话记录 | 2026-12-18 | H5 build:h5 DONE；后端 M1 105/105 + M2 51/51；真机键盘修复注释完整保留 |

@@ -30,7 +30,7 @@
       </view>
     </view>
 
-    <empty-state v-if="!list.length" icon="list-check" title="暂无待办"
+    <empty-state v-if="!list.length" image="/static/illustrations/todos-empty.png" icon="list-check" title="暂无待办"
       desc="点击右下角 + 新建一条待办" />
     <view v-if="hasMore" class="load-more" @click="loadMore">加载更多</view>
 

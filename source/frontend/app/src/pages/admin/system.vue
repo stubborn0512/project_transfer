@@ -44,7 +44,7 @@
           <view class="log-time">{{ formatDate(l.created_at, true) }}</view>
         </view>
       </view>
-      <empty-state v-if="!logs.length" icon="history" title="暂无日志" />
+      <empty-state v-if="!logs.length" image="/static/illustrations/admin-system-logs-empty.png" icon="history" title="暂无日志" />
     </view>
   </view>
 </template>

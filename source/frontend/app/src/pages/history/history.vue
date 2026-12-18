@@ -27,7 +27,7 @@
       </view>
     </view>
     <view class="card" v-else>
-      <empty-state icon="history" title="暂无记录" />
+      <empty-state image="/static/illustrations/history-empty.png" icon="history" title="暂无记录" />
     </view>
     <view v-if="hasMore" class="load-more" @click="loadMore">加载更多</view>
   </view>

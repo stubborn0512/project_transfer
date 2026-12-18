@@ -26,7 +26,7 @@
       </view>
     </view>
     <view class="card" v-if="!list.length">
-      <empty-state icon="megaphone" title="暂无公告" />
+      <empty-state image="/static/illustrations/admin-notices-empty.png" icon="megaphone" title="暂无公告" />
     </view>
 
     <prompt-form

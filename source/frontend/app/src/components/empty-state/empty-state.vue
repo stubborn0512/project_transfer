@@ -1,7 +1,8 @@
 <template>
   <view class="empty-state">
-    <view class="icon-ring">
-      <app-icon :name="icon" :size="56" color="grey" />
+    <image v-if="image" class="illustration" :src="image" mode="aspectFit" />
+    <view v-else class="icon-ring">
+      <app-icon :name="icon" :size="56" color="primary" />
     </view>
     <view class="title">{{ title }}</view>
     <view v-if="desc" class="desc">{{ desc }}</view>
@@ -11,8 +12,9 @@
 
 <script>
 /**
- * 统一空状态组件【UI升级 2026-12-07】
- * 用法：<empty-state icon="inbox" title="暂无物品" desc="..." action-text="新增" @action="..." />
+ * 统一空状态组件【风格 C 升级】
+ * 用法：
+ * <empty-state image="/static/illustrations/items-empty.png" title="还没有物品" desc="..." action-text="新增" @action="..." />
  */
 import AppIcon from "../app-icon/app-icon.vue";
 
@@ -20,6 +22,7 @@ export default {
   name: "EmptyState",
   components: { AppIcon },
   props: {
+    image: { type: String, default: "" },
     icon: { type: String, default: "inbox" },
     title: { type: String, default: "暂无数据" },
     desc: { type: String, default: "" },
@@ -36,38 +39,48 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 72rpx $pad;
+  padding: 56rpx $pad;
+}
+.illustration {
+  width: 280rpx;
+  height: 280rpx;
+  margin-bottom: 16rpx;
+  animation: clayFloat 3.6s ease-in-out infinite;
 }
 .icon-ring {
-  width: 132rpx;
-  height: 132rpx;
+  width: 136rpx;
+  height: 136rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: $color-primary-bg;
+  background: linear-gradient(145deg, #FFFFFF 0%, $color-primary-bg 100%);
   border-radius: 50%;
-  margin-bottom: 28rpx;
-  opacity: 0.9;
+  border: 2rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: $shadow-clay-tile;
+  margin-bottom: 24rpx;
 }
 .title {
   font-size: $fs-subtitle;
-  font-weight: 500;
-  color: $color-text-sub;
+  font-weight: 600;
+  color: $color-text;
 }
 .desc {
   margin-top: 12rpx;
   font-size: $fs-sub;
-  color: $color-text-hint;
+  color: $color-text-sub;
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.55;
+  max-width: 520rpx;
 }
 .action {
   margin-top: 32rpx;
-  padding: 16rpx 48rpx;
-  background: $color-primary-bg;
-  color: $color-primary;
+  padding: 18rpx 52rpx;
+  background: linear-gradient(180deg, #F4F7F2 0%, $color-primary-bg 100%);
+  color: $color-primary-dark;
   font-size: $fs-sub;
-  font-weight: 500;
+  font-weight: 600;
   border-radius: $radius-full;
+  border: 2rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: $shadow-clay-tile;
 }
 </style>

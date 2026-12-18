@@ -1,16 +1,16 @@
 /**
- * 设计系统 v2【UI升级 2026-12-07】
- * 方向：现代 · 简洁 · 温暖 · 自然 —— 低饱和绿 + 暖米白
- * 所有页面通过 @import 引用；公共类直接使用，禁止页面内私自硬编码颜色。
+ * 家庭生活助手 · 设计系统 v3【风格 C：低饱和磨砂轻立体静物风】
+ * 100% 保留 v2 所有色彩令牌与公共类名，可直接运行
  */
 
 /* ========== 色彩令牌 ========== */
-$color-primary: #5E8068;        // 主色 · 低饱和绿
+$color-primary: #5E8068;        // 主色 · 鼠尾草绿
 $color-primary-light: #7FA088;  // 浅绿
 $color-primary-dark: #486653;   // 深绿
-$color-primary-bg: #EEF2EC;     // 主色的浅底（图标底、选中底）
+$color-primary-bg: #EEF2EC;     // 主色浅底
 $color-bg: #F7F5F1;             // 页面背景 · 暖米白
-$color-card: #FFFFFF;           // 卡片白
+$color-card: #FFFFFF;           // 卡片主白
+$color-card-warm: #FCFBF9;      // 软陶卡片微暖表面
 $color-text: #2F3A33;           // 主文字 · 墨绿灰
 $color-text-sub: #7A867C;       // 次要文字
 $color-text-hint: #A8B0A9;      // 辅助/占位文字
@@ -23,28 +23,54 @@ $color-success: #5E8068;
 $color-info: #6B8CA8;
 
 /* ========== 字体层级 ========== */
-$fs-display: 44rpx;   // 大标题（登录欢迎）
-$fs-title: 34rpx;     // 页面大标题
-$fs-subtitle: 30rpx;  // 卡片标题
-$fs-body: 28rpx;      // 正文
-$fs-sub: 24rpx;       // 次要说明
-$fs-caption: 22rpx;   // 标签/角标
+$fs-display: 44rpx;
+$fs-title: 34rpx;
+$fs-subtitle: 30rpx;
+$fs-body: 28rpx;
+$fs-sub: 24rpx;
+$fs-caption: 22rpx;
 
-/* ========== 圆角 ========== */
-$radius-sm: 12rpx;
-$radius: 20rpx;
-$radius-lg: 28rpx;
+/* ========== 圆角（风格 C 更饱满） ========== */
+$radius-sm: 14rpx;
+$radius: 24rpx;
+$radius-lg: 32rpx;
 $radius-full: 999rpx;
 
 /* ========== 间距（8rpx 网格） ========== */
-$pad: 32rpx;          // 页面左右边距
-$pad-card: 32rpx;     // 卡片内边距
-$gap: 24rpx;          // 卡片间距
+$pad: 32rpx;
+$pad-card: 32rpx;
+$gap: 24rpx;
 
-/* ========== 阴影 ========== */
-$shadow-card: 0 4rpx 20rpx rgba(58, 70, 61, 0.06);
-$shadow-float: 0 12rpx 32rpx rgba(58, 70, 61, 0.18);
-$shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
+/* ========== 风格 C 软陶立体阴影令牌 ========== */
+$shadow-card:
+  0 12rpx 32rpx rgba(72, 102, 83, 0.07),
+  0 4rpx 10rpx rgba(72, 102, 83, 0.03),
+  inset 0 4rpx 8rpx rgba(255, 255, 255, 0.85),
+  inset 0 -4rpx 8rpx rgba(72, 102, 83, 0.04);
+
+$shadow-card-pale:
+  0 10rpx 24rpx rgba(72, 102, 83, 0.05),
+  inset 0 4rpx 8rpx rgba(255, 255, 255, 0.85),
+  inset 0 -3rpx 6rpx rgba(72, 102, 83, 0.05);
+
+$shadow-float:
+  0 16rpx 36rpx rgba(72, 102, 83, 0.22),
+  inset 0 4rpx 8rpx rgba(255, 255, 255, 0.35),
+  inset 0 -4rpx 8rpx rgba(47, 68, 54, 0.22);
+
+$shadow-primary:
+  0 10rpx 24rpx rgba(94, 128, 104, 0.28),
+  inset 0 4rpx 8rpx rgba(255, 255, 255, 0.38),
+  inset 0 -4rpx 8rpx rgba(47, 68, 54, 0.22);
+
+$shadow-inset:
+  inset 0 4rpx 10rpx rgba(72, 102, 83, 0.08),
+  inset 0 -2rpx 4rpx rgba(255, 255, 255, 0.72);
+
+$shadow-clay-tile:
+  0 8rpx 18rpx rgba(72, 102, 83, 0.08),
+  inset 0 3rpx 6rpx rgba(255, 255, 255, 0.9),
+  inset 0 -3rpx 6rpx rgba(72, 102, 83, 0.06);
 
 /* ========== 页面骨架 ========== */
 .page {
@@ -55,97 +81,130 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   box-sizing: border-box;
 }
 
-/* 卡片 */
 .card {
-  background: $color-card;
+  background: linear-gradient(180deg, #FFFFFF 0%, $color-card-warm 100%);
   border-radius: $radius-lg;
   padding: $pad-card;
   margin: 0 $pad $gap;
+  border: 2rpx solid rgba(255, 255, 255, 0.9);
   box-shadow: $shadow-card;
   box-sizing: border-box;
+
+  &.clay-pale {
+    background: linear-gradient(180deg, #F4F7F2 0%, $color-primary-bg 100%);
+    box-shadow: $shadow-card-pale;
+  }
+
+  &.clay-warn {
+    background: linear-gradient(180deg, #FCF8F2 0%, $color-warn-bg 100%);
+    border-color: rgba($color-warn, 0.16);
+  }
 }
 
-/* 区块标题（页面内分组） */
 .section-title {
   display: flex;
   align-items: center;
   font-size: $fs-sub;
   color: $color-text-sub;
-  padding: 8rpx $pad 20rpx;
-  font-weight: 500;
+  padding: 10rpx $pad 20rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
 }
 
-/* ========== 按钮（默认全宽；横排场景由 flex 布局控制） ========== */
+/* ========== 按钮 ========== */
 .btn-primary {
   display: block;
   width: 100%;
-  background: $color-primary;
-  color: #fff;
+  background: linear-gradient(180deg, #6A8E74 0%, $color-primary 100%);
+  color: #FFFFFF;
   border-radius: $radius;
   font-size: $fs-body;
-  font-weight: 500;
+  font-weight: 600;
   padding: 24rpx 0;
   text-align: center;
   border: none;
   line-height: 1;
+  box-shadow: $shadow-primary;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
   &::after { border: none; }
-  &.disabled { opacity: 0.55; }
+  &:active {
+    transform: translateY(2rpx) scale(0.985);
+    box-shadow:
+      0 4rpx 12rpx rgba(94, 128, 104, 0.2),
+      inset 0 4rpx 8rpx rgba(47, 68, 54, 0.2);
+  }
+  &.disabled { opacity: 0.55; box-shadow: none; }
 }
+
 .btn-ghost {
   display: block;
   width: 100%;
-  background: transparent;
+  background: linear-gradient(180deg, #FFFFFF 0%, $color-bg 100%);
   color: $color-primary;
-  border: 2rpx solid $color-primary;
+  border: 2rpx solid rgba($color-primary, 0.35);
   border-radius: $radius;
   font-size: $fs-body;
   font-weight: 500;
   padding: 22rpx 0;
   text-align: center;
   line-height: 1;
-  &::after { border: none; }
-}
-.btn-soft {
-  display: block;
-  width: 100%;
-  background: $color-primary-bg;
-  color: $color-primary;
-  border: none;
-  border-radius: $radius;
-  font-size: $fs-body;
-  font-weight: 500;
-  padding: 22rpx 0;
-  text-align: center;
-  line-height: 1;
-  &::after { border: none; }
-}
-.btn-danger-ghost {
-  display: block;
-  width: 100%;
-  background: transparent;
-  color: $color-danger;
-  border: 2rpx solid $color-danger;
-  border-radius: $radius;
-  font-size: $fs-body;
-  font-weight: 500;
-  padding: 22rpx 0;
-  text-align: center;
-  line-height: 1;
+  box-shadow: $shadow-clay-tile;
   &::after { border: none; }
 }
 
-/* ========== 输入 ========== */
+.btn-soft {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #F4F7F2 0%, $color-primary-bg 100%);
+  color: $color-primary-dark;
+  border: 2rpx solid rgba(255, 255, 255, 0.85);
+  border-radius: $radius;
+  font-size: $fs-body;
+  font-weight: 600;
+  padding: 22rpx 0;
+  text-align: center;
+  line-height: 1;
+  box-shadow: $shadow-clay-tile;
+  &::after { border: none; }
+}
+
+.btn-danger-ghost {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #FFF9F8 0%, $color-danger-bg 100%);
+  color: $color-danger;
+  border: 2rpx solid rgba($color-danger, 0.32);
+  border-radius: $radius;
+  font-size: $fs-body;
+  font-weight: 500;
+  padding: 22rpx 0;
+  text-align: center;
+  line-height: 1;
+  box-shadow:
+    0 6rpx 14rpx rgba(197, 101, 90, 0.1),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.75);
+  &::after { border: none; }
+}
+
+/* ========== 输入框（保留真机聚焦保护） ========== */
 .input {
   background: $color-bg;
-  border: 2rpx solid transparent;
+  border: 2rpx solid rgba(235, 232, 225, 0.9);
   border-radius: $radius;
   padding: 22rpx 28rpx;
   font-size: $fs-body;
   color: $color-text;
-  /* 注意：禁止给 .input 加 box-sizing:border-box —— App端原生输入框
-     覆盖层测量会失效，导致真机点击输入框无法聚焦/软键盘不弹出 */
-  transition: border-color 0.2s;
-  &:focus { border-color: $color-primary; }
+  box-shadow: $shadow-inset;
+  /* 【真机 P0 修复·勿动】禁止给 .input 加 box-sizing:border-box —— App端原生输入框
+     覆盖层测量会失效，导致真机点击输入框无法聚焦/软键盘不弹出（ADB 实测定位）。
+     历史上曾因加此属性引发全端输入框失效，移除后回归通过。禁止再次添加。 */
+  transition: border-color 0.2s, box-shadow 0.2s;
+  &:focus {
+    border-color: $color-primary-light;
+    box-shadow:
+      0 0 0 4rpx rgba($color-primary, 0.1),
+      $shadow-inset;
+  }
 }
 
 /* ========== 标签 ========== */
@@ -153,16 +212,17 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   display: inline-block;
   font-size: $fs-caption;
   line-height: 1;
-  padding: 8rpx 18rpx;
+  padding: 10rpx 20rpx;
   border-radius: $radius-full;
   background: $color-primary-bg;
-  color: $color-primary;
+  color: $color-primary-dark;
+  font-weight: 500;
+  box-shadow: inset 0 2rpx 4rpx rgba(255, 255, 255, 0.8), inset 0 -1rpx 2rpx rgba(72, 102, 83, 0.06);
   &.warn { background: $color-warn-bg; color: $color-warn; }
   &.danger { background: $color-danger-bg; color: $color-danger; }
   &.plain { background: #F0EDE6; color: $color-text-sub; }
 }
 
-/* ========== 列表单元格 ========== */
 .cell {
   display: flex;
   align-items: center;
@@ -172,38 +232,46 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   .arrow { color: $color-text-hint; }
 }
 
-/* ========== 悬浮按钮 ========== */
+.clay-icon-tile {
+  background: linear-gradient(145deg, #FFFFFF 0%, $color-primary-bg 100%);
+  border-radius: 22rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: $shadow-clay-tile;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .fab {
   position: fixed;
   right: 40rpx;
   bottom: calc(60rpx + var(--window-bottom, 0px));
-  width: 112rpx;
-  height: 112rpx;
+  width: 116rpx;
+  height: 116rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: $color-primary;
-  color: #fff;
+  background: linear-gradient(145deg, #6E9378 0%, $color-primary 100%);
+  color: #FFFFFF;
   border-radius: 50%;
-  box-shadow: $shadow-primary;
+  box-shadow: $shadow-float;
   z-index: 50;
+  &:active { transform: scale(0.95); }
 }
 
-/* ========== 加载更多 ========== */
 .load-more {
   text-align: center;
   color: $color-primary;
   padding: 28rpx;
   font-size: $fs-sub;
+  font-weight: 500;
 }
 
-/* ========== 分割线 ========== */
 .divider {
   height: 1rpx;
   background: $color-line;
 }
 
-/* ========== 搜索栏 ========== */
 .search-bar {
   display: flex;
   align-items: center;
@@ -211,7 +279,6 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   padding: 8rpx $pad 24rpx;
 }
 
-/* ========== 胶囊筛选 ========== */
 .chip-bar {
   white-space: nowrap;
   padding: 0 $pad 24rpx;
@@ -219,22 +286,23 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
     display: inline-block;
     padding: 14rpx 30rpx;
     margin-right: 16rpx;
-    background: $color-card;
+    background: linear-gradient(180deg, #FFFFFF 0%, $color-card-warm 100%);
     border-radius: $radius-full;
     font-size: $fs-sub;
     color: $color-text-sub;
-    border: 1rpx solid $color-line;
+    border: 2rpx solid rgba(255, 255, 255, 0.85);
+    box-shadow: $shadow-clay-tile;
     transition: all 0.2s;
     &.active {
-      background: $color-primary;
-      color: #fff;
-      border-color: $color-primary;
-      font-weight: 500;
+      background: linear-gradient(180deg, #6A8E74 0%, $color-primary 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: $shadow-primary;
     }
   }
 }
 
-/* ========== 横向筛选组（待办/提醒/历史） ========== */
 .filter-bar {
   display: flex;
   gap: 14rpx;
@@ -242,34 +310,36 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   flex-wrap: wrap;
   .filter {
     padding: 14rpx 30rpx;
-    background: $color-card;
+    background: linear-gradient(180deg, #FFFFFF 0%, $color-card-warm 100%);
     border-radius: $radius-full;
     font-size: $fs-sub;
     color: $color-text-sub;
-    border: 1rpx solid $color-line;
+    border: 2rpx solid rgba(255, 255, 255, 0.85);
+    box-shadow: $shadow-clay-tile;
     transition: all 0.2s;
     &.active {
-      background: $color-primary;
-      color: #fff;
-      border-color: $color-primary;
-      font-weight: 500;
+      background: linear-gradient(180deg, #6A8E74 0%, $color-primary 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: $shadow-primary;
     }
   }
 }
 
-/* ========== 卡片内小操作按钮 ========== */
 .mini-btn {
   font-size: $fs-caption;
-  color: $color-primary;
-  border: 1rpx solid $color-primary;
-  padding: 10rpx 24rpx;
+  color: $color-primary-dark;
+  background: $color-primary-bg;
+  border: 2rpx solid rgba(255, 255, 255, 0.9);
+  padding: 12rpx 26rpx;
   border-radius: $radius-full;
   text-align: center;
   line-height: 1.2;
-  &.danger { color: $color-danger; border-color: $color-danger; }
+  box-shadow: $shadow-clay-tile;
+  &.danger { color: $color-danger; background: $color-danger-bg; }
 }
 
-/* ========== 表单行（item-form/todo-form） ========== */
 .f-row {
   display: flex;
   align-items: center;
@@ -290,14 +360,19 @@ $shadow-primary: 0 8rpx 24rpx rgba(94, 128, 104, 0.32);
   color: $color-text;
 }
 
-/* ========== AI 解析按钮 ========== */
 .ai-btn {
   padding: 0 36rpx;
   line-height: 76rpx;
-  background: $color-primary;
-  color: #fff;
+  background: linear-gradient(180deg, #6A8E74 0%, $color-primary 100%);
+  color: #FFFFFF;
   border-radius: $radius;
   font-size: $fs-sub;
-  font-weight: 500;
+  font-weight: 600;
   flex-shrink: 0;
+  box-shadow: $shadow-primary;
+}
+
+@keyframes clayFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6rpx); }
 }

@@ -1,5 +1,6 @@
 <template>
   <view class="page register-page">
+    <image class="hero-img" src="/static/illustrations/register-hero.png" mode="aspectFit" />
     <view class="card form">
       <view class="head">
         <view class="t1">创建账号</view>
@@ -58,7 +59,8 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.register-page { padding-top: 100rpx; }
+.register-page { padding-top: 48rpx; }
+.hero-img { width: 260rpx; height: 260rpx; margin: 0 auto 16rpx; display: block; }
 .form { margin: 0 48rpx; display: flex; flex-direction: column; gap: 26rpx; }
 .head {
   padding-bottom: 8rpx;

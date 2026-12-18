@@ -26,7 +26,7 @@
       </view>
     </view>
     <view class="card" v-if="!list.length">
-      <empty-state icon="tag" title="暂无分类" />
+      <empty-state image="/static/illustrations/admin-categories-empty.png" icon="tag" title="暂无分类" />
     </view>
 
     <prompt-form

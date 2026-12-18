@@ -62,3 +62,10 @@ source/frontend/app/.hbuilderx/
 # 本地工具临时文件与误生成的重复截图目录
 *.miora
 source/frontend/ui-upgrade/
+
+# 风格C资源交付原始压缩包（17MB，含完整前端源码副本，不入库；
+# 静态资源已按规范归档到 source/frontend/app/src/static/，说明文档见
+# ui-upgrade/illustrations/STYLE_C_ASSET_MANIFEST.md）
+family-life-assistant-style-c-v1.zip
+_stylec_extract/
+_stylec_backup/

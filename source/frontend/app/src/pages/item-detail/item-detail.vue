@@ -3,9 +3,7 @@
     <!-- 图片与基础信息 -->
     <view class="card head-card">
       <image v-if="item.image_url" class="big-img" :src="uploadPrefix + item.image_url" mode="aspectFill" />
-      <view v-else class="big-img img-fallback">
-        <app-icon name="image" :size="80" color="grey" />
-      </view>
+      <image v-else class="big-img" src="/static/illustrations/default-item-cover.png" mode="aspectFit" />
       <view class="t-title">{{ item.name }}</view>
       <view class="tags">
         <text class="tag" v-if="item.category_name">{{ item.category_name }}</text>
@@ -63,7 +61,7 @@
       </view>
     </view>
     <view class="card" v-else>
-      <empty-state icon="history" title="暂无变动记录" />
+      <empty-state image="/static/illustrations/history-empty.png" icon="history" title="暂无变动记录" />
     </view>
 
     <!-- 操作区 -->
@@ -81,7 +79,7 @@
   </view>
   <!-- 加载失败兜底（物品不存在/已删除） -->
   <view class="page detail detail-error" v-else-if="error">
-    <empty-state icon="alert" title="物品不存在或已删除" desc="可能已被移入回收站" action-text="返回" @action="goBack" />
+    <empty-state image="/static/illustrations/item-detail-missing.png" icon="alert" title="物品不存在或已删除" desc="可能已被移入回收站" action-text="返回" @action="goBack" />
   </view>
 </template>
 

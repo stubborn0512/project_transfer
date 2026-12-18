@@ -12,7 +12,7 @@
           <text class="bar-num">{{ s.count }} ({{ s.percentage }}%)</text>
         </view>
       </view>
-      <empty-state v-else icon="chart" title="暂无物品数据" />
+      <empty-state v-else image="/static/illustrations/stats-empty.png" icon="chart" title="暂无物品数据" />
     </view>
 
     <!-- 购买支出（近6个月） -->
@@ -30,7 +30,7 @@
           <text class="col-label">{{ m.month.slice(5) }}月</text>
         </view>
       </view>
-      <empty-state v-else icon="wallet" title="暂无支出数据" />
+      <empty-state v-else image="/static/illustrations/stats-expense-empty.png" icon="wallet" title="暂无支出数据" />
     </view>
 
     <!-- 待办完成情况 -->

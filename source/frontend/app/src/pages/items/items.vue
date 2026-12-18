@@ -28,9 +28,7 @@
     <!-- 物品卡片列表 -->
     <view class="item-card" v-for="it in list" :key="it.id" @click="goDetail(it)">
       <image v-if="it.image_url" class="item-img" :src="uploadPrefix + it.image_url" mode="aspectFill" />
-      <view v-else class="item-img placeholder">
-        <app-icon name="image" :size="44" color="grey" />
-      </view>
+      <image v-else class="item-img" src="/static/illustrations/default-item-cover.png" mode="aspectFill" />
       <view class="item-main">
         <view class="item-name">{{ it.name }}</view>
         <view class="item-meta">
@@ -51,7 +49,7 @@
       </view>
     </view>
 
-    <empty-state v-if="!list.length" icon="inbox"
+    <empty-state v-if="!list.length" :image="showTrash ? '/static/illustrations/items-trash-empty.png' : '/static/illustrations/items-empty.png'" icon="inbox"
       :title="showTrash ? '回收站是空的' : '还没有物品'"
       :desc="showTrash ? '' : '点击右下角 + 添加您的第一件物品'" />
 

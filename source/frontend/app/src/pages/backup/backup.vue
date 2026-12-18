@@ -1,5 +1,9 @@
 <template>
   <view class="page backup-page">
+    <view class="hero-banner">
+      <view class="hb-title">数据备份恢复</view>
+      <view class="hb-sub">导出 JSON 归档 · 导入预检 · 冲突可控</view>
+    </view>
     <!-- 导出 -->
     <view class="section-title">数据导出（JSON）</view>
     <view class="card">
@@ -142,6 +146,9 @@ export default {
 @import "../../styles/theme.scss";
 
 .backup-page { padding: 16rpx 0 48rpx; }
+.hero-banner { margin: 0 $pad $gap; padding: 38rpx 30rpx; border-radius: $radius-lg; background-color: $color-bg; background-image: url("/static/illustrations/backup-hero.png"); background-size: cover; background-position: right center; box-shadow: $shadow-card; }
+.hb-title { font-size: $fs-title; font-weight: 600; color: $color-text; }
+.hb-sub { margin-top: 8rpx; font-size: $fs-caption; color: $color-text-sub; max-width: 60%; }
 .scope-row { display: flex; gap: 16rpx; margin-bottom: 28rpx; }
 .scope {
   flex: 1; text-align: center; padding: 18rpx 0; background: $color-bg;

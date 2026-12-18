@@ -79,7 +79,7 @@
       </view>
     </view>
     <view class="card" v-else>
-      <empty-state icon="list-check" title="今天没有待办" desc="安排点什么事吧" action-text="新建待办" @action="goTodoForm" />
+      <empty-state image="/static/illustrations/home-empty-todo.png" icon="list-check" title="今天没有待办" desc="安排点什么事吧" action-text="新建待办" @action="goTodoForm" />
     </view>
 
     <!-- 快捷入口 -->
@@ -235,7 +235,12 @@ export default {
 /* 欢迎区 */
 .welcome {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 32rpx $pad 36rpx;
+  margin: 0 $pad $gap; padding: 36rpx 30rpx;
+  border-radius: $radius-lg;
+  background-color: $color-bg;
+  background-image: url("/static/illustrations/home-hero-bg.png");
+  background-size: cover; background-position: right center;
+  box-shadow: $shadow-card;
 }
 .hello { font-size: $fs-display; font-weight: 600; line-height: 1.3; }
 .space {

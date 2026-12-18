@@ -1,9 +1,7 @@
 <template>
   <view class="login-page">
     <view class="hero">
-      <view class="logo-ring">
-        <app-icon name="home" :size="72" color="white" />
-      </view>
+      <image class="hero-img" src="/static/illustrations/login-hero.png" mode="aspectFit" />
       <view class="title">家庭生活助手</view>
       <view class="subtitle">记录物品 · 安排事务 · 不忘提醒</view>
     </view>
@@ -76,7 +74,13 @@ export default {
 .login-page {
   min-height: 100vh;
   background: $color-bg;
-  padding-top: 140rpx;
+  padding-top: 72rpx;
+}
+.hero-img {
+  width: 300rpx;
+  height: 300rpx;
+  margin: 0 auto 12rpx;
+  display: block;
 }
 .hero {
   text-align: center;
