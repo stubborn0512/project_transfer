@@ -434,3 +434,9 @@
 - 新增 `scripts/verify_navbar_unify.js`：10 页（home/items/todos/ai/profile/stats/reminders/space/item-detail/backup）→ 10/10 PASS：原生页 bg=rgb(247,245,241)、color=rgb(47,58,51)、weight=600；home 无原生头；全页破图 0、控制台错误 0
 - 截图：`ui-upgrade/screenshots/navbar-unify/`（home/items/todos/stats/profile/space）
 - `npm run build:h5`、`npm run build:mp-weixin` 通过
+
+**v0.10.1 追加 — 物品页效果图（对标）**
+- 新增 `ui-upgrade/illustrations/GEMINI_ITEMS_MOCKUP_PROMPT.md`（物品页样机提示词，依赖项目上下文+首页定稿；含使用要点/硬约束/回退纠偏句）
+- 用生图网关 `gpt-image-2.6-sunburst`（1024×1536）实出一张：`ui-upgrade/illustrations/mockups/items-mockup-v1.png`（+ 原样提示词 `items-mockup-v1.prompt.txt`）
+- 审核：中文标签全部正确；只含真实功能（标题计数/搜索/分类胶囊/正常物品-回收站/物品卡/FAB/TabBar）；无手机壳/状态栏/暖黄滤镜；背景接近 #F7F5F1 平光。偏差：TabBar 图标被画成线描（以我们已实现的实心图标为准）；第 4 卡金额被 FAB 遮住（真实页面底部有 160rpx 留白）。
+- 待做（复刻清单见下轮）：物品页改自定义顶区（大标题"物品"+ 计数副标题 + 右侧回收站圆按钮，需 navigationStyle custom）、卡片微调（112rpx 浅绿图标砖 + 临期日期暖金）、其余保持现状
