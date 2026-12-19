@@ -38,6 +38,23 @@ export default {
   },
   created() {
     this.syncCurrent();
+    // 兜底隐藏原生 tabBar：H5 由 App.vue 的 CSS 隐藏；小程序 custom:true 自动隐藏；
+    // App 端 custom:true 可能不生效导致原生栏与自定义栏叠成两条，这里统一调用 hideTabBar。
+    // #ifndef H5
+    try {
+      uni.hideTabBar({ animation: false, fail: () => {} });
+    } catch (e) {}
+    // #endif
+  },
+  mounted() {
+    // 部分端 tabBar 在 created 之后才挂载，页面就绪后再隐藏一次
+    // #ifndef H5
+    setTimeout(() => {
+      try {
+        uni.hideTabBar({ animation: false, fail: () => {} });
+      } catch (e) {}
+    }, 80);
+    // #endif
   },
   methods: {
     syncCurrent() {

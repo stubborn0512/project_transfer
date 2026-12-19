@@ -378,3 +378,13 @@
 - **首页导航栏**：`pages.json` home 设 `navigationStyle: custom` 隐藏绿色"首页"标题栏，`.home` 加 `var(--status-bar-height)` 安全间距
 
 **测试**：`verify_home_redesign.js` 破图 0、错误 0；5 个 tab 页逐一验证（active 正确、原生 tabbar 隐藏、破图 0、悬浮 radius=572.76px、left=13.76px）；H5 与微信小程序构建通过；截图 `home-glass.png` / `home-lower.png`
+
+---
+
+## v0.9.1 — 2026-12-19 — 修复非 H5 端双 TabBar 叠条
+
+**问题**：用户反馈底部出现 2 个 bar。H5 端实测（首页/物品/待办/AI/我的 5 页 + 连续切换）始终只有 1 个悬浮 `cust-tabbar`，原生 `uni-tabbar` 均为 `display:none`；问题出在非 H5 端（App/小程序）：隐藏原生 tabBar 的 `uni-tabbar` CSS 只在 `#ifdef H5` 中生效，原生栏与自定义栏叠成两条。
+
+**修复**：`components/custom-tabbar/custom-tabbar.vue` 在 `created` 与 `mounted`（80ms 后）加 `#ifndef H5` 的 `uni.hideTabBar({ animation: false, fail })` 兜底隐藏原生 tabBar（小程序 custom:true 已自动隐藏，重复调用 fail 静默忽略）。
+
+**测试**：H5 五页 + 连续切换 tab 均 visible=1；H5 与微信小程序构建通过。
