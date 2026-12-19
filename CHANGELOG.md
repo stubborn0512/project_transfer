@@ -388,3 +388,33 @@
 **修复**：`components/custom-tabbar/custom-tabbar.vue` 在 `created` 与 `mounted`（80ms 后）加 `#ifndef H5` 的 `uni.hideTabBar({ animation: false, fail })` 兜底隐藏原生 tabBar（小程序 custom:true 已自动隐藏，重复调用 fail 静默忽略）。
 
 **测试**：H5 五页 + 连续切换 tab 均 visible=1；H5 与微信小程序构建通过。
+
+
+---
+
+## v0.10.0 — 2026-12-19 — 实心圆润 TabBar 图标（AI生成）+ 滑动胶囊动效 + 遮挡修复 + 首页压到一屏
+
+**1) TabBar 图标重做（10 张，实心圆润风格，对齐参考图）**
+- 通道：`gen_image.py` → `https://image.a-j.app` 模型 `gpt-image-2.6-sunburst`（该网关无 Gemini 图像模型；探测 5 个 Gemini 名均返回“不支持的图片模型”）
+- 提示词：按 AI 图像提示词工程师方法论（主体/风格/几何/构图/技术/负向五层）重写为纯文本自主版，存 `G:/work_buddy/temp/tabbar_prompts.json`；只生成灰态 5 张（首页房子/物品档案盒/待办勾选日历/AI问答双气泡/我的头像）
+- 后处理：纯白底→透明（按覆盖率保留抗锯齿）、裁到字形、等比归一到 173px（192×192 画布）、统一精确主题色；灰 `#9AA69C`、绿 `#5E8068`（由灰版精确调色，形状一致）；替换 `src/static/tabbar/` 同名 10 文件
+
+**2) TabBar 动效（`components/custom-tabbar/custom-tabbar.vue`）**
+- 新增滑动胶囊 `.ct-indicator`：位置用 5 个 CSS 类 `ct-ind-0..4`（rpx 在 CSS 里才会被编译；写在行内样式 H5 失效），`left` 0.34s 弹性缓动（带轻微过冲）
+- 5 个 tab 页显式传 `:tab-index="0..4"` 驱动（H5 切回已访问页会复用/缓存组件实例，prop+watch 最稳）；页面 `onShow` 广播 `uni.$emit("tabbar-show", idx)`，TabBar 监听后从“上一 tab 位置”滑入 —— 首次进入、切回缓存的页都有位移动效
+- 图标双层交叉淡入 + 选中图标 `ctPop` 弹入（0.7→1.08→1）+ 按压 `scale(.92)` 反馈；支持 `prefers-reduced-motion`
+
+**3) 悬浮 TabBar 遮挡修复**
+- `theme.scss .fab`：`bottom: calc(60rpx + var(--window-bottom))` → `calc(170rpx + env(safe-area-inset-bottom))`（避让 130rpx 悬浮栏，留 40rpx 间隙）
+- `ai.vue .ai-page` 底部留白 118→146rpx；items/todos 140→160rpx；home 150→160rpx；profile 150→162rpx
+
+**4) 首页压缩到一屏**（430×932 实测）
+- 总高 1114→994px；内容底部（通知栏）850→839px < TabBar 顶 857px：首屏完整可见（欢迎行/横幅/搜索/6宫格/待办/临期/AI/公告）
+- 横幅 350→300rpx、头像 88→76rpx、搜索行/扫码 84→76rpx、6宫格 gap18→12 + 卡片 padding 24/20→14/10 + 图标 112→96rpx、卡片 padding 28→22rpx、待办行 14→10rpx、AI 横幅 padding 26→20rpx + 气泡 104→92rpx、公告带 22→16rpx + 下边距 12rpx
+
+**测试**
+- `scripts/verify_tabbar_redesign.js`（新增）：首页 scrollH 994 / 通知栏 bottom 839 / TabBar top 857；TabBar 内 10 个 `<img>` 全部加载、破图 0、控制台错误 0
+- 动效采样（每 40ms 取胶囊 left）：首次切物品 20→99→101→99→98（过冲回弹）、切待办 98→178→176、切回物品 176→96→98、切回首页 98→18→20 —— 4 次切换均有位移
+- 遮挡：items/todos FAB bottom 835 < bar 857（22px 间隙）；ai 输入栏 bottom 792 < 857；5 页 active 正确、错误 0
+- 截图：`ui-upgrade/screenshots/home-redesign/home-v10.png`、`items-v10.png`、`todos-v10.png`、`ai-v10.png`
+- `npm run build:h5` 与 `npm run build:mp-weixin` 均通过

@@ -38,7 +38,7 @@
       <app-icon name="plus" :size="52" color="white" />
     </view>
 
-    <custom-tabbar />
+    <custom-tabbar :tab-index="2" />
   </view>
 </template>
 
@@ -69,6 +69,8 @@ export default {
   },
   onShow() {
     if (!ensureUser()) return;
+    // 通知自定义 TabBar：本页显示，重放滑动胶囊/图标动效（参数为本 tab 序号）
+    uni.$emit("tabbar-show", 2);
     this.reload();
   },
   onPullDownRefresh() {
@@ -125,7 +127,7 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.todos-page { padding: 16rpx 0 140rpx; }
+.todos-page { padding: 16rpx 0 160rpx; }
 
 .todo-card {
   display: flex; align-items: center; gap: 20rpx; margin: 0 $pad 20rpx;

@@ -76,7 +76,7 @@
       </view>
     </view>
 
-    <custom-tabbar />
+    <custom-tabbar :tab-index="3" />
   </view>
 </template>
 
@@ -101,6 +101,8 @@ export default {
   },
   onShow() {
     if (!ensureUser()) return;
+    // 通知自定义 TabBar：本页显示，重放滑动胶囊/图标动效（参数为本 tab 序号）
+    uni.$emit("tabbar-show", 3);
   },
   methods: {
     formatDate,
@@ -176,7 +178,7 @@ export default {
   height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   min-height: 0;
   display: flex; flex-direction: column; background: $color-bg;
-  padding-bottom: 118rpx; box-sizing: border-box;
+  padding-bottom: 146rpx; box-sizing: border-box;
 }
 
 /* 顶栏 */

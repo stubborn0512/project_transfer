@@ -116,7 +116,7 @@
       <app-icon name="chevron-right" :size="26" color="grey" />
     </view>
 
-    <custom-tabbar />
+    <custom-tabbar :tab-index="0" />
   </view>
 </template>
 
@@ -164,6 +164,8 @@ export default {
   },
   onShow() {
     if (!ensureUser()) return;
+    // 通知自定义 TabBar：本页显示，重放滑动胶囊/图标动效（参数为本 tab 序号）
+    uni.$emit("tabbar-show", 0);
     this.refresh();
   },
   methods: {
@@ -296,12 +298,12 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.home { padding: calc(var(--status-bar-height, 0px) + 24rpx) 0 150rpx; }
+.home { padding: calc(var(--status-bar-height, 0px) + 16rpx) 0 160rpx; }
 
 /* 欢迎行 */
 .welcome {
   display: flex; justify-content: space-between; align-items: center;
-  margin: 0 $pad 24rpx;
+  margin: 0 $pad 16rpx;
 }
 .hello { font-size: 46rpx; font-weight: 700; line-height: 1.3; color: $color-text; letter-spacing: 1rpx; }
 .space {
@@ -309,23 +311,23 @@ export default {
   .space-text { font-size: $fs-sub; color: $color-text-sub; }
 }
 .avatar {
-  width: 88rpx; height: 88rpx; border-radius: 50%;
+  width: 76rpx; height: 76rpx; border-radius: 50%;
   border: 4rpx solid #EFE8DC; box-shadow: $shadow-card; background: $color-primary-bg;
 }
 
 /* 大横幅 */
 .hero {
   position: relative; overflow: hidden;
-  margin: 0 $pad $gap; height: 350rpx;
+  margin: 0 $pad $gap; height: 300rpx;
   border-radius: $radius-lg; box-shadow: $shadow-card;
   background-color: #F7F5F1;
   background-image: url("/static/illustrations/home-banner-scene.png");
   background-size: cover; background-position: center;
-  padding: 32rpx 28rpx 24rpx;
+  padding: 24rpx 24rpx 20rpx;
   display: flex; flex-direction: column; justify-content: space-between;
   box-sizing: border-box;
 }
-.hero-title { font-size: 42rpx; font-weight: 700; line-height: 1.32; color: #2F3A33; max-width: 48%; }
+.hero-title { font-size: 40rpx; font-weight: 700; line-height: 1.32; color: #2F3A33; max-width: 48%; }
 .hero-caps { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 10rpx; margin-top: 16rpx; }
 .cap {
   font-size: 21rpx; color: $color-text; white-space: nowrap;
@@ -338,50 +340,50 @@ export default {
 .search-row { display: flex; align-items: center; gap: 16rpx; margin: 0 $pad $gap; }
 .search-box {
   flex: 1; display: flex; align-items: center; gap: 14rpx;
-  height: 84rpx; padding: 0 28rpx;
+  height: 76rpx; padding: 0 24rpx;
   background: #F2EFE8; border-radius: $radius-full;
   box-sizing: border-box;
 }
 .search-ph { flex: 1; font-size: $fs-sub; color: $color-text-hint; }
 .scan-btn {
-  position: relative; width: 84rpx; height: 84rpx; flex-shrink: 0;
+  position: relative; width: 76rpx; height: 76rpx; flex-shrink: 0;
   background: #F2EFE8; border-radius: 50%;
 }
-.scan-corner { position: absolute; width: 20rpx; height: 20rpx; border-color: $color-text-sub; border-style: solid; }
-.scan-corner.tl { top: 24rpx; left: 24rpx; border-width: 4rpx 0 0 4rpx; border-top-left-radius: 6rpx; }
-.scan-corner.tr { top: 24rpx; right: 24rpx; border-width: 4rpx 4rpx 0 0; border-top-right-radius: 6rpx; }
-.scan-corner.bl { bottom: 24rpx; left: 24rpx; border-width: 0 0 4rpx 4rpx; border-bottom-left-radius: 6rpx; }
-.scan-corner.br { bottom: 24rpx; right: 24rpx; border-width: 0 4rpx 4rpx 0; border-bottom-right-radius: 6rpx; }
-.scan-line { position: absolute; top: 41rpx; left: 30rpx; right: 30rpx; height: 3rpx; background: $color-text-sub; }
+.scan-corner { position: absolute; width: 18rpx; height: 18rpx; border-color: $color-text-sub; border-style: solid; }
+.scan-corner.tl { top: 21rpx; left: 21rpx; border-width: 4rpx 0 0 4rpx; border-top-left-radius: 6rpx; }
+.scan-corner.tr { top: 21rpx; right: 21rpx; border-width: 4rpx 4rpx 0 0; border-top-right-radius: 6rpx; }
+.scan-corner.bl { bottom: 21rpx; left: 21rpx; border-width: 0 0 4rpx 4rpx; border-bottom-left-radius: 6rpx; }
+.scan-corner.br { bottom: 21rpx; right: 21rpx; border-width: 0 4rpx 4rpx 0; border-bottom-right-radius: 6rpx; }
+.scan-line { position: absolute; top: 37rpx; left: 27rpx; right: 27rpx; height: 3rpx; background: $color-text-sub; }
 
 /* 分类九宫格 */
 .cat-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18rpx;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12rpx;
   padding: 0 $pad $gap;
 }
 .cat-item {
   background: $color-card; border-radius: $radius; box-shadow: $shadow-card;
-  padding: 24rpx 8rpx 20rpx; display: flex; flex-direction: column; align-items: center; gap: 14rpx;
+  padding: 14rpx 8rpx 10rpx; display: flex; flex-direction: column; align-items: center; gap: 8rpx;
   box-sizing: border-box;
 }
 .cat-img-wrap {
-  width: 112rpx; height: 112rpx;
+  width: 96rpx; height: 96rpx;
   display: flex; align-items: center; justify-content: center;
 }
-.cat-img { width: 112rpx; height: 112rpx; }
+.cat-img { width: 96rpx; height: 96rpx; }
 .cat-label { font-size: $fs-sub; color: $color-text; font-weight: 600; }
 
 /* 区块标题 */
-.section-head { margin: 8rpx $pad 16rpx; font-size: $fs-title; font-weight: 700; color: $color-text; }
+.section-head { margin: 2rpx $pad 10rpx; font-size: $fs-title; font-weight: 700; color: $color-text; }
 
 /* 卡片通用 */
 .card {
-  margin: 0 $pad $gap; padding: 28rpx; background: $color-card;
+  margin: 0 $pad $gap; padding: 22rpx; background: $color-card;
   border-radius: $radius-lg; box-shadow: $shadow-card; box-sizing: border-box;
 }
 .card-title { font-size: $fs-title; font-weight: 700; color: $color-text; margin-bottom: 6rpx; }
 .todo-row {
-  display: flex; align-items: center; gap: 16rpx; padding: 14rpx 0;
+  display: flex; align-items: center; gap: 16rpx; padding: 10rpx 0;
   & + .todo-row { border-top: 1rpx solid $color-line; }
 }
 .todo-check {
@@ -400,19 +402,19 @@ export default {
 
 /* 临期预警 */
 .expiry-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 14rpx;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx;
   padding: 0 $pad $gap;
 }
 .expiry-pill {
   display: inline-flex; align-items: center; gap: 10rpx;
-  font-size: $fs-sub; padding: 14rpx 22rpx; border-radius: $radius-full; font-weight: 500;
+  font-size: $fs-sub; padding: 12rpx 20rpx; border-radius: $radius-full; font-weight: 500;
   &.danger { color: #fff; background: $color-danger; box-shadow: 0 4rpx 12rpx rgba(197, 101, 90, 0.28); }
   &.plain { color: $color-text; background: $color-card; box-shadow: $shadow-card; }
 }
 
 /* AI 横幅 */
 .ai-banner {
-  margin: 0 $pad $gap; padding: 26rpx 28rpx;
+  margin: 0 $pad 18rpx; padding: 20rpx 24rpx;
   display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
   background: linear-gradient(135deg, #E9F1E8 0%, #DDE9DC 100%);
   border-radius: $radius-lg; box-shadow: $shadow-card-pale; box-sizing: border-box;
@@ -420,8 +422,8 @@ export default {
 .ai-left { flex: 1; min-width: 0; }
 .ai-title { font-size: $fs-title; font-weight: 700; color: $color-primary-dark; }
 .ai-cta {
-  margin-top: 14rpx; display: inline-flex; align-items: center; gap: 8rpx;
-  max-width: 100%; padding: 10rpx 20rpx; border-radius: $radius-full;
+  margin-top: 10rpx; display: inline-flex; align-items: center; gap: 8rpx;
+  max-width: 100%; padding: 8rpx 18rpx; border-radius: $radius-full;
   background: #4E7A62;
 }
 .ai-cta-text {
@@ -429,13 +431,13 @@ export default {
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .ai-bubble {
-  width: 104rpx; height: 104rpx; flex-shrink: 0;
+  width: 92rpx; height: 92rpx; flex-shrink: 0;
 }
 
 /* 公告栏 */
 .notice-bar {
   display: flex; align-items: center; gap: 12rpx;
-  margin: 0 $pad; padding: 22rpx 26rpx;
+  margin: 0 $pad 12rpx; padding: 16rpx 22rpx;
   background: $color-card; border-radius: $radius;
   box-shadow: $shadow-card; box-sizing: border-box;
 }

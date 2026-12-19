@@ -242,10 +242,11 @@ $shadow-clay-tile:
   justify-content: center;
 }
 
+/* FAB 悬浮按钮：需避开悬浮胶囊 TabBar（高 112rpx + 底距 18rpx ≈ 130rpx，留 40rpx 间隙） */
 .fab {
   position: fixed;
   right: 40rpx;
-  bottom: calc(60rpx + var(--window-bottom, 0px));
+  bottom: calc(170rpx + env(safe-area-inset-bottom, 0px));
   width: 116rpx;
   height: 116rpx;
   display: flex;

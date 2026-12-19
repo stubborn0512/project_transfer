@@ -3,6 +3,13 @@
 > 目标：替换当前手绘线性 TabBar 图标（`src/static/tabbar/`，81×81 细线风格），改成参考图那种**实心圆润**风格。
 > 配套说明：`GEMINI_HOME_PROMPTS.md`（首页 7 张素材，已用过、流程相同）。
 
+> **执行记录（2026-12-19）**：本批图标已生成并接入。
+> - 生图通道：`G:/work_buddy/temp/gen_image.py`（`https://image.a-j.app/v1/images/generations`，模型 `gpt-image-2.6-sunburst`）；
+>   该网关 `/v1/models` 只有 `gpt-image-*`，探测 `gemini-2.5-flash-image` 等 5 个 Gemini 名均返回「不支持的图片模型」，故实际用的是 gpt-image-2.6-sunburst。
+> - 提示词：按 AI 图像提示词工程师方法论重写为纯文本自主版（主体/风格/几何/构图/技术/负向），存于 `G:/work_buddy/temp/tabbar_prompts.json`；
+>   只生成灰态 5 张，绿态由 `#9AA69C → #5E8068` 精确调色生成（形状 100% 一致）。
+> - 落盘处理：纯白底→透明（按覆盖率保留抗锯齿）、裁到字形、等比归一到 173px（192×192 画布，字形占 90%）、统一 RGB 为精确主题色，替换 `src/static/tabbar/` 同名 10 个文件。
+
 ## 规格
 
 | 项 | 值 |

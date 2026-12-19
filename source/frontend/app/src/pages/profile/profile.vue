@@ -87,7 +87,7 @@
       @confirm="onNickConfirm"
     />
 
-    <custom-tabbar />
+    <custom-tabbar :tab-index="4" />
   </view>
 </template>
 
@@ -122,6 +122,8 @@ export default {
   },
   onShow() {
     if (!ensureUser()) return;
+    // 通知自定义 TabBar：本页显示，重放滑动胶囊/图标动效（参数为本 tab 序号）
+    uni.$emit("tabbar-show", 4);
     this.userInfo = getUser() || {};
     this.loadSpace();
   },
@@ -183,7 +185,7 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.profile-page { padding: 16rpx 0 150rpx; }
+.profile-page { padding: 16rpx 0 162rpx; }
 
 .user-card {
   display: flex; align-items: center; gap: 26rpx;

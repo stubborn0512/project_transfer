@@ -61,7 +61,7 @@
     <!-- 加载更多 -->
     <view v-if="hasMore" class="load-more" @click="loadMore">加载更多</view>
 
-    <custom-tabbar />
+    <custom-tabbar :tab-index="1" />
   </view>
 </template>
 
@@ -91,6 +91,8 @@ export default {
   },
   onShow() {
     if (!ensureUser()) return;
+    // 通知自定义 TabBar：本页显示，重放滑动胶囊/图标动效（参数为本 tab 序号）
+    uni.$emit("tabbar-show", 1);
     this.loadCategories();
     // 首页搜索框 / 分类九宫格跳转携带的预填关键词
     const pre = uni.getStorageSync("homePreFillKeyword");
@@ -173,7 +175,7 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 
-.items-page { padding: 16rpx 0 140rpx; }
+.items-page { padding: 16rpx 0 160rpx; }
 
 /* 搜索栏 */
 .search-bar {
