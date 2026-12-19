@@ -418,3 +418,19 @@
 - 遮挡：items/todos FAB bottom 835 < bar 857（22px 间隙）；ai 输入栏 bottom 792 < 857；5 页 active 正确、错误 0
 - 截图：`ui-upgrade/screenshots/home-redesign/home-v10.png`、`items-v10.png`、`todos-v10.png`、`ai-v10.png`
 - `npm run build:h5` 与 `npm run build:mp-weixin` 均通过
+
+---
+
+## v0.10.1 — 2026-12-19 — 全站顶栏统一（深绿压头 → 奶白底墨绿字）
+
+**背景**：首页已改自定义极简顶区 + 奶白留白体系，其余 15 页仍是默认深绿导航栏 `#486653` 白字（pages.json globalStyle），整体断档。
+
+**改动**
+- `src/pages.json` globalStyle：`navigationBarBackgroundColor #486653 → #F7F5F1`；`navigationBarTextStyle white → black`
+- `src/App.vue`：原生标题字重 500→600；`#ifdef H5` `uni-page-head .uni-page-head { color: #2F3A33 !important }` 把标题字色收到墨绿
+- 首页（custom 顶区）不受影响；管理端页面同走 globalStyle（管理端登录本来 custom）
+
+**测试**
+- 新增 `scripts/verify_navbar_unify.js`：10 页（home/items/todos/ai/profile/stats/reminders/space/item-detail/backup）→ 10/10 PASS：原生页 bg=rgb(247,245,241)、color=rgb(47,58,51)、weight=600；home 无原生头；全页破图 0、控制台错误 0
+- 截图：`ui-upgrade/screenshots/navbar-unify/`（home/items/todos/stats/profile/space）
+- `npm run build:h5`、`npm run build:mp-weixin` 通过

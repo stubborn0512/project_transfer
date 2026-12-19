@@ -35,9 +35,14 @@ page {
   -webkit-font-smoothing: antialiased;
 }
 button::after { border: none; }
-/* 统一原生导航栏标题字重 */
+/* 统一原生导航栏标题字重
+   2026-12-19 顶栏统一：globalStyle 由深绿底白字(#486653) 改为奶白底(#F7F5F1)+深色字，
+   与首页自定义顶区（无绿压头）一致；H5 端再把标题字色收到墨绿 #2F3A33 */
 uni-page-head .uni-page-head-hd,
-uni-page-head .uni-page-head-bd { font-weight: 500; }
+uni-page-head .uni-page-head-bd { font-weight: 600; }
+/* #ifdef H5 */
+uni-page-head .uni-page-head { color: #2F3A33 !important; }
+/* #endif */
 /* H5 端使用自定义 tabbar（胶囊选中态），需隐藏 uni-app 原生 tabbar；
    小程序/App 端 custom:true 会自动隐藏，故仅 H5 生效 */
 /* #ifdef H5 */
