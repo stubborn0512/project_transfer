@@ -87,3 +87,4 @@ ui-upgrade/screenshots/wechat-migration/health-request.json
 # 历史真实账号截图保留本地；仅提交本轮审核后的页面渲染归档
 ui-upgrade/screenshots/wechat-migration/*.jpg
 ui-upgrade/screenshots/aaa-preview/
+ui-upgrade/screenshots/private-page-renders/
