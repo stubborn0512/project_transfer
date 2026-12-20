@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-19",
+  "scope": "只重设计物品管理页面，不改首页、后端、数据库、路由或公共 TabBar",
+  "status": "源码修改完成，浏览器与视觉验收未完成",
+  "source_files_changed": ["source/frontend/app/src/pages/items/items.vue"],
+  "design": {
+    "reference": "本地 main 设计令牌、首页源码、用户明确的布局与配色要求，以及项目既有物品页效果图文字规范",
+    "image_reference_read": false,
+    "image_reference_blocker": "查看四张参考图均返回 selected model cannot receive images，未完成图片对照分析",
+    "card_radius": "44rpx，375px 视口约 22px",
+    "sections": ["标题与真实统计概览", "搜索及清空", "横向分类胶囊", "正常物品和回收站切换", "物品卡片", "新增 FAB", "复用五项玻璃 TabBar"],
+    "card_fields": ["图片", "名称", "分类", "位置", "数量", "人民币购买金额", "有效期", "删除或恢复"],
+    "edge_cases": ["长名称两行截断与详情入口", "长位置单行截断", "无图与图片加载失败回退", "数量与金额 0 保留", "首次空态与筛选空态区分", "临期和过期按日历日期判断", "加载失败重试", "分页失败不跳页", "过时请求不覆盖新筛选", "FAB 和底部安全区预留"]
+  },
+  "preserved_functions": ["真实 API", "搜索", "分类筛选", "回收站", "删除确认", "恢复", "正常物品详情", "新增", "加载更多", "下拉刷新", "首页搜索预填", "原 CustomTabbar"],
+  "verification": {
+    "vue_template_compile": "PASS",
+    "script_syntax_and_evaluation": "PASS（隔离上下文）",
+    "scoped_scss_compile": "PASS",
+    "final_keyboard_activation_check": "PASS（隔离事件）",
+    "local_image_paths": "PASS",
+    "single_reused_tabbar_check": "PASS（源码）",
+    "git_diff_check": "PASS",
+    "protected_home_theme_tabbar_routes_equal_local_main": "PASS",
+    "vite_transformed_module": "HTTP 200，包含新版 items-header、真实概览与恢复 API 引用；不是浏览器验收",
+    "backend_health": "HTTP 200 / code 0；只读检查，没有重启或结束用户后端",
+    "isolated_method_tests": {
+      "passed": 11,
+      "kind": "Node 隔离方法验证，API 使用测试替身；不代表真实浏览器或 MySQL 验收",
+      "cases": ["当天不提前标为过期", "临期与过期边界", "图片空缺与加载失败回退", "分页参数与回收站隔离", "加载更多失败不跳页且保留列表", "失败后重试仍请求第二页", "迟到请求不能覆盖新筛选", "首次空态和筛选空态区分", "删除确认取消不调用删除接口", "详情与新增路由保留", "概览读取统计接口"]
+    },
+    "browser_acceptance": "BLOCKED：自动控制停留登录页，无法识别和操作 uni-button 登录控件，后续会话失效",
+    "real_items_screenshot": null,
+    "responsive_visual_acceptance": "NOT_RUN",
+    "real_delete_restore_acceptance": "NOT_RUN，未操作用户物品",
+    "production_build": "NOT_RUN，历史旧产物清理被阻止，未绕过或重复尝试清理"
+  },
+  "preview": "http://127.0.0.1:5179/#/pages/items/items",
+  "pending": ["实际登录后的物品页截图", "对照用户效果图进行视觉验收与迭代", "手机视口的长内容、到期标签与 FAB 遮挡实测", "搜索、分类、回收站、详情和新增的真实浏览器交互验收", "仅针对获准测试对象验证删除和恢复", "App 和小程序样式验收（未改原生导航配置）"],
+  "safety": {
+    "database_modified": false,
+    "backend_files_modified_in_this_ui_task": false,
+    "user_services_killed_or_restarted": false,
+    "committed_or_pushed": false,
+    "fabricated_business_data_or_screenshots": false
+  }
+}

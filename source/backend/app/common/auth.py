@@ -117,6 +117,8 @@ def user_required(fn):
         user = _authenticate("access")
         if user.role != "USER":
             raise BizError("FORBIDDEN", "管理员账号不可访问家庭业务功能")
+        if g.family_id is None:
+            raise BizError("FORBIDDEN", "家庭空间不存在，请联系管理员")
         return fn(*args, **kwargs)
 
     return wrapper

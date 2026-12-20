@@ -1,0 +1,3830 @@
+{
+  "timestamp": "2026-12-20T03:24:19.132Z",
+  "status": "BUILD_AND_STATIC_CHECKS_PASSED_RUNTIME_NOT_VERIFIED",
+  "appid": "wx04f965f4517f0428",
+  "source": "../frontend/app/src",
+  "output": "wechat/",
+  "renderer": "webview",
+  "pages": 21,
+  "tabs": 5,
+  "rawBytes": 7311793,
+  "finalBytes": 1455131,
+  "packageMiB": 1.387721061706543,
+  "optimization": {
+    "changed": 269,
+    "savedBytes": 5945090,
+    "lossyPalette": true,
+    "sourceImagesChanged": false,
+    "assets": [
+      {
+        "file": "static/favicon-32x32.png",
+        "before": 1811,
+        "after": 1120,
+        "originalSize": [
+          32,
+          32
+        ],
+        "size": [
+          32,
+          32
+        ]
+      },
+      {
+        "file": "static/icons/alert-danger.png",
+        "before": 6043,
+        "after": 1802,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/alert-grey.png",
+        "before": 6017,
+        "after": 1905,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/alert-ink.png",
+        "before": 5409,
+        "after": 1597,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/alert-primary.png",
+        "before": 5950,
+        "after": 1958,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/alert-warn.png",
+        "before": 6222,
+        "after": 1891,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/alert-white.png",
+        "before": 3091,
+        "after": 1546,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/apple-danger.png",
+        "before": 8257,
+        "after": 2183,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/apple-grey.png",
+        "before": 8259,
+        "after": 2339,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/apple-ink.png",
+        "before": 7222,
+        "after": 1877,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/apple-primary.png",
+        "before": 8110,
+        "after": 2478,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/apple-warn.png",
+        "before": 8485,
+        "after": 2316,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/apple-white.png",
+        "before": 4123,
+        "after": 1763,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/bell-danger.png",
+        "before": 5467,
+        "after": 1781,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/bell-grey.png",
+        "before": 5485,
+        "after": 1860,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/bell-ink.png",
+        "before": 4798,
+        "after": 1554,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/bell-primary.png",
+        "before": 5429,
+        "after": 1938,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/bell-warn.png",
+        "before": 5587,
+        "after": 1851,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/bell-white.png",
+        "before": 2756,
+        "after": 1457,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/box-danger.png",
+        "before": 5025,
+        "after": 1622,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/box-grey.png",
+        "before": 4907,
+        "after": 1718,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/box-ink.png",
+        "before": 4265,
+        "after": 1446,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/box-primary.png",
+        "before": 4811,
+        "after": 1818,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/box-warn.png",
+        "before": 5057,
+        "after": 1653,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/box-white.png",
+        "before": 2092,
+        "after": 1397,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-check-danger.png",
+        "before": 3504,
+        "after": 1454,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-check-grey.png",
+        "before": 3533,
+        "after": 1502,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-check-ink.png",
+        "before": 3188,
+        "after": 1314,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-check-primary.png",
+        "before": 3520,
+        "after": 1556,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-check-warn.png",
+        "before": 3595,
+        "after": 1494,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-check-white.png",
+        "before": 2254,
+        "after": 1309,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-danger.png",
+        "before": 3287,
+        "after": 1310,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-grey.png",
+        "before": 3298,
+        "after": 1363,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-ink.png",
+        "before": 2994,
+        "after": 1194,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-primary.png",
+        "before": 3284,
+        "after": 1455,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-warn.png",
+        "before": 3364,
+        "after": 1357,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/calendar-white.png",
+        "before": 1935,
+        "after": 1171,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chart-danger.png",
+        "before": 1825,
+        "after": 1165,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chart-grey.png",
+        "before": 1771,
+        "after": 1197,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chart-ink.png",
+        "before": 1664,
+        "after": 1086,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chart-primary.png",
+        "before": 1751,
+        "after": 1189,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chart-warn.png",
+        "before": 1850,
+        "after": 1191,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chart-white.png",
+        "before": 1268,
+        "after": 1081,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chat-danger.png",
+        "before": 6493,
+        "after": 1914,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chat-grey.png",
+        "before": 6544,
+        "after": 2050,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chat-ink.png",
+        "before": 5581,
+        "after": 1645,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chat-primary.png",
+        "before": 6317,
+        "after": 2134,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chat-warn.png",
+        "before": 6659,
+        "after": 2025,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chat-white.png",
+        "before": 3322,
+        "after": 1542,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/check-danger.png",
+        "before": 1369,
+        "after": 1035,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/check-grey.png",
+        "before": 1359,
+        "after": 1051,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/check-ink.png",
+        "before": 1219,
+        "after": 989,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/check-primary.png",
+        "before": 1324,
+        "after": 1049,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/check-warn.png",
+        "before": 1361,
+        "after": 1048,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chevron-right-danger.png",
+        "before": 1224,
+        "after": 955,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chevron-right-grey.png",
+        "before": 1259,
+        "after": 979,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chevron-right-ink.png",
+        "before": 1114,
+        "after": 910,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chevron-right-primary.png",
+        "before": 1201,
+        "after": 966,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/chevron-right-warn.png",
+        "before": 1263,
+        "after": 969,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/clock-danger.png",
+        "before": 6174,
+        "after": 1850,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/clock-grey.png",
+        "before": 6212,
+        "after": 1968,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/clock-ink.png",
+        "before": 5465,
+        "after": 1656,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/clock-primary.png",
+        "before": 6160,
+        "after": 2012,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/clock-warn.png",
+        "before": 6504,
+        "after": 1950,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/clock-white.png",
+        "before": 3160,
+        "after": 1611,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/dashboard-danger.png",
+        "before": 2106,
+        "after": 1230,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/dashboard-grey.png",
+        "before": 2025,
+        "after": 1254,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/dashboard-ink.png",
+        "before": 1888,
+        "after": 1150,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/dashboard-primary.png",
+        "before": 2110,
+        "after": 1294,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/dashboard-warn.png",
+        "before": 2143,
+        "after": 1254,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/dashboard-white.png",
+        "before": 1553,
+        "after": 1167,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/database-danger.png",
+        "before": 4239,
+        "after": 1411,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/database-grey.png",
+        "before": 4178,
+        "after": 1484,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/database-ink.png",
+        "before": 3640,
+        "after": 1252,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/database-primary.png",
+        "before": 4250,
+        "after": 1562,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/database-warn.png",
+        "before": 4490,
+        "after": 1472,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/database-white.png",
+        "before": 2272,
+        "after": 1203,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/download-danger.png",
+        "before": 2752,
+        "after": 1316,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/download-grey.png",
+        "before": 2765,
+        "after": 1351,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/download-ink.png",
+        "before": 2490,
+        "after": 1196,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/download-primary.png",
+        "before": 2803,
+        "after": 1387,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/download-warn.png",
+        "before": 2782,
+        "after": 1359,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/download-white.png",
+        "before": 1633,
+        "after": 1183,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/edit-danger.png",
+        "before": 4627,
+        "after": 1579,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/edit-grey.png",
+        "before": 4520,
+        "after": 1655,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/edit-ink.png",
+        "before": 4022,
+        "after": 1376,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/edit-primary.png",
+        "before": 4555,
+        "after": 1712,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/edit-warn.png",
+        "before": 4695,
+        "after": 1647,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/edit-white.png",
+        "before": 2134,
+        "after": 1326,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/history-danger.png",
+        "before": 6945,
+        "after": 1960,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/history-grey.png",
+        "before": 6966,
+        "after": 2057,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/history-ink.png",
+        "before": 5915,
+        "after": 1716,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/history-primary.png",
+        "before": 6867,
+        "after": 2185,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/history-warn.png",
+        "before": 7180,
+        "after": 2044,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/history-white.png",
+        "before": 3440,
+        "after": 1644,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/home-danger.png",
+        "before": 3257,
+        "after": 1353,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/home-grey.png",
+        "before": 3294,
+        "after": 1412,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/home-ink.png",
+        "before": 3097,
+        "after": 1234,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/home-primary.png",
+        "before": 3218,
+        "after": 1516,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/home-warn.png",
+        "before": 3338,
+        "after": 1408,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/home-white.png",
+        "before": 1705,
+        "after": 1180,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/image-danger.png",
+        "before": 4946,
+        "after": 1573,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/image-grey.png",
+        "before": 4924,
+        "after": 1681,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/image-ink.png",
+        "before": 4367,
+        "after": 1409,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/image-primary.png",
+        "before": 4847,
+        "after": 1787,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/image-warn.png",
+        "before": 5066,
+        "after": 1650,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/image-white.png",
+        "before": 2915,
+        "after": 1362,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/inbox-danger.png",
+        "before": 3885,
+        "after": 1488,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/inbox-grey.png",
+        "before": 3875,
+        "after": 1537,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/inbox-ink.png",
+        "before": 3398,
+        "after": 1339,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/inbox-primary.png",
+        "before": 3769,
+        "after": 1614,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/inbox-warn.png",
+        "before": 4007,
+        "after": 1544,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/inbox-white.png",
+        "before": 2263,
+        "after": 1283,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/list-check-danger.png",
+        "before": 2932,
+        "after": 1291,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/list-check-grey.png",
+        "before": 2943,
+        "after": 1320,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/list-check-ink.png",
+        "before": 2621,
+        "after": 1171,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/list-check-primary.png",
+        "before": 2903,
+        "after": 1390,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/list-check-warn.png",
+        "before": 2960,
+        "after": 1325,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/list-check-white.png",
+        "before": 1874,
+        "after": 1151,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/logout-danger.png",
+        "before": 2883,
+        "after": 1338,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/logout-grey.png",
+        "before": 2858,
+        "after": 1378,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/logout-ink.png",
+        "before": 2564,
+        "after": 1240,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/logout-primary.png",
+        "before": 2871,
+        "after": 1435,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/logout-warn.png",
+        "before": 2927,
+        "after": 1368,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/logout-white.png",
+        "before": 1762,
+        "after": 1229,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/map-pin-danger.png",
+        "before": 7939,
+        "after": 2142,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/map-pin-grey.png",
+        "before": 7942,
+        "after": 2265,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/map-pin-ink.png",
+        "before": 6936,
+        "after": 1802,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/map-pin-primary.png",
+        "before": 7779,
+        "after": 2363,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/map-pin-warn.png",
+        "before": 8219,
+        "after": 2256,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/map-pin-white.png",
+        "before": 3618,
+        "after": 1675,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/megaphone-danger.png",
+        "before": 3861,
+        "after": 1477,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/megaphone-grey.png",
+        "before": 3816,
+        "after": 1541,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/megaphone-ink.png",
+        "before": 3351,
+        "after": 1331,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/megaphone-primary.png",
+        "before": 3802,
+        "after": 1617,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/megaphone-warn.png",
+        "before": 3979,
+        "after": 1534,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/megaphone-white.png",
+        "before": 2128,
+        "after": 1282,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/plus-danger.png",
+        "before": 1427,
+        "after": 1006,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/plus-grey.png",
+        "before": 1461,
+        "after": 1040,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/plus-ink.png",
+        "before": 1302,
+        "after": 966,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/plus-primary.png",
+        "before": 1386,
+        "after": 1050,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/plus-warn.png",
+        "before": 1451,
+        "after": 1038,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/plus-white.png",
+        "before": 963,
+        "after": 961,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/refresh-danger.png",
+        "before": 6375,
+        "after": 1834,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/refresh-grey.png",
+        "before": 6364,
+        "after": 1930,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/refresh-ink.png",
+        "before": 5484,
+        "after": 1607,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/refresh-primary.png",
+        "before": 6271,
+        "after": 2052,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/refresh-warn.png",
+        "before": 6572,
+        "after": 1917,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/refresh-white.png",
+        "before": 2981,
+        "after": 1535,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/search-danger.png",
+        "before": 5028,
+        "after": 1599,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/search-grey.png",
+        "before": 5072,
+        "after": 1687,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/search-ink.png",
+        "before": 4436,
+        "after": 1423,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/search-primary.png",
+        "before": 4906,
+        "after": 1747,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/search-warn.png",
+        "before": 5254,
+        "after": 1686,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/search-white.png",
+        "before": 2380,
+        "after": 1357,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/send-danger.png",
+        "before": 4940,
+        "after": 1671,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/send-grey.png",
+        "before": 4983,
+        "after": 1759,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/send-ink.png",
+        "before": 4433,
+        "after": 1515,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/send-primary.png",
+        "before": 4867,
+        "after": 1782,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/send-warn.png",
+        "before": 5039,
+        "after": 1754,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/send-white.png",
+        "before": 2425,
+        "after": 1450,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/settings-danger.png",
+        "before": 2532,
+        "after": 1234,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/settings-grey.png",
+        "before": 2610,
+        "after": 1286,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/settings-ink.png",
+        "before": 2319,
+        "after": 1163,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/settings-primary.png",
+        "before": 2533,
+        "after": 1353,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/settings-warn.png",
+        "before": 2587,
+        "after": 1275,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/settings-white.png",
+        "before": 1531,
+        "after": 1145,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/shield-danger.png",
+        "before": 5444,
+        "after": 1738,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/shield-grey.png",
+        "before": 5350,
+        "after": 1850,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/shield-ink.png",
+        "before": 4752,
+        "after": 1533,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/shield-primary.png",
+        "before": 5255,
+        "after": 1883,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/shield-warn.png",
+        "before": 5553,
+        "after": 1847,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/shield-white.png",
+        "before": 2762,
+        "after": 1439,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/sparkles-danger.png",
+        "before": 6192,
+        "after": 1873,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/sparkles-grey.png",
+        "before": 6155,
+        "after": 1996,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/sparkles-ink.png",
+        "before": 5471,
+        "after": 1669,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/sparkles-primary.png",
+        "before": 6175,
+        "after": 2079,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/sparkles-warn.png",
+        "before": 6316,
+        "after": 1964,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/sparkles-white.png",
+        "before": 3342,
+        "after": 1576,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/tag-danger.png",
+        "before": 2543,
+        "after": 1311,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/tag-grey.png",
+        "before": 2488,
+        "after": 1342,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/tag-ink.png",
+        "before": 2242,
+        "after": 1220,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/tag-primary.png",
+        "before": 2469,
+        "after": 1375,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/tag-warn.png",
+        "before": 2597,
+        "after": 1346,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/tag-white.png",
+        "before": 1456,
+        "after": 1228,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/trash-danger.png",
+        "before": 3764,
+        "after": 1408,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/trash-grey.png",
+        "before": 3804,
+        "after": 1488,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/trash-ink.png",
+        "before": 3374,
+        "after": 1269,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/trash-primary.png",
+        "before": 3758,
+        "after": 1573,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/trash-warn.png",
+        "before": 3869,
+        "after": 1488,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/trash-white.png",
+        "before": 2161,
+        "after": 1266,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/upload-danger.png",
+        "before": 2758,
+        "after": 1342,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/upload-grey.png",
+        "before": 2742,
+        "after": 1383,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/upload-ink.png",
+        "before": 2468,
+        "after": 1217,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/upload-primary.png",
+        "before": 2711,
+        "after": 1433,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/upload-warn.png",
+        "before": 2819,
+        "after": 1398,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/upload-white.png",
+        "before": 1696,
+        "after": 1214,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/user-danger.png",
+        "before": 4842,
+        "after": 1598,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/user-grey.png",
+        "before": 4855,
+        "after": 1689,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/user-ink.png",
+        "before": 4334,
+        "after": 1416,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/user-primary.png",
+        "before": 4789,
+        "after": 1793,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/user-warn.png",
+        "before": 4939,
+        "after": 1663,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/user-white.png",
+        "before": 2611,
+        "after": 1347,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/users-danger.png",
+        "before": 7194,
+        "after": 2007,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/users-grey.png",
+        "before": 7278,
+        "after": 2174,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/users-ink.png",
+        "before": 6290,
+        "after": 1746,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/users-primary.png",
+        "before": 7112,
+        "after": 2304,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/users-warn.png",
+        "before": 7336,
+        "after": 2132,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/users-white.png",
+        "before": 3594,
+        "after": 1637,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wallet-danger.png",
+        "before": 3073,
+        "after": 1242,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wallet-grey.png",
+        "before": 3073,
+        "after": 1291,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wallet-ink.png",
+        "before": 2777,
+        "after": 1121,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wallet-primary.png",
+        "before": 3058,
+        "after": 1374,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wallet-warn.png",
+        "before": 3111,
+        "after": 1295,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wallet-white.png",
+        "before": 1789,
+        "after": 1092,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wrench-danger.png",
+        "before": 5970,
+        "after": 1843,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wrench-grey.png",
+        "before": 5945,
+        "after": 1964,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wrench-ink.png",
+        "before": 5210,
+        "after": 1632,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wrench-primary.png",
+        "before": 5840,
+        "after": 2022,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wrench-warn.png",
+        "before": 6025,
+        "after": 1946,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/wrench-white.png",
+        "before": 3048,
+        "after": 1526,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/x-danger.png",
+        "before": 1725,
+        "after": 1161,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/x-grey.png",
+        "before": 1768,
+        "after": 1182,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/x-ink.png",
+        "before": 1553,
+        "after": 1121,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/x-primary.png",
+        "before": 1637,
+        "after": 1182,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/icons/x-warn.png",
+        "before": 1749,
+        "after": 1178,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-categories-empty.png",
+        "before": 119979,
+        "after": 18764,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-notices-empty.png",
+        "before": 98640,
+        "after": 14529,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-shield-logo.png",
+        "before": 195087,
+        "after": 21487,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-system-logs-empty.png",
+        "before": 111615,
+        "after": 15686,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-users-empty.png",
+        "before": 125082,
+        "after": 17101,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/ai-assistant-avatar.png",
+        "before": 17238,
+        "after": 3661,
+        "originalSize": [
+          256,
+          256
+        ],
+        "size": [
+          256,
+          256
+        ]
+      },
+      {
+        "file": "static/illustrations/ai-empty-chat.png",
+        "before": 87159,
+        "after": 13712,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/ai-helper-bubble.png",
+        "before": 27483,
+        "after": 5237,
+        "originalSize": [
+          256,
+          256
+        ],
+        "size": [
+          256,
+          256
+        ]
+      },
+      {
+        "file": "static/illustrations/ai-history-empty.png",
+        "before": 96601,
+        "after": 13134,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/backup-hero.png",
+        "before": 457034,
+        "after": 14626,
+        "originalSize": [
+          960,
+          540
+        ],
+        "size": [
+          768,
+          432
+        ]
+      },
+      {
+        "file": "static/illustrations/cat-clothing.png",
+        "before": 184839,
+        "after": 22138,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/cat-documents.png",
+        "before": 158054,
+        "after": 15991,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/cat-food.png",
+        "before": 153731,
+        "after": 12287,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/cat-kitchen.png",
+        "before": 145908,
+        "after": 13912,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/cat-medicine.png",
+        "before": 162891,
+        "after": 13463,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/cat-tools.png",
+        "before": 157469,
+        "after": 13413,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/default-avatar.png",
+        "before": 49018,
+        "after": 4741,
+        "originalSize": [
+          256,
+          256
+        ],
+        "size": [
+          256,
+          256
+        ]
+      },
+      {
+        "file": "static/illustrations/default-item-cover.png",
+        "before": 227222,
+        "after": 28743,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/history-empty.png",
+        "before": 118509,
+        "after": 17243,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/home-banner-scene.png",
+        "before": 857178,
+        "after": 32347,
+        "originalSize": [
+          1344,
+          756
+        ],
+        "size": [
+          768,
+          432
+        ]
+      },
+      {
+        "file": "static/illustrations/home-empty-todo.png",
+        "before": 110144,
+        "after": 17801,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/home-hero-bg.png",
+        "before": 481613,
+        "after": 26375,
+        "originalSize": [
+          960,
+          540
+        ],
+        "size": [
+          768,
+          432
+        ]
+      },
+      {
+        "file": "static/illustrations/item-detail-missing.png",
+        "before": 131920,
+        "after": 20621,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/items-empty.png",
+        "before": 141741,
+        "after": 21587,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/items-trash-empty.png",
+        "before": 119116,
+        "after": 17717,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/login-hero.png",
+        "before": 122353,
+        "after": 20599,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/register-hero.png",
+        "before": 160199,
+        "after": 23694,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/reminders-empty.png",
+        "before": 92841,
+        "after": 15404,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/space-hero.png",
+        "before": 479522,
+        "after": 18870,
+        "originalSize": [
+          960,
+          540
+        ],
+        "size": [
+          768,
+          432
+        ]
+      },
+      {
+        "file": "static/illustrations/stats-empty.png",
+        "before": 95248,
+        "after": 15490,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/stats-expense-empty.png",
+        "before": 125750,
+        "after": 16807,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/illustrations/todos-empty.png",
+        "before": 113480,
+        "after": 17447,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/logo.png",
+        "before": 170394,
+        "after": 20830,
+        "originalSize": [
+          512,
+          512
+        ],
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "static/tabbar/box-grey.png",
+        "before": 3558,
+        "after": 1206,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/box-primary.png",
+        "before": 3558,
+        "after": 1206,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/calendar-check-grey.png",
+        "before": 7325,
+        "after": 1665,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/calendar-check-primary.png",
+        "before": 7326,
+        "after": 1665,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/chat-grey.png",
+        "before": 13092,
+        "after": 1967,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/chat-primary.png",
+        "before": 13101,
+        "after": 1967,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/home-grey.png",
+        "before": 10136,
+        "after": 1398,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/home-primary.png",
+        "before": 10137,
+        "after": 1398,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/user-grey.png",
+        "before": 11884,
+        "after": 1452,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      },
+      {
+        "file": "static/tabbar/user-primary.png",
+        "before": 11885,
+        "after": 1452,
+        "originalSize": [
+          192,
+          192
+        ],
+        "size": [
+          192,
+          192
+        ]
+      }
+    ]
+  },
+  "embeddedBackgrounds": [
+    {
+      "stylesheet": "pages/backup/backup.wxss",
+      "asset": "static/illustrations/backup-hero.png"
+    },
+    {
+      "stylesheet": "pages/home/home.wxss",
+      "asset": "static/illustrations/home-banner-scene.png"
+    },
+    {
+      "stylesheet": "pages/space/space.wxss",
+      "asset": "static/illustrations/space-hero.png"
+    }
+  ],
+  "mediaQuality": {
+    "totalBytes": 926565,
+    "recommendedBudgetBytes": 204800,
+    "withinRecommendedBudget": false,
+    "note": "Aggregate media optimization recommendation; not the 2 MiB main-package limit.",
+    "filesOver200KiB": []
+  },
+  "checks": [
+    {
+      "name": "JSON syntax",
+      "passed": true,
+      "detail": 28
+    },
+    {
+      "name": "Page: pages/login/login",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/register/register",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/home/home",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/items/items",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/todos/todos",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/ai/ai",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/profile/profile",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/item-detail/item-detail",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/item-form/item-form",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/todo-form/todo-form",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/reminders/reminders",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/history/history",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/stats/stats",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/backup/backup",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/space/space",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/admin/login",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/admin/dashboard",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/admin/users",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/admin/categories",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/admin/system",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Page: pages/admin/notices",
+      "passed": true,
+      "detail": "four native files"
+    },
+    {
+      "name": "Single page-owned TabBar: pages/home/home",
+      "passed": true,
+      "detail": "existing Vue navigation preserved"
+    },
+    {
+      "name": "Tab icon: static/tabbar/home-grey.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Tab icon: static/tabbar/home-primary.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Single page-owned TabBar: pages/items/items",
+      "passed": true,
+      "detail": "existing Vue navigation preserved"
+    },
+    {
+      "name": "Tab icon: static/tabbar/box-grey.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Tab icon: static/tabbar/box-primary.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Single page-owned TabBar: pages/todos/todos",
+      "passed": true,
+      "detail": "existing Vue navigation preserved"
+    },
+    {
+      "name": "Tab icon: static/tabbar/calendar-check-grey.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Tab icon: static/tabbar/calendar-check-primary.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Single page-owned TabBar: pages/ai/ai",
+      "passed": true,
+      "detail": "existing Vue navigation preserved"
+    },
+    {
+      "name": "Tab icon: static/tabbar/chat-grey.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Tab icon: static/tabbar/chat-primary.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Single page-owned TabBar: pages/profile/profile",
+      "passed": true,
+      "detail": "existing Vue navigation preserved"
+    },
+    {
+      "name": "Tab icon: static/tabbar/user-grey.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Tab icon: static/tabbar/user-primary.png",
+      "passed": true,
+      "detail": "local PNG"
+    },
+    {
+      "name": "Native custom-tab-bar entry",
+      "passed": true,
+      "detail": "empty native entry; no duplicate visual bar"
+    },
+    {
+      "name": "Latest items UI",
+      "passed": true,
+      "detail": "new template compiled"
+    },
+    {
+      "name": "Local component graph",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "JavaScript syntax",
+      "passed": true,
+      "detail": 34
+    },
+    {
+      "name": "H5-only business globals removed",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "Single main package below 2 MiB",
+      "passed": true,
+      "detail": 1455131
+    },
+    {
+      "name": "WebView isolated from original Skyline example",
+      "passed": true,
+      "detail": "original app.json unchanged"
+    },
+    {
+      "name": "Component lazy injection enabled",
+      "passed": true,
+      "detail": "requiredComponents"
+    },
+    {
+      "name": "Source and original files unchanged during pipeline",
+      "passed": true,
+      "detail": 328
+    }
+  ],
+  "errors": [],
+  "cssRuntimeChecksNeeded": [
+    "components/custom-tabbar/custom-tabbar.wxss",
+    "components/empty-state/empty-state.wxss",
+    "components/prompt-form/prompt-form.wxss",
+    "pages/admin/categories.wxss",
+    "pages/admin/dashboard.wxss",
+    "pages/admin/login.wxss",
+    "pages/admin/notices.wxss",
+    "pages/admin/system.wxss",
+    "pages/admin/users.wxss",
+    "pages/ai/ai.wxss",
+    "pages/backup/backup.wxss",
+    "pages/history/history.wxss",
+    "pages/home/home.wxss",
+    "pages/item-detail/item-detail.wxss",
+    "pages/item-form/item-form.wxss",
+    "pages/items/items.wxss",
+    "pages/login/login.wxss",
+    "pages/profile/profile.wxss",
+    "pages/register/register.wxss",
+    "pages/reminders/reminders.wxss",
+    "pages/space/space.wxss",
+    "pages/stats/stats.wxss",
+    "pages/todo-form/todo-form.wxss",
+    "pages/todos/todos.wxss"
+  ],
+  "environment": {
+    "mode": "lan",
+    "lanHost": "192.168.9.175:5000",
+    "productionApiStillPlaceholder": true,
+    "domainValidationEnabled": true
+  },
+  "runtime": {
+    "wechatIDECompile": "NOT_RUN",
+    "simulator": "NOT_RUN",
+    "device": "NOT_RUN",
+    "realApiCRUD": "NOT_RUN",
+    "visualAcceptance": "NOT_RUN"
+  },
+  "release": {
+    "ready": false,
+    "uploaded": false,
+    "reasons": [
+      "Current backend mode is LAN, not a public HTTPS endpoint",
+      "Production API remains a placeholder",
+      "WeChat IDE / device testing and account/domain/privacy/review checks are not complete",
+      "Existing backup export generates a server file but does not yet download it to the client"
+    ]
+  },
+  "preservation": {
+    "filesChecked": 328,
+    "originalExampleRetained": true,
+    "rootAppidRetained": true,
+    "sourceImagesUnchanged": true,
+    "h5ServiceUntouched": true,
+    "databaseUntouched": true
+  },
+  "rebuild": "node source/miniprogram-1/build-wechat.cjs"
+}

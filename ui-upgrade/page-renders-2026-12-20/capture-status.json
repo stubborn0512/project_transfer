@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-20",
+  "requestedPlatform": "WeChat simulator",
+  "source": "source/frontend/app/src",
+  "compiledOutput": "source/miniprogram-1/wechat",
+  "build": { "passed": true, "pages": 21, "tabs": 5, "checksPassed": 46, "bytes": 1455131 },
+  "status": "CAPTURE_BLOCKED",
+  "screenshots": [],
+  "reason": "WeChat CLI readiness returned valid login and matching skill version, but its startup chain reported reg.exe blocked by the local Program Blacklist. No bypass attempted.",
+  "h5ScreenshotsRejectedByUser": true,
+  "oldWeChatScreenshotsNotReused": true,
+  "note": "No current-version page screenshots have been archived. This manifest is not visual acceptance or release approval."
+}

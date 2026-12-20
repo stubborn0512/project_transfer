@@ -6,7 +6,7 @@ from flask import Blueprint, g, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.common.auth import issue_tokens, login_required, revoke_jti
-from app.common.response import BizError, fail, ok, paginate_query
+from app.common.response import BizError, fail, json_object, ok, paginate_query
 from app.extensions import db
 from app.models import FamilySpace, ReminderConfig, TodoCategory, User
 
@@ -21,7 +21,7 @@ DEFAULT_REMINDER_CONFIG = {
 
 
 def _validate_username(username):
-    if not username or not (3 <= len(username) <= 32):
+    if not isinstance(username, str) or not (3 <= len(username) <= 32):
         raise BizError("VALIDATION_FAILED", "用户名长度需为 3-32 个字符",
                        data={"errors": {"username": "长度 3-32"}})
     if not all(c.isalnum() or c in "_-" for c in username):
@@ -29,7 +29,7 @@ def _validate_username(username):
 
 
 def _validate_password(password):
-    if not password or len(password) < 6 or len(password) > 64:
+    if not isinstance(password, str) or len(password) < 6 or len(password) > 64:
         raise BizError("VALIDATION_FAILED", "密码长度需为 6-64 位",
                        data={"errors": {"password": "长度 6-64"}})
 
@@ -66,10 +66,16 @@ def register_user(username, password, nickname=None):
 
 @bp.post("/register")
 def register():
-    data = request.get_json(silent=True) or {}
-    username = (data.get("username") or "").strip()
+    data = json_object()
+    username = data.get("username") or ""
+    if not isinstance(username, str):
+        raise BizError("VALIDATION_FAILED", "用户名必须为文本")
+    username = username.strip()
     password = data.get("password") or ""
-    nickname = (data.get("nickname") or "").strip() or None
+    nickname = data.get("nickname") or ""
+    if not isinstance(nickname, str) or len(nickname) > 64:
+        raise BizError("VALIDATION_FAILED", "昵称必须为不超过 64 字的文本")
+    nickname = nickname.strip() or None
 
     user, space = register_user(username, password, nickname)
     db.session.commit()
@@ -82,9 +88,14 @@ def register():
 
 @bp.post("/login")
 def login():
-    data = request.get_json(silent=True) or {}
-    username = (data.get("username") or "").strip()
+    data = json_object()
+    username = data.get("username") or ""
+    if not isinstance(username, str):
+        raise BizError("VALIDATION_FAILED", "用户名必须为文本")
+    username = username.strip()
     password = data.get("password") or ""
+    if not isinstance(password, str):
+        raise BizError("VALIDATION_FAILED", "密码必须为文本")
 
     user = User.query.filter_by(username=username, deleted_at=None).first()
     # 统一文案，不暴露账号是否存在【04分册1.4 错误码2004】
@@ -113,14 +124,16 @@ def login():
 @bp.post("/refresh")
 def refresh():
     from app.common.auth import decode_token
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     token = data.get("refresh_token") or ""
-    if not token:
-        raise BizError("VALIDATION_FAILED", "缺少 refresh_token")
+    if not isinstance(token, str) or not token:
+        raise BizError("VALIDATION_FAILED", "缺少有效的 refresh_token")
     payload = decode_token(token, expected_type="refresh")
     user = db.session.get(User, payload.get("uid"))
     if user is None or user.status == "DISABLED" or user.deleted_at is not None:
         raise BizError("UNAUTHORIZED")
+    if user.token_version != payload.get("tv"):
+        raise BizError("TOKEN_EXPIRED")
     revoke_jti(payload.get("jti"))  # 旧 refresh 一次性使用
     tokens = issue_tokens(user)
     return ok(tokens, message="刷新成功")
@@ -149,8 +162,10 @@ def me():
 @login_required
 def change_password():
     """修改密码：校验旧密码；成功后 token_version+1 使旧令牌失效【04分册1.5】"""
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     old_password = data.get("old_password") or ""
+    if not isinstance(old_password, str):
+        raise BizError("VALIDATION_FAILED", "原密码必须为文本")
     new_password = data.get("new_password") or ""
     _validate_password(new_password)
 

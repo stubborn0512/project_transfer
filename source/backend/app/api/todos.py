@@ -4,7 +4,8 @@ import datetime
 from flask import Blueprint, g, request
 
 from app.common.auth import user_required
-from app.common.response import BizError, ok, paginate_query
+from app.common.response import (BizError, json_object, ok, paginate_query,
+                                 parse_boolean, parse_integer)
 from app.extensions import db
 from app.models import HistoryRecord, Todo, TodoCategory
 from app.services.reminder_service import (cancel_reminders, generate_todo_reminder,
@@ -21,7 +22,7 @@ def _parse_due(value):
     try:
         dt = datetime.datetime.fromisoformat(value)
         return dt if dt.tzinfo is None else dt.replace(tzinfo=None)
-    except ValueError:
+    except (TypeError, ValueError):
         raise BizError("VALIDATION_FAILED", "due_at 格式应为 ISO8601")
 
 
@@ -33,7 +34,7 @@ def _apply_fields(todo, data):
         if field == "due_at":
             value = _parse_due(value)
         elif field == "title":
-            if not value or not str(value).strip():
+            if not isinstance(value, str) or not value.strip():
                 raise BizError("VALIDATION_FAILED", "待办标题不能为空")
             value = str(value).strip()[:200]
         elif field == "priority":
@@ -42,7 +43,21 @@ def _apply_fields(todo, data):
         elif field == "status":
             if value not in ("PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"):
                 raise BizError("VALIDATION_FAILED", "待办状态取值不合法")
+        elif field == "is_all_day":
+            value = parse_boolean(value, field)
+        elif value is not None and not isinstance(value, str):
+            raise BizError("VALIDATION_FAILED", f"{field} 必须为文本")
         todo.__setattr__(field, value)
+
+
+def validate_category(category_id):
+    if category_id in (None, "", 0, "0") and not isinstance(category_id, bool):
+        return None
+    cat = db.session.get(TodoCategory, parse_integer(category_id, "category_id", 1))
+    if (cat is None or cat.family_id != g.family_id or cat.deleted_at is not None
+            or cat.status != "ACTIVE"):
+        raise BizError("VALIDATION_FAILED", "待办分类不存在或不可用")
+    return cat.id
 
 
 def _category_name(category_id):
@@ -79,11 +94,18 @@ def list_todos():
     args = request.args
     query = Todo.query.filter(Todo.family_id == g.family_id, Todo.deleted_at.is_(None))
     if args.get("status"):
-        query = query.filter(Todo.status == args["status"])
+        if args["status"] == "UNFINISHED":
+            query = query.filter(Todo.status.in_(["PENDING", "IN_PROGRESS"]))
+        elif args["status"] in ("PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"):
+            query = query.filter(Todo.status == args["status"])
+        else:
+            raise BizError("VALIDATION_FAILED", "待办状态取值不合法")
     if args.get("priority"):
+        if args["priority"] not in ("LOW", "MEDIUM", "HIGH", "URGENT"):
+            raise BizError("VALIDATION_FAILED", "优先级取值不合法")
         query = query.filter(Todo.priority == args["priority"])
     if args.get("category_id"):
-        query = query.filter(Todo.category_id == int(args["category_id"]))
+        query = query.filter(Todo.category_id == parse_integer(args["category_id"], "category_id", 1))
     keyword = (args.get("keyword") or "").strip()
     if keyword:
         query = query.filter(Todo.title.like(f"%{keyword}%"))
@@ -104,18 +126,13 @@ def list_todos():
 @bp.post("")
 @user_required
 def create_todo():
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     source = data.pop("source", "MANUAL")
     if source not in ("MANUAL", "AI", "IMPORT"):
         source = "MANUAL"
     todo = Todo(family_id=g.family_id, source=source)
 
-    cat_id = data.pop("category_id", None)
-    if cat_id:
-        cat = db.session.get(TodoCategory, int(cat_id))
-        if cat is None or cat.family_id != g.family_id:
-            raise BizError("VALIDATION_FAILED", "待办分类不存在")
-        todo.category_id = cat.id
+    todo.category_id = validate_category(data.pop("category_id", None))
 
     _apply_fields(todo, data)
     if not todo.title:
@@ -140,16 +157,9 @@ def get_todo(todo_id):
 @user_required
 def update_todo(todo_id):
     todo = get_own_todo_or_404(todo_id)
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     if "category_id" in data:
-        cat_id = data["category_id"]
-        if cat_id in (None, "", 0):
-            todo.category_id = None
-        else:
-            cat = db.session.get(TodoCategory, int(cat_id))
-            if cat is None or cat.family_id != g.family_id:
-                raise BizError("VALIDATION_FAILED", "待办分类不存在")
-            todo.category_id = cat.id
+        todo.category_id = validate_category(data["category_id"])
 
     _apply_fields(todo, data)
     todo.updated_by = g.current_user.id
@@ -176,7 +186,7 @@ def delete_todo(todo_id):
 def complete_todo(todo_id):
     """完成/取消完成；完成写历史【04分册2.5】"""
     todo = get_own_todo_or_404(todo_id)
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     target_status = data.get("status")
     if target_status not in ("COMPLETED", "PENDING", "IN_PROGRESS", "CANCELLED"):
         raise BizError("VALIDATION_FAILED", "status 仅支持 COMPLETED/PENDING/IN_PROGRESS/CANCELLED")

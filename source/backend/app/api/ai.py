@@ -15,12 +15,14 @@
 """
 import datetime
 import json
+import math
 import uuid
 
 from flask import Blueprint, current_app, g, request
 
 from app.common.auth import user_required
-from app.common.response import BizError, ok, paginate_query
+from app.common.response import (BizError, json_object, ok, paginate_query,
+                                 parse_boolean, parse_integer)
 from app.extensions import db
 from app.models import (AiCaptureDraft, AiChatMessage, AiChatSession, Item, ItemCategory,
                         Todo, TodoCategory)
@@ -48,8 +50,10 @@ def _rate_limit(user_id, limit=10):
 def _get_or_create_session(session_id=None, title=None):
     """读取/创建会话，强制 user_id 归属校验（Q12）"""
     if session_id:
-        session = db.session.get(AiChatSession, session_id)
-        if session is None or session.user_id != g.current_user.id:
+        session = db.session.get(AiChatSession, parse_integer(session_id, "conversation_id", 1))
+        if (session is None or session.user_id != g.current_user.id
+                or session.family_id != g.family_id or session.deleted_at is not None
+                or session.status != "ACTIVE"):
             raise BizError("NOT_FOUND", "会话不存在")
         return session
     session = AiChatSession(family_id=g.family_id, user_id=g.current_user.id,
@@ -74,8 +78,11 @@ def _recent_messages(session, limit=6):
 @user_required
 def chat():
     _rate_limit(g.current_user.id)
-    data = request.get_json(silent=True) or {}
-    question = (data.get("question") or "").strip()
+    data = json_object()
+    question = data.get("question") or ""
+    if not isinstance(question, str):
+        raise BizError("VALIDATION_FAILED", "问题必须为文本")
+    question = question.strip()
     if not question or len(question) > 500:
         raise BizError("VALIDATION_FAILED", "问题长度需为 1-500 字符")
     session_id = data.get("conversation_id")
@@ -161,7 +168,9 @@ def chat():
         db.session.rollback()
         # 调用失败：重新加载会话，持久化兜底回复
         answer, _ = chat_fallback_answer(question)
-        session = _get_or_create_session(session_id)
+        session = _get_or_create_session(session_id, title=question[:50])
+        db.session.add(AiChatMessage(session_id=session.id, role="USER", content=question,
+                                     trace_id=trace_id, prompt_version=PROMPT_VERSION))
         assistant_msg = _finish(session, answer, [], True, None)
         return ok({"answer": answer, "sources": [], "fallback": True,
                    "conversation_id": session.id, "message_id": assistant_msg.id,
@@ -219,7 +228,9 @@ def list_conversations():
 @user_required
 def list_messages(session_id):
     session = db.session.get(AiChatSession, session_id)
-    if session is None or session.user_id != g.current_user.id:
+    if (session is None or session.user_id != g.current_user.id
+            or session.family_id != g.family_id or session.deleted_at is not None
+            or session.status != "ACTIVE"):
         raise BizError("NOT_FOUND", "会话不存在")  # Q12 权限隔离
     query = (AiChatMessage.query.filter_by(session_id=session_id, deleted_at=None)
              .order_by(AiChatMessage.created_at.asc()))
@@ -231,10 +242,14 @@ def list_messages(session_id):
 def delete_conversation(session_id):
     """删除本人会话及消息【Q12】"""
     session = db.session.get(AiChatSession, session_id)
-    if session is None or session.user_id != g.current_user.id:
+    if (session is None or session.user_id != g.current_user.id
+            or session.family_id != g.family_id or session.deleted_at is not None
+            or session.status != "ACTIVE"):
         raise BizError("NOT_FOUND", "会话不存在")
     session.deleted_at = datetime.datetime.now()
     session.status = "DELETED"
+    AiChatMessage.query.filter_by(session_id=session.id, deleted_at=None).update(
+        {"deleted_at": session.deleted_at}, synchronize_session=False)
     db.session.commit()
     return ok(message="会话已删除")
 
@@ -246,8 +261,11 @@ def delete_conversation(session_id):
 def parse():
     """阶段一：自然语言 → 待确认表单草稿（绝不写业务表）"""
     _rate_limit(g.current_user.id)
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()
+    data = json_object()
+    text = data.get("text") or ""
+    if not isinstance(text, str):
+        raise BizError("VALIDATION_FAILED", "输入必须为文本")
+    text = text.strip()
     if not text or len(text) > 300:
         raise BizError("VALIDATION_FAILED", "输入长度需为 1-300 字符")
     expected = data.get("expected_type")  # item|todo|auto
@@ -255,8 +273,10 @@ def parse():
     if not client.configured:
         raise BizError("AI_UNAVAILABLE", "AI 服务未配置（缺少 API Key），请手动录入")
 
-    item_cats = [c.name for c in ItemCategory.query.filter_by(
-        status="ACTIVE", deleted_at=None).order_by(ItemCategory.sort_order).all()]
+    item_cats = [c.name for c in ItemCategory.query.filter(
+        ItemCategory.status == "ACTIVE", ItemCategory.deleted_at.is_(None),
+        db.or_(ItemCategory.family_id.is_(None), ItemCategory.family_id == g.family_id))
+        .order_by(ItemCategory.sort_order).all()]
     todo_cats = [c.name for c in TodoCategory.query.filter_by(
         family_id=g.family_id, status="ACTIVE", deleted_at=None)
         .order_by(TodoCategory.sort_order).all()]
@@ -284,7 +304,7 @@ def parse():
             parsed = safe_parse_json(result["content"])
         except (RuntimeError, Exception):
             parsed = None
-        if not parsed:
+        if not isinstance(parsed, dict) or not parsed:
             raise BizError("AI_PARSE_FAILED", "未能识别内容，请手动录入")
 
     intent = parsed.get("intent")
@@ -304,7 +324,10 @@ def parse():
         other = "todo" if intent == "item" else "item"
         if parsed.get(other):
             extra_notes = parsed.get("notes") or ""
-            parsed["notes"] = f"{extra_notes}（另识别到{other}建议：{parsed.get(other).get('content') or parsed.get(other).get('title') or parsed.get(other)}）".strip()
+            other_fields = parsed.get(other)
+            suggestion = (other_fields.get("content") or other_fields.get("title") or other_fields
+                          if isinstance(other_fields, dict) else str(other_fields))
+            parsed["notes"] = f"{extra_notes}（另识别到{other}建议：{suggestion}）".strip()
     if expected in ("item", "todo"):
         intent = expected
     if intent not in ("item", "todo"):
@@ -348,13 +371,15 @@ def parse():
 def _clamp_confidence(value):
     try:
         c = float(value)
-        return round(max(0.0, min(1.0, c)), 2)
+        return round(max(0.0, min(1.0, c)), 2) if math.isfinite(c) else None
     except (TypeError, ValueError):
         return None
 
 
 def _normalize_fields(intent, fields, item_cats, todo_cats):
-    fields = dict(fields or {})
+    if not isinstance(fields, dict):
+        raise BizError("AI_PARSE_FAILED", "AI 字段结构不正确，请重试或手动录入")
+    fields = dict(fields)
     now = datetime.datetime.now()
 
     def parse_date(value):
@@ -375,24 +400,30 @@ def _normalize_fields(intent, fields, item_cats, todo_cats):
         cat = fields.get("category")
         if cat and cat not in item_cats:
             # 模糊匹配
-            matched = next((c for c in item_cats if cat in c or c in str(cat)), None)
+            matched = next((c for c in item_cats if str(cat) in c or c in str(cat)), None)
             fields["category"] = matched
         for key in ("purchase_date", "expiry_date", "warranty_end_date"):
             fields[key] = parse_date(fields.get(key))
+        from app.api.items import _parse_amount
         try:
-            fields["purchase_amount"] = (round(float(fields["purchase_amount"]), 2)
-                                         if fields.get("purchase_amount") else None)
-        except (TypeError, ValueError):
+            amount = _parse_amount(fields.get("purchase_amount"), "purchase_amount")
+            fields["purchase_amount"] = float(amount) if amount is not None else None
+        except BizError:
             fields["purchase_amount"] = None
         try:
-            fields["quantity"] = (int(fields["quantity"]) if fields.get("quantity") else None)
-        except (TypeError, ValueError):
+            fields["quantity"] = (parse_integer(fields["quantity"], "数量")
+                                  if fields.get("quantity") is not None else None)
+        except BizError:
             fields["quantity"] = None
-        fields["is_consumable"] = bool(fields.get("is_consumable")) if fields.get("is_consumable") is not None else None
+        try:
+            fields["is_consumable"] = (parse_boolean(fields["is_consumable"], "is_consumable")
+                                       if fields.get("is_consumable") is not None else None)
+        except BizError:
+            fields["is_consumable"] = None
     else:
         cat = fields.get("category")
         if cat and cat not in todo_cats:
-            matched = next((c for c in todo_cats if cat in c or c in str(cat)), None)
+            matched = next((c for c in todo_cats if str(cat) in c or c in str(cat)), None)
             fields["category"] = matched
         fields["due_at"] = parse_date(fields.get("due_at"))
         if fields.get("priority") not in ("LOW", "MEDIUM", "HIGH", "URGENT"):
@@ -409,13 +440,15 @@ def _missing_fields(intent, fields):
 @user_required
 def confirm_entry():
     """阶段二：用户确认/编辑后入库（P1-2 统一路径）。二次校验归属/TTL/必填项。"""
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     draft_id = data.get("draft_id")
-    payload = data.get("payload") or {}
+    payload = data.get("payload")
+    if not isinstance(payload, dict):
+        raise BizError("VALIDATION_FAILED", "payload 必须为对象")
     if not draft_id:
         raise BizError("VALIDATION_FAILED", "缺少 draft_id")
 
-    draft = db.session.get(AiCaptureDraft, int(draft_id))
+    draft = db.session.get(AiCaptureDraft, parse_integer(draft_id, "draft_id", 1))
     # 归属校验（Q2/3.2.1）：draft 必须属于当前用户与当前空间
     if draft is None or draft.user_id != g.current_user.id or draft.family_id != g.family_id:
         raise BizError("NOT_FOUND", "草稿不存在")
@@ -427,33 +460,31 @@ def confirm_entry():
         raise BizError("VALIDATION_FAILED", "草稿已过期，请重新解析")
 
     target = data.get("target") or draft.target_type.lower()
+    if target != draft.target_type.lower():
+        raise BizError("VALIDATION_FAILED", "target 必须与草稿类型一致")
     if target == "item":
         if not payload.get("name"):
             raise BizError("VALIDATION_FAILED", "物品名称不能为空", data={"missing_fields": ["name"]})
         cat_id = _map_item_category(payload.get("category"))
-        item = Item(
-            family_id=g.family_id, name=str(payload["name"]).strip()[:120],
-            spec_model=payload.get("spec_model"), quantity=int(payload["quantity"] or 1),
-            unit=payload.get("unit") or "件", location=payload.get("location"),
-            purchase_channel=payload.get("purchase_channel"),
-            purchase_info=payload.get("purchase_info"), remark=payload.get("remark"),
-            is_consumable=bool(payload.get("is_consumable")),
-            replacement_cycle_days=payload.get("replacement_cycle_days"),
-            category_id=cat_id, source="AI", created_by=g.current_user.id,
-            updated_by=g.current_user.id)
-        for key in ("purchase_date", "expiry_date", "warranty_end_date", "last_replaced_date",
-                    "next_replace_date"):
-            value = payload.get(key)
-            if value:
+        from app.api.items import _apply_fields, validate_category
+        if "category_id" in payload:
+            cat_id = validate_category(payload["category_id"])
+        item = Item(family_id=g.family_id, category_id=cat_id, source="AI",
+                    created_by=g.current_user.id, updated_by=g.current_user.id)
+        fields = dict(payload)
+        # 草稿日期为 ISO datetime，物品表单/普通创建接口使用 YYYY-MM-DD。
+        for key in ("purchase_date", "expiry_date", "warranty_start_date", "warranty_end_date",
+                    "last_replaced_date", "next_replace_date"):
+            value = fields.get(key)
+            if isinstance(value, str) and "T" in value:
                 try:
-                    item.__setattr__(key, datetime.datetime.fromisoformat(str(value)).date())
+                    fields[key] = datetime.datetime.fromisoformat(value).date().isoformat()
                 except ValueError:
-                    pass
-        if payload.get("purchase_amount") is not None:
-            try:
-                item.purchase_amount = round(float(payload["purchase_amount"]), 2)
-            except (TypeError, ValueError):
-                pass
+                    raise BizError("VALIDATION_FAILED", f"{key} 日期格式不正确")
+        _apply_fields(item, fields)
+        if item.barcode and Item.query.filter_by(family_id=g.family_id, barcode=item.barcode,
+                                                 deleted_at=None).first():
+            raise BizError("DUPLICATE", "同条码物品已存在")
 
         db.session.add(item)
         db.session.flush()
@@ -463,6 +494,8 @@ def confirm_entry():
                           target_type="ITEM", target_id=item.id, item_id=item.id,
                           category_name=_item_cat_name_by_id(cat_id),
                           amount=item.purchase_amount, operator_id=g.current_user.id,
+                          occurred_at=(datetime.datetime.combine(item.purchase_date, datetime.time.min)
+                                       if item.purchase_date else None),
                           source="AI")
         generate_item_reminders(item, source="AI", created_by=g.current_user.id)
         draft.status = "CONFIRMED"
@@ -478,16 +511,12 @@ def confirm_entry():
         if not payload.get("title"):
             raise BizError("VALIDATION_FAILED", "待办标题不能为空", data={"missing_fields": ["title"]})
         cat_id = _map_todo_category(payload.get("category"))
-        todo = Todo(family_id=g.family_id, title=str(payload["title"]).strip()[:200],
-                    description=payload.get("description"), category_id=cat_id,
-                    priority=payload.get("priority") or "MEDIUM",
-                    source="AI", created_by=g.current_user.id, updated_by=g.current_user.id)
-        if payload.get("due_at"):
-            try:
-                dt = datetime.datetime.fromisoformat(str(payload["due_at"]))
-                todo.due_at = dt.replace(tzinfo=None) if dt.tzinfo else dt
-            except ValueError:
-                pass
+        from app.api.todos import _apply_fields, validate_category
+        if "category_id" in payload:
+            cat_id = validate_category(payload["category_id"])
+        todo = Todo(family_id=g.family_id, category_id=cat_id, source="AI",
+                    created_by=g.current_user.id, updated_by=g.current_user.id)
+        _apply_fields(todo, payload)
         db.session.add(todo)
         db.session.flush()
         generate_todo_reminder(todo, source="AI", created_by=g.current_user.id)

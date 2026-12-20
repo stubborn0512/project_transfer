@@ -1,6 +1,4 @@
-"""备份恢复模块【04分册2.11，Q3/Q10】：用户仅本人空间；导出 JSON（R2 裁决）；
-导入 preview → apply，默认 skip，未确认禁止覆盖。管理员全库备份见 admin 模块。
-"""
+"""空间 JSON 备份：预检→确认→单事务恢复；不是数据库/上传文件灾备。"""
 import datetime
 import hashlib
 import json
@@ -10,321 +8,233 @@ import uuid
 from flask import Blueprint, current_app, g, request, send_from_directory
 
 from app.common.auth import user_required
-from app.common.response import BizError, ok
+from app.common.response import BizError, json_object, ok
 from app.extensions import db
-from app.models import (BackupRecord, HistoryRecord, Item, ItemCategory, Reminder,
-                        ReminderConfig, Todo, TodoCategory)
+from app.models import (BackupRecord, HistoryRecord, Item, ItemCategory, OperationLog,
+                        Reminder, ReminderConfig, Todo, TodoCategory)
+from app.services.backup_service import MODELS, restore_backup, validate_backup
 
 bp = Blueprint("backup", __name__)
+_download_tokens = {}
+_import_tokens = {}
 
 
 def _export_space_data(family_id, scope="all"):
-    """导出本人空间业务数据（JSON）【R2：备份导入仅 JSON】"""
-    data = {
-        "version": "v1",
-        "exported_at": datetime.datetime.now().isoformat(),
-        "family_id": family_id,
-        "scope": scope,
-    }
+    data = {"version": "v1", "exported_at": datetime.datetime.now().isoformat(),
+            "family_id": family_id, "scope": scope}
+    # 历史恢复需要业务对象及分类；范围备份自动携带必要关联。
     include = {
-        "all": ["items", "todos", "history", "reminders", "categories", "configs"],
-        "items": ["items", "categories"],
-        "todos": ["todos"],
-        "history": ["history"],
-    }.get(scope, ["items", "todos", "history"])
-
-    if "categories" in include:
-        data["item_categories"] = [c.to_dict() for c in ItemCategory.query.filter(
-            ItemCategory.family_id == family_id, ItemCategory.deleted_at.is_(None)).all()]
-        data["todo_categories"] = [c.to_dict() for c in TodoCategory.query.filter(
-            TodoCategory.family_id == family_id, TodoCategory.deleted_at.is_(None)).all()]
-    if "items" in include:
-        data["items"] = [i.to_dict() for i in Item.query.filter(
-            Item.family_id == family_id, Item.deleted_at.is_(None)).all()]
-    if "todos" in include:
-        data["todos"] = [t.to_dict() for t in Todo.query.filter(
-            Todo.family_id == family_id, Todo.deleted_at.is_(None)).all()]
-    if "history" in include:
-        data["history"] = [h.to_dict() for h in HistoryRecord.query.filter(
-            HistoryRecord.family_id == family_id, HistoryRecord.deleted_at.is_(None)).all()]
-    if "reminders" in include:
-        data["reminders"] = [r.to_dict() for r in Reminder.query.filter(
-            Reminder.family_id == family_id, Reminder.deleted_at.is_(None)).all()]
-    if "configs" in include:
-        data["reminder_configs"] = [c.to_dict() for c in ReminderConfig.query.filter(
-            ReminderConfig.family_id == family_id, ReminderConfig.deleted_at.is_(None)).all()]
+        "all": list(MODELS),
+        "items": ["item_categories", "items"],
+        "todos": ["todo_categories", "todos"],
+        "history": ["item_categories", "todo_categories", "items", "todos", "history"],
+    }[scope]
+    for section in include:
+        model = MODELS[section]
+        query = model.query.filter(model.deleted_at.is_(None))
+        if section == "item_categories":
+            query = query.filter(db.or_(model.family_id.is_(None), model.family_id == family_id))
+        else:
+            query = query.filter(model.family_id == family_id)
+        rows = []
+        for obj in query.order_by(model.id).all():
+            row = obj.to_dict()
+            if section == "history":
+                row.update(before_snapshot_json=obj.before_snapshot_json,
+                           after_snapshot_json=obj.after_snapshot_json)
+            elif section == "reminders":
+                row.update(advance_minutes=obj.advance_minutes, repeat_rule=obj.repeat_rule,
+                           source=obj.source)
+            for field in ("created_at", "updated_at"):
+                value = getattr(obj, field, None)
+                if value is not None:
+                    row[field] = value.isoformat()
+            rows.append(row)
+        data[section] = rows
     return data
+
+
+def _cleanup_expired(tokens, staged=False):
+    now = datetime.datetime.now()
+    for token, info in list(tokens.items()):
+        if info["expires"] < now:
+            tokens.pop(token, None)
+            if staged:
+                try:
+                    os.remove(info["path"])
+                except OSError:
+                    current_app.logger.warning("过期备份暂存清理失败")
 
 
 @bp.post("/export")
 @user_required
 def export_backup():
-    """导出本人空间数据（scope=all|items|todos|history, format=json）"""
-    data = request.get_json(silent=True) or {}
-    scope = data.get("scope", "all")
+    scope = json_object().get("scope", "all")
     if scope not in ("all", "items", "todos", "history"):
         raise BizError("VALIDATION_FAILED", "scope 仅支持 all|items|todos|history")
-
     export_data = _export_space_data(g.family_id, scope)
-    content = json.dumps(export_data, ensure_ascii=False, indent=2, default=str)
-
+    content = json.dumps(export_data, ensure_ascii=False, indent=2, allow_nan=False)
     backup_dir = current_app.config["BACKUP_DIR"]
     os.makedirs(backup_dir, exist_ok=True)
-    filename = f"space_{g.family_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    file_path = os.path.join(backup_dir, filename)
-    with open(file_path, "w", encoding="utf-8") as fh:
-        fh.write(content)
-
-    checksum = hashlib.sha256(content.encode("utf-8")).hexdigest()
-    row_counts = {k: len(v) for k, v in export_data.items() if isinstance(v, list)}
-
+    filename = f"space_{g.family_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.json"
+    path = os.path.join(backup_dir, filename)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(content)
+    counts = {key: len(value) for key, value in export_data.items() if isinstance(value, list)}
     record = BackupRecord(family_id=g.family_id, owner_user_id=g.current_user.id,
-                          operator_id=g.current_user.id, operation_type="EXPORT",
-                          scope="SPACE", file_name=filename, file_path=file_path,
-                          file_size=len(content.encode("utf-8")), checksum=checksum,
-                          format="JSON", status="SUCCESS", progress=100,
-                          row_counts_json=row_counts,
-                          started_at=datetime.datetime.now(),
+                          operator_id=g.current_user.id, operation_type="EXPORT", scope="SPACE",
+                          file_name=filename, file_path=path, file_size=len(content.encode("utf-8")),
+                          checksum=hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                          format="JSON", status="SUCCESS", progress=100, row_counts_json=counts,
                           finished_at=datetime.datetime.now())
-    db.session.add(record)
-    db.session.commit()
-
-    from app.models import OperationLog
-    db.session.add(OperationLog(family_id=g.family_id, operator_id=g.current_user.id,
-                                module="BACKUP", action="EXPORT", target_type="SPACE",
-                                target_id=g.family_id, after_data_json=row_counts))
-    db.session.commit()
-
-    return ok({"record": record.to_dict(),
-               "download_token": _sign_download(record.id),
-               "row_counts": row_counts}, message="导出成功", http_status=201)
+    try:
+        db.session.add(record)
+        db.session.add(OperationLog(family_id=g.family_id, operator_id=g.current_user.id,
+                                    module="BACKUP", action="EXPORT", target_type="SPACE",
+                                    target_id=g.family_id, after_data_json=counts))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        try:
+            os.remove(path)
+        except OSError:
+            current_app.logger.warning("失败导出文件清理失败")
+        raise
+    return ok({"record": record.to_dict(), "download_token": _sign_download(record.id),
+               "row_counts": counts}, message="导出成功", http_status=201)
 
 
 def _sign_download(record_id):
-    """一次性签名 token（短时有效）【04分册2.11】"""
+    _cleanup_expired(_download_tokens)
     token = uuid.uuid4().hex
-    _download_tokens[token] = {"record_id": record_id,
-                               "user_id": g.current_user.id,
+    _download_tokens[token] = {"record_id": record_id, "user_id": g.current_user.id,
                                "expires": datetime.datetime.now() + datetime.timedelta(minutes=10)}
     return token
 
 
-_download_tokens = {}
-
-
 @bp.get("/download/<token>")
 def download_backup(token):
+    _cleanup_expired(_download_tokens)
     info = _download_tokens.get(token)
-    if not info or info["expires"] < datetime.datetime.now():
-        _download_tokens.pop(token, None)
+    if not info:
         raise BizError("NOT_FOUND", "下载链接无效或已过期")
-    _download_tokens.pop(token, None)  # 一次性使用
-
     record = db.session.get(BackupRecord, info["record_id"])
     if record is None or record.owner_user_id != info["user_id"] or not record.file_path:
         raise BizError("NOT_FOUND")
-    return send_from_directory(os.path.dirname(record.file_path),
-                               os.path.basename(record.file_path),
-                               as_attachment=True, download_name=record.file_name)
+    response = send_from_directory(os.path.dirname(record.file_path), os.path.basename(record.file_path),
+                                   as_attachment=True, download_name=record.file_name)
+    _download_tokens.pop(token, None)
+    return response
+
+
+def _conflicts(validated, family_id):
+    result = {}
+    for section, model in MODELS.items():
+        conflict_ids = []
+        for row in validated[section]:
+            obj = None
+            if section.endswith("categories"):
+                query = model.query.filter(model.name == row["name"], model.deleted_at.is_(None))
+                if section == "item_categories":
+                    obj = query.filter(db.or_(model.family_id.is_(None), model.family_id == family_id)).first()
+                else:
+                    obj = query.filter(model.family_id == family_id).first()
+            elif section == "reminder_configs":
+                obj = model.query.filter_by(family_id=family_id, reminder_type=row["reminder_type"], deleted_at=None).first()
+            elif validated["same_space"]:
+                existing = db.session.get(model, row["id"])
+                if existing is not None and existing.family_id == family_id:
+                    obj = existing
+            if obj is None and section == "items" and row.get("barcode"):
+                obj = Item.query.filter_by(family_id=family_id, barcode=row["barcode"], deleted_at=None).first()
+            if obj is not None:
+                conflict_ids.append(row["id"])
+        result[section] = conflict_ids
+    result["total"] = sum(len(ids) for ids in result.values())
+    return result
 
 
 @bp.post("/import/preview")
 @user_required
 def import_preview():
-    """上传备份文件并预检：返回冲突清单与 upload_token，不写业务表【Q10】"""
-    f = request.files.get("file")
-    if f is None or not f.filename:
+    file = request.files.get("file")
+    if file is None or not file.filename:
         raise BizError("VALIDATION_FAILED", "缺少文件字段 file")
-    if not f.filename.lower().endswith(".json"):
-        raise BizError("BACKUP_INVALID", "仅支持 JSON 格式备份文件（R2）")
-
-    raw = f.read()
+    if not file.filename.lower().endswith(".json"):
+        raise BizError("BACKUP_INVALID", "仅支持 JSON 格式备份文件")
+    raw = file.read(10 * 1024 * 1024 + 1)
     if len(raw) > 10 * 1024 * 1024:
         raise BizError("BACKUP_INVALID", "备份文件不能超过 10MB")
     try:
-        data = json.loads(raw.decode("utf-8"))
+        data = json.loads(raw.decode("utf-8-sig"))
     except (ValueError, UnicodeDecodeError):
         raise BizError("BACKUP_INVALID", "备份文件内容不是合法 JSON")
-    if not isinstance(data, dict) or data.get("version") != "v1":
-        raise BizError("BACKUP_INVALID", "备份文件版本不兼容")
-
-    items = data.get("items") or []
-    todos = data.get("todos") or []
-    # 冲突检测：同 ID 已存在
-    existing_item_ids = {i.id for i in Item.query.filter(Item.family_id == g.family_id).all()}
-    existing_todo_ids = {t.id for t in Todo.query.filter(Todo.family_id == g.family_id).all()}
-    item_conflicts = [i.get("id") for i in items if i.get("id") in existing_item_ids]
-    todo_conflicts = [t.get("id") for t in todos if t.get("id") in existing_todo_ids]
-
-    # 暂存文件等待 apply
+    validated = validate_backup(data, g.family_id)
+    conflicts = _conflicts(validated, g.family_id)
     backup_dir = current_app.config["BACKUP_DIR"]
     os.makedirs(backup_dir, exist_ok=True)
-    upload_token = uuid.uuid4().hex
-    staged_name = f"staged_{upload_token}.json"
-    staged_path = os.path.join(backup_dir, staged_name)
-    with open(staged_path, "w", encoding="utf-8") as fh:
-        fh.write(raw.decode("utf-8"))
-    _import_tokens[upload_token] = {"user_id": g.current_user.id, "family_id": g.family_id,
-                                    "path": staged_path,
-                                    "expires": datetime.datetime.now() + datetime.timedelta(minutes=15)}
-
-    return ok({
-        "upload_token": upload_token,
-        "summary": {
-            "items": len(items), "todos": len(todos),
-            "history": len(data.get("history") or []),
-            "item_categories": len(data.get("item_categories") or []),
-            "todo_categories": len(data.get("todo_categories") or []),
-        },
-        "conflicts": {"items": item_conflicts, "todos": todo_conflicts,
-                      "total": len(item_conflicts) + len(todo_conflicts)},
-        "conflict_strategy_default": "skip",
-    }, message="预检完成")
-
-
-_import_tokens = {}
+    _cleanup_expired(_import_tokens, staged=True)
+    token = uuid.uuid4().hex
+    path = os.path.join(backup_dir, f"staged_{token}.json")
+    with open(path, "wb") as handle:
+        handle.write(raw)
+    _import_tokens[token] = {"user_id": g.current_user.id, "family_id": g.family_id,
+                             "path": path, "checksum": hashlib.sha256(raw).hexdigest(),
+                             "expires": datetime.datetime.now() + datetime.timedelta(minutes=15)}
+    return ok({"upload_token": token, "summary": {key: len(validated[key]) for key in MODELS},
+               "conflicts": conflicts, "conflict_strategy_default": "skip"}, message="预检完成")
 
 
 @bp.post("/import/apply")
 @user_required
 def import_apply():
-    """按预览结果应用导入：conflict_strategy=skip|overwrite；overwrite 需显式确认【Q10】"""
-    data = request.get_json(silent=True) or {}
-    upload_token = data.get("upload_token")
-    confirm = data.get("confirm") is True
-    strategy = data.get("conflict_strategy", "skip")
-    overwrite_confirmed = data.get("overwrite_confirmed") is True
-
-    info = _import_tokens.get(upload_token)
-    if not info or info["expires"] < datetime.datetime.now():
-        raise BizError("BACKUP_INVALID", "导入会话无效或已过期，请重新 preview")
+    data = json_object()
+    token = data.get("upload_token")
+    if not isinstance(token, str):
+        raise BizError("BACKUP_INVALID", "缺少有效的 upload_token")
+    _cleanup_expired(_import_tokens, staged=True)
+    info = _import_tokens.get(token)
+    if not info:
+        raise BizError("BACKUP_INVALID", "导入会话无效或已过期，请重新预检")
     if info["user_id"] != g.current_user.id or info["family_id"] != g.family_id:
         raise BizError("FORBIDDEN")
-    if not confirm:
+    if data.get("confirm") is not True:
         raise BizError("IMPORT_CONFLICT", "必须显式 confirm=true 才能应用导入")
+    strategy = data.get("conflict_strategy", "skip")
     if strategy not in ("skip", "overwrite"):
         raise BizError("VALIDATION_FAILED", "conflict_strategy 仅支持 skip|overwrite")
-    if strategy == "overwrite" and not overwrite_confirmed:
-        raise BizError("IMPORT_CONFLICT", "覆盖冲突必须额外传 overwrite_confirmed=true")
-
-    with open(info["path"], "r", encoding="utf-8") as fh:
-        backup_data = json.load(fh)
-
-    # 导入字段值校验（与手工录入同一标准）：空名称/负数量/非法状态直接拒绝整个导入
-    ITEM_STATUSES = ("IN_USE", "IDLE", "REPAIRING", "EXPIRED", "DISCARDED", "LOST")
-    TODO_STATUSES = ("PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
-    PRIORITIES = ("LOW", "MEDIUM", "HIGH", "URGENT")
-    for row in backup_data.get("items") or []:
-        if not (row.get("name") or "").strip():
-            raise BizError("BACKUP_INVALID", f"备份文件存在无名称物品（id={row.get('id')}），已中止导入")
-        if row.get("quantity") is not None:
-            try:
-                if int(row["quantity"]) < 0:
-                    raise ValueError
-            except (TypeError, ValueError):
-                raise BizError("BACKUP_INVALID", f"备份文件物品数量非法（id={row.get('id')}），已中止导入")
-        if row.get("status") is not None and row["status"] not in ITEM_STATUSES:
-            raise BizError("BACKUP_INVALID", f"备份文件物品状态非法（id={row.get('id')}），已中止导入")
-        if row.get("purchase_amount") is not None:
-            try:
-                if float(row["purchase_amount"]) < 0:
-                    raise ValueError
-            except (TypeError, ValueError):
-                raise BizError("BACKUP_INVALID", f"备份文件物品金额非法（id={row.get('id')}），已中止导入")
-    for row in backup_data.get("todos") or []:
-        if not (row.get("title") or "").strip():
-            raise BizError("BACKUP_INVALID", f"备份文件存在无标题待办（id={row.get('id')}），已中止导入")
-        if row.get("status") is not None and row["status"] not in TODO_STATUSES:
-            raise BizError("BACKUP_INVALID", f"备份文件待办状态非法（id={row.get('id')}），已中止导入")
-        if row.get("priority") is not None and row["priority"] not in PRIORITIES:
-            raise BizError("BACKUP_INVALID", f"备份文件待办优先级非法（id={row.get('id')}），已中止导入")
-
-    imported, skipped = {"items": 0, "todos": 0, "history": 0}, {"items": 0, "todos": 0}
-    existing_item_ids = {i.id for i in Item.query.filter(Item.family_id == g.family_id).all()}
-    existing_todo_ids = {t.id for t in Todo.query.filter(Todo.family_id == g.family_id).all()}
-
-    def _parse_date(value):
-        if not value:
-            return None
-        try:
-            return datetime.datetime.fromisoformat(str(value)).date()
-        except ValueError:
-            return None
-
-    for row in backup_data.get("items") or []:
-        rid = row.get("id")
-        if rid and rid in existing_item_ids:
-            if strategy == "skip":
-                skipped["items"] += 1
-                continue
-            obj = db.session.get(Item, rid)
-            skipped["items"] += 0  # overwrite 覆盖计入导入
-        else:
-            obj = Item(family_id=g.family_id)
-            db.session.add(obj)
-        obj.name = row.get("name") or obj.name
-        obj.quantity = row.get("quantity") or 1
-        obj.unit = row.get("unit") or "件"
-        for key in ("spec_model", "barcode", "location", "purchase_channel", "purchase_info",
-                    "warranty_start_date", "warranty_end_date", "expiry_date", "remark",
-                    "last_replaced_date", "next_replace_date", "image_url", "status", "source"):
-            if key in row and row[key]:
-                if key.endswith("_date"):
-                    obj.__setattr__(key, _parse_date(row[key]))
-                else:
-                    obj.__setattr__(key, row[key])
-        if row.get("purchase_amount") is not None:
-            try:
-                obj.purchase_amount = round(float(row["purchase_amount"]), 2)
-            except (TypeError, ValueError):
-                pass
-        obj.is_consumable = bool(row.get("is_consumable"))
-        if row.get("replacement_cycle_days"):
-            obj.replacement_cycle_days = int(row["replacement_cycle_days"])
-        obj.updated_by = g.current_user.id
-        imported["items"] += 1
-
-    for row in backup_data.get("todos") or []:
-        rid = row.get("id")
-        if rid and rid in existing_todo_ids:
-            if strategy == "skip":
-                skipped["todos"] += 1
-                continue
-            obj = db.session.get(Todo, rid)
-        else:
-            obj = Todo(family_id=g.family_id)
-            db.session.add(obj)
-        obj.title = row.get("title") or obj.title
-        obj.description = row.get("description")
-        obj.status = row.get("status") or obj.status
-        obj.priority = row.get("priority") or obj.priority
-        if row.get("due_at"):
-            try:
-                dt = datetime.datetime.fromisoformat(row["due_at"])
-                obj.due_at = dt.replace(tzinfo=None) if dt.tzinfo else dt
-            except ValueError:
-                pass
-        obj.updated_by = g.current_user.id
-        imported["todos"] += 1
-
-    db.session.commit()
-    os.remove(info["path"])
-    _import_tokens.pop(upload_token, None)
-
-    record = BackupRecord(family_id=g.family_id, owner_user_id=g.current_user.id,
-                          operator_id=g.current_user.id, operation_type="IMPORT",
-                          scope="SPACE", format="JSON", status="SUCCESS", progress=100,
-                          row_counts_json={"imported": imported, "skipped": skipped},
-                          started_at=datetime.datetime.now(),
-                          finished_at=datetime.datetime.now())
-    db.session.add(record)
-    from app.models import OperationLog
-    db.session.add(OperationLog(family_id=g.family_id, operator_id=g.current_user.id,
-                                module="BACKUP", action="IMPORT", target_type="SPACE",
-                                target_id=g.family_id,
-                                after_data_json={"imported": imported, "skipped": skipped,
-                                                 "strategy": strategy}))
-    db.session.commit()
-
-    return ok({"imported": imported, "skipped": skipped, "record": record.to_dict()},
-              message="导入完成")
+    if strategy == "overwrite" and data.get("overwrite_confirmed") is not True:
+        raise BizError("IMPORT_CONFLICT", "覆盖冲突必须额外确认 overwrite_confirmed=true")
+    try:
+        with open(info["path"], "rb") as handle:
+            raw = handle.read()
+        if hashlib.sha256(raw).hexdigest() != info["checksum"]:
+            raise BizError("BACKUP_INVALID", "预检后的文件发生变化，请重新上传")
+        validated = validate_backup(json.loads(raw.decode("utf-8-sig")), g.family_id)
+        imported, skipped, maps = restore_backup(validated, g.family_id, g.current_user.id, strategy)
+        record = BackupRecord(family_id=g.family_id, owner_user_id=g.current_user.id,
+                              operator_id=g.current_user.id, operation_type="IMPORT", scope="SPACE",
+                              format="JSON", status="SUCCESS", progress=100,
+                              row_counts_json={"imported": imported, "skipped": skipped},
+                              checksum=info["checksum"], finished_at=datetime.datetime.now())
+        db.session.add(record)
+        db.session.add(OperationLog(family_id=g.family_id, operator_id=g.current_user.id,
+                                    module="BACKUP", action="IMPORT", target_type="SPACE",
+                                    target_id=g.family_id, after_data_json={"imported": imported,
+                                    "skipped": skipped, "strategy": strategy}))
+        # 业务数据、成功记录、审计日志一起提交；任何失败均回滚。
+        db.session.commit()
+    except (OSError, ValueError, UnicodeDecodeError):
+        db.session.rollback()
+        raise BizError("BACKUP_INVALID", "暂存备份不可读，请重新预检")
+    except Exception:
+        db.session.rollback()
+        raise
+    _import_tokens.pop(token, None)
+    try:
+        os.remove(info["path"])
+    except OSError:
+        # 文件清理失败不能把已成功提交的恢复误报为失败。
+        current_app.logger.warning("已提交备份的暂存文件清理失败")
+    return ok({"imported": imported, "skipped": skipped, "id_map": maps,
+               "record": record.to_dict()}, message="导入完成")

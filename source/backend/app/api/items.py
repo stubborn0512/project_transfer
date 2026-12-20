@@ -1,10 +1,12 @@
 """物品管理模块【04分册2.3】+ 物品维修/更换登记（P1-4）。"""
 import datetime
+from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, g, request
 
 from app.common.auth import user_required
-from app.common.response import BizError, ok, paginate_query
+from app.common.response import (BizError, json_object, ok, paginate_query,
+                                 parse_boolean, parse_integer)
 from app.extensions import db
 from app.models import HistoryRecord, Item, ItemCategory
 from app.services.reminder_service import (cancel_reminders, generate_item_reminders,
@@ -26,7 +28,7 @@ def _parse_date(value, field):
         return None
     try:
         return datetime.date.fromisoformat(value)
-    except ValueError:
+    except (TypeError, ValueError):
         raise BizError("VALIDATION_FAILED", f"{field} 格式应为 YYYY-MM-DD")
 
 
@@ -34,12 +36,14 @@ def _parse_amount(value, field):
     if value in (None, ""):
         return None
     try:
-        amount = round(float(value), 2)
-    except (TypeError, ValueError):
-        raise BizError("VALIDATION_FAILED", f"{field} 必须为数字（人民币元）")
-    if amount < 0:
-        raise BizError("VALIDATION_FAILED", f"{field} 不能为负数")
-    return amount
+        if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
+            raise ValueError
+        amount = Decimal(str(value))
+        if not amount.is_finite() or amount < 0 or amount > Decimal("9999999999.99"):
+            raise ValueError
+        return amount.quantize(Decimal("0.01"))
+    except (InvalidOperation, TypeError, ValueError):
+        raise BizError("VALIDATION_FAILED", f"{field} 必须为有效的非负金额（人民币元）")
 
 
 def _apply_fields(item, data):
@@ -53,20 +57,35 @@ def _apply_fields(item, data):
         elif field == "purchase_amount":
             value = _parse_amount(value, field)
         elif field == "quantity":
-            try:
-                value = int(value)
-                if value < 0:
-                    raise ValueError
-            except (TypeError, ValueError):
-                raise BizError("VALIDATION_FAILED", "数量必须为非负整数")
+            value = parse_integer(value, "数量")
+        elif field == "is_consumable":
+            value = parse_boolean(value, field)
+        elif field == "replacement_cycle_days":
+            value = None if value in (None, "") else parse_integer(value, field, 1, 36500)
         elif field == "status":
             if value not in ("IN_USE", "IDLE", "REPAIRING", "EXPIRED", "DISCARDED", "LOST"):
                 raise BizError("VALIDATION_FAILED", "物品状态取值不合法")
         elif field in ("name",):
-            if not value or not str(value).strip():
+            if not isinstance(value, str) or not value.strip():
                 raise BizError("VALIDATION_FAILED", "物品名称不能为空")
             value = str(value).strip()[:120]
+        elif value is not None and not isinstance(value, str):
+            raise BizError("VALIDATION_FAILED", f"{field} 必须为文本")
+        if isinstance(value, str):
+            length = getattr(Item.__table__.columns[field].type, "length", None)
+            if length and len(value) > length:
+                raise BizError("VALIDATION_FAILED", f"{field} 长度不能超过 {length}")
         item.__setattr__(field, value)
+
+
+def validate_category(category_id):
+    if category_id in (None, "", 0, "0") and not isinstance(category_id, bool):
+        return None
+    cat = db.session.get(ItemCategory, parse_integer(category_id, "category_id", 1))
+    if (cat is None or cat.family_id not in (None, g.family_id)
+            or cat.deleted_at is not None or cat.status != "ACTIVE"):
+        raise BizError("VALIDATION_FAILED", "分类不存在或不可用")
+    return cat.id
 
 
 def _category_name(category_id):
@@ -111,16 +130,15 @@ def list_items():
         query = query.filter(db.or_(Item.name.like(like), Item.spec_model.like(like),
                                     Item.remark.like(like), Item.location.like(like)))
     if args.get("category_id"):
-        query = query.filter(Item.category_id == int(args["category_id"]))
+        query = query.filter(Item.category_id == parse_integer(args["category_id"], "category_id", 1))
     if args.get("location"):
         query = query.filter(Item.location == args["location"])
     if args.get("status"):
+        if args["status"] not in ("IN_USE", "IDLE", "REPAIRING", "EXPIRED", "DISCARDED", "LOST"):
+            raise BizError("VALIDATION_FAILED", "物品状态取值不合法")
         query = query.filter(Item.status == args["status"])
     if args.get("expiry_soon_days"):
-        try:
-            days = int(args["expiry_soon_days"])
-        except ValueError:
-            days = 7
+        days = parse_integer(args["expiry_soon_days"], "expiry_soon_days", 0, 36500)
         limit_date = datetime.date.today() + datetime.timedelta(days=days)
         query = query.filter(Item.expiry_date.is_not(None), Item.expiry_date <= limit_date)
 
@@ -132,17 +150,13 @@ def list_items():
 @user_required
 def create_item():
     """新增物品：同事务写入购买历史（R1：支出统计口径为 history_record）"""
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     source = data.pop("source", "MANUAL")
     if source not in ("MANUAL", "AI", "IMPORT"):
         source = "MANUAL"
     item = Item(family_id=g.family_id, source=source)
 
-    if data.get("category_id"):
-        cat = db.session.get(ItemCategory, int(data["category_id"]))
-        if cat is None or cat.status != "ACTIVE":
-            raise BizError("VALIDATION_FAILED", "分类不存在或已停用")
-        item.category_id = cat.id
+    item.category_id = validate_category(data.get("category_id"))
 
     _apply_fields(item, data)
     if not item.name:
@@ -162,6 +176,8 @@ def create_item():
                       detail=item.purchase_info,
                       category_name=_category_name(item.category_id),
                       amount=item.purchase_amount, operator_id=g.current_user.id,
+                      occurred_at=(datetime.datetime.combine(item.purchase_date, datetime.time.min)
+                                   if item.purchase_date else None),
                       source=item.source,
                       after_snapshot={"quantity": item.quantity,
                                       "purchase_amount": float(item.purchase_amount)
@@ -188,19 +204,11 @@ def get_item(item_id):
 @user_required
 def update_item(item_id):
     item = get_own_item_or_404(item_id)
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     before = {"quantity": item.quantity, "status": item.status}
 
-    raw = request.get_json(silent=True) or {}
-    if "category_id" in raw:
-        cat_id = raw["category_id"]
-        if cat_id in (None, "", 0):
-            item.category_id = None
-        else:
-            cat = db.session.get(ItemCategory, int(cat_id))
-            if cat is None:
-                raise BizError("VALIDATION_FAILED", "分类不存在")
-            item.category_id = cat.id
+    if "category_id" in data:
+        item.category_id = validate_category(data["category_id"])
 
     old_image = item.image_url  # 换图前旧 URL
     _apply_fields(item, data)
@@ -266,7 +274,7 @@ def restore_item(item_id):
 def register_item_event(item_id):
     """登记维修/更换（P1-4：功能清单第4项落实）。REPLACEMENT 且耗材时联动更新更换日期。"""
     item = get_own_item_or_404(item_id)
-    data = request.get_json(silent=True) or {}
+    data = json_object()
     event_type = data.get("type")
     if event_type not in ("REPAIR", "REPLACEMENT"):
         raise BizError("VALIDATION_FAILED", "type 仅支持 REPAIR 或 REPLACEMENT")
@@ -276,7 +284,7 @@ def register_item_event(item_id):
     if data.get("occurred_at"):
         try:
             occurred_at = datetime.datetime.fromisoformat(data["occurred_at"])
-        except ValueError:
+        except (TypeError, ValueError):
             raise BizError("VALIDATION_FAILED", "occurred_at 格式应为 ISO8601")
 
     history = write_history(g.family_id, event_type,

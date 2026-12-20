@@ -2,7 +2,9 @@
 import time
 import uuid
 
-from flask import g, has_request_context
+from decimal import Decimal, InvalidOperation
+
+from flask import g, has_request_context, request
 
 
 def make_trace_id():
@@ -65,6 +67,41 @@ class BizError(Exception):
 
 def fail(key, message=None, data=None):
     raise BizError(key, message, data)
+
+
+def json_object():
+    """仅接受 JSON 对象，避免数组/标量穿透业务边界。"""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
+    return dict(data)
+
+
+def parse_integer(value, field, minimum=0, maximum=2147483647):
+    """整数转换不截断小数，不接受布尔、无穷大或超出存储范围的值。"""
+    try:
+        if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
+            raise ValueError
+        number = Decimal(str(value))
+        if not number.is_finite() or number != number.to_integral_value():
+            raise ValueError
+        if number < minimum or number > maximum:
+            raise ValueError
+        return int(number)
+    except (InvalidOperation, TypeError, ValueError, OverflowError):
+        raise BizError("VALIDATION_FAILED", f"{field} 必须为 {minimum}-{maximum} 范围内的整数")
+
+
+def parse_boolean(value, field):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (str, int)):
+        normalized = str(value).strip().lower()
+        if normalized in ("true", "1"):
+            return True
+        if normalized in ("false", "0"):
+            return False
+    raise BizError("VALIDATION_FAILED", f"{field} 必须为布尔值")
 
 
 def paginate_query(query, args, serializer):

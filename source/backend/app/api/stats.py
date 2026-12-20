@@ -7,7 +7,7 @@ import datetime
 from flask import Blueprint, g, request
 
 from app.common.auth import user_required
-from app.common.response import BizError, ok
+from app.common.response import BizError, ok, parse_integer
 from app.extensions import db
 from app.models import HistoryRecord, Item, ItemCategory, Reminder, Todo
 
@@ -98,7 +98,7 @@ def items_count():
 @user_required
 def purchase_expense():
     """按月支出汇总（基于 history_record PURCHASE 事实源，人民币）"""
-    months = min(24, max(1, int(request.args.get("months", 6))))
+    months = parse_integer(request.args.get("months", 6), "months", 1, 24)
     start_date = datetime.date.today().replace(day=1)
     # 回退 months-1 个月
     for _ in range(months - 1):
@@ -130,7 +130,7 @@ def purchase_expense():
 @user_required
 def todo_completion():
     """完成率趋势（近 N 天：新增/完成/累计完成率）"""
-    days = min(90, max(1, int(request.args.get("days", 7))))
+    days = parse_integer(request.args.get("days", 7), "days", 1, 90)
     start = datetime.date.today() - datetime.timedelta(days=days - 1)
 
     completed_rows = (db.session.query(

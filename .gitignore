@@ -76,3 +76,14 @@ _stylec_backup/
 /cat-*.png
 /ai-helper-bubble.png
 /Gemini_Generated_Image_*.png
+
+# 独立微信工程：本机配置、编译产物和诊断参数不入库
+source/miniprogram-1/project.private.config.json
+source/miniprogram-1/wechat/
+.wbapp_*.genie
+ui-upgrade/screenshots/wechat-migration/*-args.json
+ui-upgrade/screenshots/wechat-migration/*token.json
+ui-upgrade/screenshots/wechat-migration/health-request.json
+# 历史真实账号截图保留本地；仅提交本轮审核后的页面渲染归档
+ui-upgrade/screenshots/wechat-migration/*.jpg
+ui-upgrade/screenshots/aaa-preview/
