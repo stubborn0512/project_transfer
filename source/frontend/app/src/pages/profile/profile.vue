@@ -1,17 +1,28 @@
 <template>
   <view class="page profile-page">
-    <!-- 个人信息区 -->
-    <view class="card user-card">
-      <image class="avatar-img" src="/static/illustrations/default-avatar.png" mode="aspectFill" />
-      <view class="user-main">
-        <view class="user-name">{{ nickname }}</view>
-        <view class="user-sub">{{ username }} · {{ spaceName }}</view>
+    <view class="profile-hero">
+      <view class="profile-heading">我的</view>
+      <view class="card user-card">
+        <view class="user-row">
+          <image v-if="avatarUrl && !avatarFailed" class="avatar-img" :src="avatarUrl" mode="aspectFill" @error="avatarFailed = true" />
+          <view v-else class="avatar-initial">{{ nickname ? nickname.slice(0, 1) : '我' }}</view>
+          <view class="user-main">
+            <view class="user-name">{{ nickname }}</view><view class="user-sub">{{ username }}</view>
+            <view class="user-space" @click="goSpace"><app-icon name="home" :size="25" color="primary" /><text>{{ spaceName || (spaceError ? '家庭空间加载失败' : '正在加载家庭空间') }}</text><app-icon name="chevron-right" :size="21" color="grey" /></view>
+          </view>
+          <view class="user-arrow" @click="showEditProfile"><app-icon name="chevron-right" :size="34" color="grey" /></view>
+        </view>
+        <view class="profile-counts">
+          <view class="profile-count" @click="goItems"><app-icon name="box" :size="46" color="primary" /><view><text>物品</text><view class="count-value">{{ spaceInfo ? spaceInfo.item_count : '—' }}</view></view></view>
+          <view class="profile-count" @click="goTodos"><app-icon name="calendar-check" :size="46" color="primary" /><view><text>待办</text><view class="count-value">{{ spaceInfo ? spaceInfo.todo_count : '—' }}</view></view></view>
+        </view>
+        <view v-if="spaceError" class="space-retry" @click="loadSpace">加载失败 · 点击重试</view>
       </view>
     </view>
 
     <!-- 账户安全 -->
-    <view class="section-title">账户安全</view>
-    <view class="card">
+    <view class="card service-card">
+      <view class="section-title"><app-icon name="shield" :size="36" color="primary" /><text>账户安全</text></view>
       <view class="cell" @click="showChangePassword">
         <view class="cell-left">
           <view class="cell-icon"><app-icon name="shield" :size="34" color="primary" /></view>
@@ -29,11 +40,11 @@
     </view>
 
     <!-- 数据与服务 -->
-    <view class="section-title">数据与服务</view>
-    <view class="card">
+    <view class="card service-card">
+      <view class="section-title"><app-icon name="database" :size="36" color="primary" /><text>数据与服务</text></view>
       <view class="cell" @click="goSpace">
         <view class="cell-left">
-          <view class="cell-icon"><app-icon name="database" :size="34" color="primary" /></view>
+          <view class="cell-icon"><app-icon name="home" :size="34" color="primary" /></view>
           <text>我的家庭空间</text>
         </view>
         <app-icon class="arrow" name="chevron-right" :size="30" color="grey" />
@@ -62,7 +73,7 @@
     </view>
 
     <!-- 退出 -->
-    <view class="card">
+    <view class="card logout-card">
       <button class="btn-danger-ghost" @click="onLogout">
         <view class="logout-inner">
           <app-icon name="logout" :size="32" color="danger" />
@@ -99,12 +110,14 @@ import PromptForm from "../../components/prompt-form/prompt-form.vue";
 import AppIcon from "../../components/app-icon/app-icon.vue";
 import CustomTabbar from "../../components/custom-tabbar/custom-tabbar.vue";
 import { ensureUser } from "../../utils/auth";
+import config from "../../config";
 
 export default {
   components: { PromptForm, AppIcon, CustomTabbar },
   data() {
     return {
-      spaceName: "",
+      spaceName: "", spaceInfo: null, spaceError: false, spaceSerial: 0, avatarFailed: false,
+      submitBusy: false, unloaded: false, passwordReloginTimer: null,
       pwdVisible: false,
       pwdFields: [
         { key: "old", label: "原密码", type: "password", placeholder: "输入原密码" },
@@ -119,49 +132,80 @@ export default {
     user() { return this.userInfo || {}; },
     nickname() { return this.user.nickname || this.user.username || ""; },
     username() { return this.user.username || ""; },
+    avatarUrl() {
+      const url = this.user.avatar_url;
+      if (typeof url !== "string" || /[\s\\\u0000-\u001f\u007f]/.test(url)) return "";
+      if (/^https?:\/\/[^/?#]+(?:[/?#]|$)/i.test(url)) return url;
+      if (!/^\/uploads\/[A-Za-z0-9_./-]+$/.test(url) || url.split("/").some(part => part === "." || part === "..")) return "";
+      return config.UPLOAD_PREFIX.replace(/\/$/, "") + url;
+    },
   },
   onShow() {
     if (!ensureUser()) return;
     // 通知自定义 TabBar：本页显示，重放滑动胶囊/图标动效（参数为本 tab 序号）
     uni.$emit("tabbar-show", 4);
     this.userInfo = getUser() || {};
+    this.avatarFailed = false;
     this.loadSpace();
   },
+  onUnload() { this.unloaded = true; this.spaceSerial += 1; if (this.passwordReloginTimer !== null) clearTimeout(this.passwordReloginTimer); },
   methods: {
     async loadSpace() {
+      const serial = ++this.spaceSerial;
       try {
-        // 静默请求：管理员账号本身没有家庭空间（404），不应弹错误提示
+        // 静默请求：管理员账号本身没有家庭空间（404），不应弹错误提示。
         const space = await request({ url: "/users/me/space", method: "GET", silent: true });
-        this.spaceName = `${space.name}（物品 ${space.item_count} / 待办 ${space.todo_count}）`;
-      } catch (e) {}
+        if (serial !== this.spaceSerial) return;
+        if (!space || !Number.isSafeInteger(space.id) || space.id <= 0 || typeof space.name !== "string" || !space.name.trim() || ![space.item_count, space.todo_count].every(n => Number.isSafeInteger(n) && n >= 0)) throw new Error("家庭空间响应无效");
+        this.spaceInfo = space;
+        this.spaceName = space.name || "我的家庭空间";
+        this.spaceError = false;
+      } catch (e) { if (serial === this.spaceSerial) this.spaceError = true; }
     },
     showChangePassword() {
       this.pwdVisible = true;
     },
-    async onPwdConfirm(vals) {
-      const oldPwd = (vals.old || "").trim();
-      const newPwd = (vals.new || "").trim();
+    async onPwdConfirm(vals = {}) {
+      if (this.unloaded || this.submitBusy) return;
+      const oldPwd = vals && typeof vals.old === "string" ? vals.old.trim() : "";
+      const newPwd = vals && typeof vals.new === "string" ? vals.new.trim() : "";
       if (!oldPwd) return uni.showToast({ title: "请输入原密码", icon: "none" });
       if (newPwd.length < 6) return uni.showToast({ title: "新密码至少 6 位", icon: "none" });
+      this.submitBusy = true;
+      let relogin = false;
       try {
         await apiChangePassword({ old_password: oldPwd, new_password: newPwd });
+        if (this.unloaded) return;
         uni.showToast({ title: "密码已修改，请重新登录", icon: "none" });
         clearAuth();
-        setTimeout(() => uni.reLaunch({ url: "/pages/login/login" }), 1200);
-      } catch (e) {}
+        this.pwdVisible = false;
+        this.passwordReloginTimer = setTimeout(() => { if (!this.unloaded) uni.reLaunch({ url: "/pages/login/login" }); }, 1200);
+        relogin = true;
+      } catch (e) { /* 请求层提示失败，不清除登录信息。 */ }
+      finally { if (!relogin) this.submitBusy = false; }
     },
     showEditProfile() {
       this.nickFields = [{ key: "nickname", label: "新昵称", value: this.nickname, placeholder: "输入新昵称" }];
       this.nickVisible = true;
     },
-    async onNickConfirm(vals) {
-      const nickname = (vals.nickname || "").trim();
+    async onNickConfirm(vals = {}) {
+      if (this.unloaded || this.submitBusy) return;
+      const nickname = vals && typeof vals.nickname === "string" ? vals.nickname.trim() : "";
       if (!nickname) return uni.showToast({ title: "昵称不能为空", icon: "none" });
-      const data = await apiUpdateProfile({ nickname });
-      saveUser(data);
-      this.userInfo = getUser() || {};
-      uni.showToast({ title: "已保存", icon: "success" });
+      this.submitBusy = true;
+      try {
+        const data = await apiUpdateProfile({ nickname });
+        if (this.unloaded) return;
+        if (!data || !Number.isSafeInteger(data.id) || data.id <= 0 || typeof data.username !== "string" || typeof data.nickname !== "string") throw new Error("用户信息响应无效");
+        saveUser(data);
+        this.userInfo = getUser() || {};
+        this.nickVisible = false;
+        uni.showToast({ title: "已保存", icon: "success" });
+      } catch (e) { /* 请求失败不覆盖用户缓存，不产生未处理拒绝。 */ }
+      finally { this.submitBusy = false; }
     },
+    goItems() { uni.switchTab({ url: "/pages/items/items" }); },
+    goTodos() { uni.switchTab({ url: "/pages/todos/todos" }); },
     goSpace() { uni.navigateTo({ url: "/pages/space/space" }); },
     goBackup() { uni.navigateTo({ url: "/pages/backup/backup" }); },
     goReminders() { uni.navigateTo({ url: "/pages/reminders/reminders" }); },
@@ -211,4 +255,33 @@ export default {
 .logout-inner {
   display: flex; align-items: center; justify-content: center; gap: 10rpx;
 }
+/* 没有头像接口时用真实昵称首字，不捏造用户照片。 */
+.profile-page { background:#f7f5ef; padding:30rpx 0 180rpx; color:#2d352e; }.profile-heading { font-size:36rpx; font-weight:700; margin:0 28rpx 28rpx; }.profile-page .card { background:#fffefa; margin:0 28rpx 24rpx; border-radius:30rpx; box-shadow:none; padding:0 24rpx; }.profile-page .user-card { padding:32rpx 26rpx; gap:24rpx; }.avatar-initial { width:110rpx; height:110rpx; border-radius:50%; background:#dce8d5; color:#728b66; display:flex; align-items:center; justify-content:center; font-size:44rpx; font-weight:700; flex-shrink:0; border:5rpx solid white; }.user-name { font-size:33rpx; }.user-sub { font-size:21rpx; line-height:1.7; color:#91978b; }.profile-page .section-title { font-size:23rpx; margin:30rpx 40rpx 16rpx; color:#7b8275; font-weight:500; }.profile-page .cell { padding:24rpx 0; min-height:98rpx; border-color:#f0f0e9; font-size:27rpx; }.cell-left { gap:22rpx; }.cell-icon { background:#edf3e8; width:64rpx; height:64rpx; border-radius:20rpx; }.profile-page .btn-danger-ghost { border:0; background:transparent; padding:28rpx 0; font-size:27rpx; }.logout-inner { color:#b77169; }
+/* 参考图：身份卡带真实家庭计数，安全与服务标题归入各自白卡。 */
+.profile-page { padding:0 0 calc(180rpx + env(safe-area-inset-bottom,0px)); background:#f7f5f0; color:#303b33; }
+.profile-hero { padding:calc(var(--status-bar-height,0px) + 26rpx) 0 10rpx; margin-bottom:26rpx; background:#e8edde; }
+.profile-heading { margin:0 28rpx 42rpx; text-align:center; font-size:28rpx; font-weight:500; line-height:1.5; }
+.profile-page .card { border:0; box-shadow:none; background:#fff; border-radius:32rpx; margin:0 24rpx 30rpx; padding:0 32rpx; }
+.profile-page .user-card { display:block; padding:0 16rpx 12rpx; margin-bottom:0; position:relative; }
+.user-row { display:flex; align-items:center; gap:24rpx; padding:0 16rpx 26rpx; min-height:168rpx; }
+.avatar-img,.avatar-initial { width:138rpx; height:138rpx; border:10rpx solid #fff; border-radius:50%; box-sizing:border-box; flex-shrink:0; margin-top:-30rpx; box-shadow:0 8rpx 18rpx rgba(67,91,59,.07); }
+.avatar-initial { color:#718c6b; background:#e8efe3; font-size:48rpx; }
+.user-main { flex:1; min-width:0; padding-top:12rpx; }.user-name { font-size:34rpx; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }.user-sub { font-size:24rpx; color:#929a90; line-height:1.4; margin-top:8rpx; overflow-wrap:anywhere; }
+.user-space { display:flex; align-items:center; gap:8rpx; margin-top:20rpx; font-size:21rpx; color:#414d42; line-height:1.4; text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
+.user-arrow { flex-shrink:0; padding:20rpx 0 20rpx 4rpx; }
+.profile-counts { display:flex; padding:26rpx 10rpx; background:#edf3e7; border-radius:24rpx; }.profile-count { flex:1; display:flex; align-items:center; justify-content:center; gap:22rpx; font-size:24rpx; border-right:1rpx solid #e0e9d9; &:last-child { border:0; } }.count-value { font-size:34rpx; font-weight:650; line-height:1.15; }.space-retry { text-align:center; font-size:20rpx; color:$color-danger; padding:14rpx 0 2rpx; }
+.profile-page .section-title { margin:0; padding:28rpx 0 22rpx; gap:16rpx; font-size:30rpx; font-weight:650; color:#303b33; border-bottom:1rpx solid #f1f2ee; }
+.profile-page .cell { display:flex; justify-content:space-between; padding:18rpx 0; min-height:94rpx; box-sizing:border-box; border-color:#f1f2ee; font-size:27rpx; }.cell-left { flex:1; min-width:0; gap:26rpx; }.cell-icon { width:70rpx; height:70rpx; border-radius:50%; background:#edf3e9; flex-shrink:0; }
+.profile-page .logout-card { padding:18rpx 12rpx; background:#fbfaf6; }
+.profile-page .btn-danger-ghost { background:#eef3e9; color:#6b8968; padding:22rpx 0; border:2rpx solid #a8bea0; border-radius:44rpx; box-shadow:none; line-height:1.1; font-size:28rpx; &::after { border:0; } }.logout-inner { color:#6b8968; gap:12rpx; }
+/* 业务图标沿用调用尺寸，避免宽屏 H5 内联 px 与页面 rpx 尺度分离。 */
+.user-space :deep(.app-icon) { width:25rpx !important; height:25rpx !important; }
+.user-space :deep(.app-icon:last-child) { width:21rpx !important; height:21rpx !important; }
+.user-arrow :deep(.app-icon) { width:34rpx !important; height:34rpx !important; }
+.profile-count :deep(.app-icon) { width:46rpx !important; height:46rpx !important; }
+.section-title :deep(.app-icon) { width:36rpx !important; height:36rpx !important; }
+.cell-icon :deep(.app-icon) { width:34rpx !important; height:34rpx !important; }
+.cell :deep(.app-icon.arrow) { width:30rpx !important; height:30rpx !important; }
+.logout-inner :deep(.app-icon) { width:32rpx !important; height:32rpx !important; }
+@media screen and (max-width:360px) { .user-row { gap:16rpx; padding-left:8rpx; padding-right:8rpx; }.avatar-img,.avatar-initial { width:126rpx; height:126rpx; }.user-name { font-size:32rpx; }.user-space { font-size:20rpx; }.profile-page .card { padding-left:26rpx; padding-right:26rpx; }.profile-page .user-card { padding-left:12rpx; padding-right:12rpx; } }
 </style>

@@ -111,6 +111,29 @@ class Regression(unittest.TestCase):
         db.session.commit()
         self.call("POST", "/auth/refresh", 401, {"refresh_token": old})
 
+    def test_item_expiry_overview_counts_and_isolation(self):
+        today = dt.date.today()
+        cases = [
+            ("expired", today - dt.timedelta(days=1), self.space.id, None),
+            ("today", today, self.space.id, None),
+            ("seventh-day", today + dt.timedelta(days=7), self.space.id, None),
+            ("eighth-day", today + dt.timedelta(days=8), self.space.id, None),
+            ("undated", None, self.space.id, None),
+            ("deleted", today - dt.timedelta(days=2), self.space.id, dt.datetime.now()),
+            ("other-family", today - dt.timedelta(days=3), self.other_space.id, None),
+        ]
+        for name, expiry_date, family_id, deleted_at in cases:
+            db.session.add(Item(name=name, family_id=family_id,
+                                expiry_date=expiry_date, deleted_at=deleted_at))
+        db.session.commit()
+        data = self.call("GET", "/stats/overview")
+        self.assertEqual(data["item_total"], 5)
+        self.assertEqual(data["expired_total"], 1)
+        self.assertEqual(data["expiring_next_7_days"], 2)
+        self.assertEqual(data["expiring_soon"], 3)  # 旧字段保留包含过期的口径。
+        self.assertEqual(data["expired_total"] + data["expiring_next_7_days"],
+                         data["expiring_soon"])
+
     def test_invalid_query_parameters(self):
         for path in ("/items?category_id=abc", "/todos?category_id=abc",
                      "/stats/purchase-expense?months=abc", "/stats/todo-completion?days=abc",

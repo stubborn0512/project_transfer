@@ -7,8 +7,8 @@
     </view>
 
     <view class="card form">
-      <input class="input" v-model="username" placeholder="用户名" />
-      <input class="input" v-model="password" password placeholder="密码" />
+      <view class="field"><view class="field-icon"><app-icon name="user" :size="40" /></view><input v-model="username" placeholder="用户名" /></view>
+      <view class="field"><view class="field-icon"><app-icon name="shield" :size="40" /></view><input v-model="password" password placeholder="密码" @confirm="onLogin" /></view>
       <button class="btn-primary" :class="{ disabled: loading }" @click="onLogin" :disabled="loading">
         {{ loading ? "登录中…" : "登 录" }}
       </button>
@@ -70,57 +70,24 @@ export default {
 
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
-
-.login-page {
-  min-height: 100vh;
-  background: $color-bg;
-  padding-top: 72rpx;
-}
-.hero-img {
-  width: 300rpx;
-  height: 300rpx;
-  margin: 0 auto 12rpx;
-  display: block;
-}
-.hero {
-  text-align: center;
-  padding: 40rpx 0 80rpx;
-}
-.logo-ring {
-  width: 152rpx;
-  height: 152rpx;
-  margin: 0 auto 32rpx;
-  border-radius: 50%;
-  background: linear-gradient(160deg, $color-primary 0%, $color-primary-dark 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: $shadow-primary;
-}
-.title {
-  font-size: $fs-display;
-  font-weight: 600;
-  color: $color-text;
-  letter-spacing: 4rpx;
-}
-.subtitle {
-  margin-top: 16rpx;
-  font-size: $fs-sub;
-  color: $color-text-sub;
-}
-.form {
-  margin: 0 48rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 28rpx;
-}
-.row-links {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8rpx;
-}
-.link {
-  color: $color-primary;
-  font-size: $fs-sub;
-}
+.login-page { min-height: 100vh; box-sizing: border-box; color: #284238; background: #f7f5ee; padding: 142rpx 0 120rpx; position: relative; overflow: hidden; }
+.login-page::after { content: ''; position: absolute; left: -20%; bottom: -100rpx; width: 140%; height: 270rpx; border-radius: 50% 50% 0 0; background: #dde5d6; opacity: .65; pointer-events: none; }
+.hero { text-align: center; padding: 0 0 66rpx; position: relative; z-index: 1; }
+.hero-img { width: 520rpx; height: 310rpx; margin: 0 auto 12rpx; display: block; }
+.title { font-size: 58rpx; line-height: 1.35; font-weight: 700; letter-spacing: 1rpx; }
+.subtitle { margin-top: 14rpx; font-size: 30rpx; font-weight: 500; color: #5c6763; }
+.form { margin: 0 42rpx; padding: 34rpx 30rpx; border: none; border-radius: 34rpx; background: #fff; box-shadow: 0 12rpx 30rpx rgba(58,74,56,.07); position: relative; z-index: 1; display: flex; flex-direction: column; gap: 28rpx; }
+.field { display: flex; align-items: center; gap: 30rpx; padding: 0 32rpx; height: 90rpx; box-sizing: border-box; border-radius: 30rpx; background: #f4f6f3; }
+.field input { flex: 1; min-width: 0; height: 100%; font-size: 30rpx; color: #35483c; }
+/* 图标随登录字段缩放，局部覆盖尺寸，不改变首页或公共 Tabbar。 */
+.field-icon { width: 40rpx; height: 40rpx; flex: 0 0 40rpx; display: flex; align-items: center; }
+.field-icon :deep(.app-icon) { width: 100% !important; height: 100% !important; }
+@media (min-width: 600px) { .field-icon { width: 22px; height: 22px; flex-basis: 22px; } }
+.btn-primary { margin-top: 6rpx; padding: 0; height: 88rpx; line-height: 88rpx; font-size: 36rpx; letter-spacing: 5rpx; border-radius: 30rpx; background: #5e866c; box-shadow: none; }
+.row-links { display: flex; align-items: center; justify-content: space-between; margin-top: 6rpx; }
+.link { flex: 1; color: #5e8068; font-size: 27rpx; font-weight: 500; text-align: center; }
+.link + .link { border-left: 2rpx solid #eee; }
+@media (min-width: 600px) { .hero, .form { max-width: 660rpx; margin-left: auto; margin-right: auto; } }
+@media (max-height: 720px) { .login-page { padding-top: 50rpx; padding-bottom: 50rpx; } .hero { padding-bottom: 34rpx; } .hero-img { width: 340rpx; height: 200rpx; } .title { font-size: 48rpx; } }
+@media (min-width: 600px) and (max-height: 760px) { .login-page { padding-top: 20px; } .hero-img { width: 210px; height: 125px; } .title { font-size: 30px; } .subtitle { font-size: 16px; } .hero { padding-bottom: 24px; } .form { width: 430px; padding: 22px; gap: 16px; } .field { height: 54px; border-radius: 18px; gap: 16px; padding: 0 20px; } .field input { font-size: 17px; } .btn-primary { height: 54px; line-height: 54px; font-size: 22px; border-radius: 18px; } .link { font-size: 16px; } }
 </style>

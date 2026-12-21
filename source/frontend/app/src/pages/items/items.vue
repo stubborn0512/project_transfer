@@ -2,11 +2,11 @@
   <view class="page items-page" @keydown="onPageKeydown">
     <view class="items-header">
       <view class="header-copy">
-        <view class="page-title" role="heading" aria-level="1">物品管理</view>
+        <view class="page-title" role="heading" aria-level="1"><app-icon name="home" :size="38" color="primary" />物品管理</view>
         <view class="page-summary">
           <text>共 <text class="summary-number">{{ overview ? overview.item_total : '—' }}</text> 件物品</text>
           <view class="summary-dot" />
-          <text class="summary-expiry">临期 / 过期 <text class="summary-number">{{ overview ? overview.expiring_soon : '—' }}</text> 件</text>
+          <text class="summary-expiry">临期 <text class="summary-number">{{ overview && overview.expiring_next_7_days !== undefined ? overview.expiring_next_7_days : '—' }}</text> 件 · 过期 <text class="summary-number">{{ overview && overview.expired_total !== undefined ? overview.expired_total : '—' }}</text> 件</text>
         </view>
         <view v-if="overviewError" class="summary-retry" @click="loadOverview">概览加载失败，点击重试</view>
       </view>
@@ -16,16 +16,21 @@
       </button>
     </view>
 
+    <view class="overview-strip">
+      <view class="overview-cell"><view class="stat-mark cube-mark"><app-icon name="box" :size="50" color="primary" /></view><view><text class="stat-value">{{ overview ? overview.item_total : '—' }}</text><view>物品总数</view></view></view>
+      <view class="overview-cell"><view class="stat-mark clock-mark"><app-icon name="clock" :size="50" color="warn" /></view><view><text class="stat-value">{{ overview && overview.expiring_next_7_days !== undefined ? overview.expiring_next_7_days : '—' }}</text><view>临期提醒</view></view></view>
+      <view class="overview-cell"><view class="stat-mark alert-mark"><app-icon name="alert" :size="50" color="danger" /></view><view><text class="stat-value">{{ overview && overview.expired_total !== undefined ? overview.expired_total : '—' }}</text><view>已过期</view></view></view>
+    </view>
     <view class="search-bar">
       <view class="search-box">
-        <view class="ui-symbol symbol-search" aria-hidden="true" />
+        <button class="search-submit" aria-label="执行搜索" @click="reload"><view class="ui-symbol symbol-search" aria-hidden="true" /></button>
         <input class="search-input" v-model="keyword" placeholder="搜索名称、型号、备注或位置"
           aria-label="搜索物品" confirm-type="search" @confirm="reload" />
         <button role="button" tabindex="0" v-if="keyword" class="clear-search" aria-label="清空搜索" @click="clearSearch">
           <view class="ui-symbol symbol-close" aria-hidden="true" />
         </button>
       </view>
-      <button role="button" tabindex="0" class="search-btn" @click="reload">搜索</button>
+      <button role="button" tabindex="0" class="search-btn" :aria-label="showTrash ? '返回正常物品' : '打开回收站'" @click="setTrash(!showTrash)"><view class="ui-symbol symbol-trash" aria-hidden="true" />{{ showTrash ? '返回列表' : '回收站' }}</button>
     </view>
 
     <view class="category-wrap">
@@ -73,17 +78,14 @@
           <view class="item-main">
             <view class="item-heading">
               <view class="item-name">{{ it.name }}</view>
-              <button role="button" tabindex="0" class="item-action" :class="{ restore: showTrash }" :disabled="busyActionId !== null"
-                :aria-label="`${showTrash ? '恢复' : '删除'}${it.name}`"
-                @click.stop="showTrash ? onRestore(it) : onDelete(it)">
-                <view class="ui-symbol" :class="showTrash ? 'symbol-restore' : 'symbol-trash'" aria-hidden="true" />
-                <text>{{ busyActionId === it.id ? '处理中' : (showTrash ? '恢复' : '删除') }}</text>
-              </button>
+              <text class="card-status" :class="expiryTone(it.expiry_date)">{{ it.expiry_date ? expiryLabel(it.expiry_date) : '未设期限' }}</text>
             </view>
-            <view class="item-category">{{ it.category_name || '未分类' }}</view>
-            <view class="item-location">
-              <view class="ui-symbol symbol-pin" aria-hidden="true" />
-              <text>{{ it.location || '未设置收纳位置' }}</text>
+            <view class="item-tags">
+              <view class="item-category"><app-icon name="box" :size="18" color="grey" />{{ it.category_name || '未分类' }}</view>
+              <view class="item-location">
+                <view class="ui-symbol symbol-pin" aria-hidden="true" />
+                <text>{{ it.location || '未设位置' }}</text>
+              </view>
             </view>
             <view class="item-values">
               <view class="item-quantity">数量 <text>{{ it.quantity }}{{ it.unit || '' }}</text></view>
@@ -91,15 +93,16 @@
                 {{ it.purchase_amount !== null && it.purchase_amount !== undefined ? formatMoney(it.purchase_amount) : '未记录价格' }}
               </text>
             </view>
+            <view class="item-footer" :class="expiryTone(it.expiry_date)">
+              <view class="expiry-date"><view class="ui-symbol symbol-clock" aria-hidden="true" /><text>{{ it.expiry_date ? `有效期至 ${it.expiry_date}` : '未设置有效期' }}</text></view>
+            </view>
           </view>
-        </view>
-        <view class="item-footer" :class="expiryTone(it.expiry_date)">
-          <view class="expiry-date">
-            <view class="ui-symbol symbol-clock" aria-hidden="true" />
-            <text>{{ it.expiry_date ? `有效期至 ${it.expiry_date}` : '未设置有效期' }}</text>
+          <view class="item-actions">
+            <button role="button" tabindex="0" class="item-action" :class="{ restore: showTrash }" :disabled="busyActionId !== null" :aria-label="`${showTrash ? '恢复' : '删除'}${it.name}`" @click.stop="showTrash ? onRestore(it) : onDelete(it)">
+              <view class="ui-symbol" :class="showTrash ? 'symbol-restore' : 'symbol-trash'" aria-hidden="true" /><text>{{ busyActionId === it.id ? '处理中' : (showTrash ? '恢复' : '删除') }}</text>
+            </button>
+            <button v-if="!showTrash" class="manage-action" @click.stop="goDetail(it)"><app-icon name="settings" :size="20" color="primary" />管理</button>
           </view>
-          <text v-if="it.expiry_date" class="expiry-badge">{{ expiryLabel(it.expiry_date) }}</text>
-          <text v-else class="expiry-hint">按需管理</text>
         </view>
       </view>
 
@@ -129,11 +132,12 @@ import { apiItems, apiCategories, apiDeleteItem, apiRestoreItem, apiStatsOvervie
 import { formatMoney } from "../../utils/format";
 import config from "../../config";
 import EmptyState from "../../components/empty-state/empty-state.vue";
+import AppIcon from "../../components/app-icon/app-icon.vue";
 import CustomTabbar from "../../components/custom-tabbar/custom-tabbar.vue";
 import { ensureUser } from "../../utils/auth";
 
 export default {
-  components: { EmptyState, CustomTabbar },
+  components: { EmptyState, AppIcon, CustomTabbar },
   data() {
     return {
       keyword: "", appliedKeyword: "", categoryId: null, showTrash: false,
@@ -142,7 +146,7 @@ export default {
       loading: false, listError: "", categoriesError: false, overviewError: false,
       requestSerial: 0, overviewSerial: 0, categoriesSerial: 0,
       loadedQuery: null, failedRequest: null, busyActionId: null, failedImages: {},
-      uploadPrefix: config.UPLOAD_PREFIX,
+      uploadPrefix: config.UPLOAD_PREFIX, actionSerial: 0, unloaded: false,
     };
   },
   computed: {
@@ -173,11 +177,17 @@ export default {
     Promise.all([this.reload(), this.loadCategories()]).finally(() => uni.stopPullDownRefresh());
   },
   onUnload() {
+    this.unloaded = true;
+    this.actionSerial += 1;
+    this.busyActionId = null;
     this.requestSerial += 1;
     this.overviewSerial += 1;
     this.categoriesSerial += 1;
   },
   methods: {
+    validCount(value) { return Number.isSafeInteger(value) && value >= 0; },
+    validId(value) { return Number.isSafeInteger(value) && value > 0; },
+    validPage(data) { return !!(data && Array.isArray(data.list) && this.validCount(data.total) && data.list.every(it => it && this.validId(it.id) && typeof it.name === "string")); },
     formatMoney,
     onPageKeydown(event) {
       // #ifdef H5
@@ -213,8 +223,13 @@ export default {
       return "有效期内";
     },
     itemImage(it) {
-      if (!it.image_url || this.failedImages[it.id]) return "/static/illustrations/default-item-cover.png";
-      return /^https?:\/\//i.test(it.image_url) ? it.image_url : this.uploadPrefix + it.image_url;
+      const fallback = "/static/illustrations/default-item-cover.png";
+      if (!it || this.failedImages[it.id] || typeof it.image_url !== "string") return fallback;
+      const url = it.image_url;
+      if (/[\s\\\u0000-\u001f\u007f]/.test(url)) return fallback;
+      if (/^https?:\/\/[^/?#]+(?:[/?#]|$)/i.test(url)) return url;
+      if (!/^\/uploads\/[A-Za-z0-9_./-]+$/.test(url) || url.split("/").some(part => part === "." || part === "..")) return fallback;
+      return String(this.uploadPrefix || "").replace(/\/$/, "") + url;
     },
     onImageError(id) { this.failedImages = { ...this.failedImages, [id]: true }; },
     async loadOverview() {
@@ -222,6 +237,7 @@ export default {
       try {
         const data = await apiStatsOverview();
         if (serial !== this.overviewSerial) return;
+        if (!data || ![data.item_total, data.expiring_next_7_days, data.expired_total].every(this.validCount)) throw new Error("物品概览响应无效");
         this.overview = data;
         this.overviewError = false;
       } catch (e) {
@@ -233,7 +249,8 @@ export default {
       try {
         const data = await apiCategories();
         if (serial !== this.categoriesSerial) return;
-        this.categories = data.list || [];
+        if (!data || !Array.isArray(data.list) || !data.list.every(c => c && this.validId(c.id) && typeof c.name === "string")) throw new Error("分类响应无效");
+        this.categories = data.list;
         this.categoriesError = false;
       } catch (e) {
         if (serial === this.categoriesSerial) this.categoriesError = true;
@@ -286,8 +303,9 @@ export default {
           include_deleted: this.showTrash ? "1" : undefined,
         });
         if (serial !== this.requestSerial) return;
+        if (!this.validPage(data)) throw new Error("物品列表响应无效");
         this.total = data.total;
-        this.list = reset ? (data.list || []) : this.list.concat(data.list || []);
+        this.list = reset ? data.list : this.list.concat(data.list);
         this.page = nextPage;
         this.loadedQuery = query;
       } catch (e) {
@@ -312,34 +330,43 @@ export default {
       uni.navigateTo({ url: id ? `/pages/item-form/item-form?id=${id}` : "/pages/item-form/item-form" });
     },
     onDelete(it) {
-      if (this.busyActionId !== null) return;
-      uni.showModal({
-        title: "移入回收站",
-        content: `确定删除「${it.name}」吗？历史记录保留，可在回收站恢复。`,
-        confirmText: "删除", confirmColor: "#C5655A",
-        success: async (res) => {
-          if (!res.confirm || this.busyActionId !== null) return;
-          this.busyActionId = it.id;
-          try {
-            await apiDeleteItem(it.id);
-            uni.showToast({ title: "已移入回收站", icon: "success" });
-            await this.reload();
-          } catch (e) {
-            // 请求封装已提示错误，保留当前物品供重试。
-          } finally { this.busyActionId = null; }
-        },
-      });
+      if (this.unloaded || this.busyActionId !== null || !it || !this.validId(it.id)) return;
+      const id = it.id, name = it.name, serial = ++this.actionSerial;
+      this.busyActionId = id;
+      let handled = false;
+      const release = () => { if (serial === this.actionSerial) this.busyActionId = null; };
+      const fail = () => { if (!handled) { handled = true; release(); } };
+      try {
+        uni.showModal({
+          title: "移入回收站", content: `确定删除「${name}」吗？历史记录保留，可在回收站恢复。`,
+          confirmText: "删除", confirmColor: "#C5655A", fail,
+          success: async (res) => {
+            if (handled) return;
+            handled = true;
+            if (!res || !res.confirm || this.unloaded || serial !== this.actionSerial) { release(); return; }
+            try {
+              await apiDeleteItem(id);
+              if (this.unloaded || serial !== this.actionSerial) return;
+              uni.showToast({ title: "已移入回收站", icon: "success" });
+              await this.reload();
+            } catch (e) { /* 删除失败保留物品；请求层展示错误。 */ }
+            finally { release(); }
+          },
+        });
+      } catch (e) { fail(); }
     },
     async onRestore(it) {
-      if (this.busyActionId !== null) return;
-      this.busyActionId = it.id;
+      if (this.unloaded || this.busyActionId !== null || !it || !this.validId(it.id)) return;
+      const id = it.id, serial = ++this.actionSerial;
+      this.busyActionId = id;
       try {
-        await apiRestoreItem(it.id);
+        await apiRestoreItem(id);
+        if (this.unloaded || serial !== this.actionSerial) return;
         uni.showToast({ title: "已恢复", icon: "success" });
         await this.reload();
       } catch (e) {
         // 请求封装已提示错误，保留当前回收站内容。
-      } finally { this.busyActionId = null; }
+      } finally { if (serial === this.actionSerial) this.busyActionId = null; }
     },
   },
 };
@@ -419,4 +446,39 @@ export default {
 .skeleton-cover { width: 148rpx; height: 160rpx; border-radius: 28rpx; background: $color-primary-bg; }
 .skeleton-copy { flex: 1; view { height: 24rpx; margin-bottom: 20rpx; border-radius: 12rpx; background: $color-primary-bg; &:first-child { width: 75%; height: 32rpx; } &:last-child { width: 60%; margin-bottom: 0; } } }
 @media (prefers-reduced-motion: reduce) { .search-btn, .chip, .item-action, .empty-action, .load-more { transition: none; } }
+/* 第二次效果图：暖白背景、紧凑三列概览、照片左置的管理卡片。 */
+.items-page { background:#f7f5ef; color:#27312b; padding-top:30rpx; }
+.items-header { margin:0 28rpx 28rpx; }.page-title { font-size:36rpx; }.page-summary { font-size:23rpx; margin-top:16rpx; }.header-trash { display:none; }
+.overview-strip { display:flex; margin:0 28rpx 30rpx; background:#fffefa; border-radius:30rpx; padding:26rpx 18rpx; box-shadow:0 8rpx 20rpx rgba(60,76,48,.07); }
+.overview-cell { flex:1; display:flex; align-items:center; gap:10rpx; font-size:18rpx; color:#454b45; border-right:1rpx solid #efefe8; &:last-child { border:0; } }.stat-value { font-size:43rpx; font-weight:700; line-height:1.1; }.stat-mark { width:58rpx; height:66rpx; border-radius:22rpx; flex-shrink:0; background:#edf3e8; position:relative; }.cube-mark:before { content:''; position:absolute; inset:15rpx; background:#6c8d6d; border-radius:4rpx; transform:rotate(-15deg); }.clock-mark { background:#fff0db; &:before { content:''; position:absolute; inset:12rpx; border-radius:50%; background:#ffb54e; } &:after { content:''; position:absolute; width:5rpx; height:17rpx; background:white; left:28rpx; top:22rpx; border-radius:3rpx; } }.alert-mark { background:#ffedef; color:#ff616a; font-size:48rpx; font-weight:bold; text-align:center; }
+.search-bar { padding:0 28rpx; display:flex; gap:14rpx; margin-bottom:22rpx; }.search-box { height:78rpx; box-shadow:none; }.search-input { font-size:22rpx; }.search-btn { height:78rpx; min-width:120rpx; background:#879a80; font-size:23rpx; box-shadow:none; }.cat-track { gap:10rpx; padding:4rpx 28rpx; }.items-page .chip { min-height:68rpx; padding:0 22rpx; font-size:22rpx; box-shadow:none; &.active { background:#879a80; box-shadow:none; } }.category-wrap { margin-bottom:24rpx; }.list-toolbar { margin:0 28rpx 24rpx; }.trash-toggle { background:transparent; padding:0; gap:8rpx; button { height:66rpx; padding:0 24rpx; font-size:22rpx; &.active { background:#879a80; color:white; box-shadow:none; } } }.result-count { color:#333; font-size:23rpx; }
+.item-card { position:relative; margin:0 28rpx 16rpx; border-radius:32rpx; padding:26rpx 24rpx 0; box-shadow:none; }.item-body { align-items:flex-start; gap:24rpx; padding-bottom:14rpx; }.item-cover { width:150rpx; height:150rpx; border-radius:24rpx; }.item-main { position:relative; padding-right:104rpx; }.item-heading { min-height:40rpx; }.item-name { font-size:29rpx; font-weight:650; padding-right:4rpx; }.item-action { position:absolute; top:0; right:0; width:74rpx; min-height:80rpx; background:#fff2f2; font-size:19rpx; border-radius:22rpx; }.item-category { display:inline-block; padding:3rpx 9rpx; font-size:18rpx; background:#f0f2ed; color:#58605a; }.item-location { display:inline-flex; font-size:18rpx; margin:8rpx 0 0 8rpx; gap:4rpx; .ui-symbol { width:18rpx; height:18rpx; } }.item-values { justify-content:flex-start; gap:18rpx; margin-top:10rpx; }.item-quantity { font-size:19rpx; }.item-price { color:#303530; font-size:21rpx; }.item-footer { margin-left:174rpx; min-height:48rpx; padding:6rpx 0 16rpx; font-size:18rpx; }.expiry-badge,.expiry-hint { display:none; }.card-status { display:inline-block; padding:5rpx 10rpx; background:#edf4ea; color:#658a65; border-radius:24rpx; font-size:18rpx; margin-bottom:6rpx; &.is-soon { background:#fff3e3; color:#f1a247; } &.is-expired { background:#fff0f0; color:#ed5d62; } }.items-page .items-fab { width:100rpx; height:100rpx; right:28rpx; background:#75896d; bottom:calc(154rpx + env(safe-area-inset-bottom,0px)); }
+/* 参考图布局：标题/概览/检索/双态列表；卡片内容与动作双列分离。 */
+.items-page { padding-top: calc(var(--status-bar-height, 0px) + 32rpx); padding-bottom: calc(260rpx + env(safe-area-inset-bottom, 0px)); }
+.items-header { margin: 0 28rpx 28rpx; }
+.page-title { display:flex; align-items:center; gap:14rpx; font-size:34rpx; font-weight:700; }
+.page-summary { font-size:24rpx; color:#333b34; gap:10rpx; margin-top:18rpx; }
+.summary-number { color:inherit; }.summary-expiry { color:#ed7750; }
+.overview-strip { padding:24rpx 22rpx; min-height:128rpx; box-sizing:border-box; margin-bottom:32rpx; }
+.overview-cell { gap:10rpx; font-size:18rpx; padding:0 8rpx; }.stat-value { font-size:44rpx; color:#232a25; }.stat-mark { width:70rpx; height:76rpx; border-radius:24rpx; display:flex; align-items:center; justify-content:center; &::before,&::after { display:none; } }
+.search-bar { padding-bottom:0; margin-bottom:24rpx; }.search-box { height:82rpx; padding:0 22rpx; gap:12rpx; border-radius:44rpx; }.search-input { font-size:23rpx; }.search-submit { background:transparent; padding:0; width:38rpx; height:60rpx; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.search-btn { gap:8rpx; height:82rpx; min-width:140rpx; padding:0 18rpx; font-size:20rpx; background:#879a80; .ui-symbol { width:29rpx; height:29rpx; } }
+.category-wrap { margin-bottom:24rpx; }.cat-track { gap:12rpx; }.items-page .chip { min-height:68rpx; padding:0 22rpx; font-size:22rpx; }
+.list-toolbar { margin-bottom:26rpx; }.trash-toggle button { height:68rpx; gap:8rpx; font-size:23rpx; padding:0 24rpx; }.result-count { font-size:24rpx; }
+.item-card { padding:26rpx 22rpx; margin-bottom:18rpx; border-radius:32rpx; background:#fff; }
+.item-body { padding:0; align-items:flex-start; gap:24rpx; }.item-cover { width:150rpx; height:150rpx; border-radius:24rpx; }
+.item-main { padding:0; flex:1; min-width:0; }.item-heading { align-items:center; gap:8rpx; min-height:40rpx; }.item-name { font-size:28rpx; line-height:1.35; padding:0; }.card-status { margin:0; flex-shrink:0; max-width:114rpx; font-size:17rpx; line-height:1.35; padding:7rpx 12rpx; }
+.item-tags { display:flex; gap:8rpx; margin-top:12rpx; flex-wrap:wrap; }.item-category,.item-location { display:inline-flex; align-items:center; margin:0; padding:4rpx 7rpx; gap:4rpx; font-size:18rpx; border-radius:12rpx; background:#f2f4ef; color:#697268; }.item-location { max-width:100%; }
+.item-values { margin-top:12rpx; gap:12rpx; flex-wrap:wrap; }.item-quantity { font-size:19rpx; }.item-price { font-size:20rpx; color:#303530; }.item-footer { margin:14rpx 0 0; min-height:46rpx; padding:12rpx 0 0; font-size:18rpx; color:#80857e; }.expiry-date { gap:6rpx; .ui-symbol { width:20rpx; height:20rpx; } }
+.item-actions { width:80rpx; align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:22rpx; padding-left:12rpx; border-left:1rpx solid #f1f2ee; flex-shrink:0; }
+.item-action { position:static; width:76rpx; min-height:88rpx; padding:12rpx 0; border-radius:20rpx; font-size:18rpx; color:#ed5a60; background:#fcf1f0; .ui-symbol { width:30rpx; height:30rpx; } }
+.manage-action { display:flex; align-items:center; justify-content:center; gap:4rpx; width:86rpx; padding:7rpx 3rpx; font-size:17rpx; background:transparent; color:#5e8068; border:1rpx solid #8aa48b !important; border-radius:20rpx; }
+.items-page .items-fab { width:100rpx; height:100rpx; right:28rpx; bottom:calc(160rpx + env(safe-area-inset-bottom,0px)); }
+/* 页面图标与容器使用同一 rpx 尺度，覆盖 H5 AppIcon 的全窗口 px 内联值。
+   仅作用于物品页，保护首页和公共底栏。 */
+.page-title :deep(.app-icon) { width:38rpx !important; height:38rpx !important; }
+.stat-mark :deep(.app-icon) { width:50rpx !important; height:50rpx !important; }
+.item-category :deep(.app-icon) { width:18rpx !important; height:18rpx !important; }
+.manage-action :deep(.app-icon) { width:20rpx !important; height:20rpx !important; }
+@media screen and (max-width:360px) { .item-body { gap:14rpx; }.item-cover { width:126rpx; height:142rpx; }.item-name { font-size:27rpx; }.card-status { font-size:16rpx; padding:6rpx 8rpx; }.item-actions { width:70rpx; padding-left:8rpx; }.item-action { width:68rpx; }.manage-action { width:76rpx; } }
 </style>

@@ -29,6 +29,14 @@ def overview():
         Item.expiry_date.is_not(None),
         Item.expiry_date <= today + datetime.timedelta(days=7)).count()
 
+    # 第二次物品页三卡使用精确日期口径；保留 expiring_soon 兼容首页。
+    active_items = Item.query.filter(Item.family_id == g.family_id,
+                                     Item.deleted_at.is_(None))
+    expired_total = active_items.filter(Item.expiry_date < today).count()
+    expiring_next_7_days = active_items.filter(
+        Item.expiry_date >= today,
+        Item.expiry_date <= today + datetime.timedelta(days=7)).count()
+
     month_expense = db.session.query(db.func.coalesce(
         db.func.sum(HistoryRecord.amount), 0)).filter(
         HistoryRecord.family_id == g.family_id,
@@ -49,6 +57,8 @@ def overview():
     return ok({
         "item_total": item_total,
         "expiring_soon": expiring_soon,
+        "expired_total": expired_total,
+        "expiring_next_7_days": expiring_next_7_days,
         "month_expense": float(month_expense or 0),
         "todo_total": todo_total,
         "todo_pending": todo_pending,

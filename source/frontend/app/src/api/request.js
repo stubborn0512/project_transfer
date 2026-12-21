@@ -128,8 +128,43 @@ export function del(url, data) {
   return request({ url, method: "DELETE", data });
 }
 
+// #ifdef H5
+async function uploadBrowserFile(url, file, name) {
+  const fullUrl = config.BASE_URL + url;
+  const form = new FormData();
+  form.append(name, file, file.name);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    const res = await fetch(fullUrl, {
+      method: "POST", body: form, signal: controller.signal,
+      headers: { Authorization: getToken() ? `Bearer ${getToken()}` : "" },
+    });
+    const body = await res.json();
+    if (res.ok && body.code === 0) return body.data;
+    logApiFailure(fullUrl, "POST", res.status, body);
+    if (res.status === 401 || body.code === 2001 || body.code === 2002) {
+      clearAuth();
+      uni.showToast({ title: body.message || "请先登录", icon: "none" });
+      setTimeout(() => uni.reLaunch({ url: "/pages/login/login" }), 800);
+    } else {
+      uni.showToast({ title: body.message || "上传失败", icon: "none" });
+    }
+    throw asError(body, res.status, fullUrl, "POST");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// #endif
+
 /** 文件上传（multipart） */
 export function uploadFile(url, filePath, name = "file") {
+  // #ifdef H5
+  // 浏览器文件输入返回 File，不能当作 uni.uploadFile 的本地路径使用。
+  if (typeof File !== "undefined" && filePath instanceof File) {
+    return uploadBrowserFile(url, filePath, name);
+  }
+  // #endif
   return new Promise((resolve, reject) => {
     uni.uploadFile({
       url: config.BASE_URL + url,
