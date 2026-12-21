@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T03:24:19.132Z",
+  "timestamp": "2026-12-21T04:33:14.507Z",
   "status": "BUILD_AND_STATIC_CHECKS_PASSED_RUNTIME_NOT_VERIFIED",
   "appid": "wx04f965f4517f0428",
   "source": "../frontend/app/src",
@@ -7,9 +7,9 @@
   "renderer": "webview",
   "pages": 21,
   "tabs": 5,
-  "rawBytes": 7311793,
-  "finalBytes": 1455131,
-  "packageMiB": 1.387721061706543,
+  "rawBytes": 7436713,
+  "finalBytes": 1535422,
+  "packageMiB": 1.4642925262451172,
   "optimization": {
     "changed": 269,
     "savedBytes": 5945090,
@@ -3517,16 +3517,8 @@
   },
   "embeddedBackgrounds": [
     {
-      "stylesheet": "pages/backup/backup.wxss",
-      "asset": "static/illustrations/backup-hero.png"
-    },
-    {
       "stylesheet": "pages/home/home.wxss",
       "asset": "static/illustrations/home-banner-scene.png"
-    },
-    {
-      "stylesheet": "pages/space/space.wxss",
-      "asset": "static/illustrations/space-hero.png"
     }
   ],
   "mediaQuality": {
@@ -3750,7 +3742,7 @@
     {
       "name": "Single main package below 2 MiB",
       "passed": true,
-      "detail": 1455131
+      "detail": 1535422
     },
     {
       "name": "WebView isolated from original Skyline example",

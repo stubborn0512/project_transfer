@@ -164,3 +164,14 @@
 | E-20261220-SCHOOL-STATUS | 材料导航与状态索引 | [材料清单与填写状态.md](06_学校过程材料/材料清单与填写状态.md) | 三件套登记为文件已接入，正式采用与提交/验收状态分开记录；题名、需求基准和后续修订仍待确认 |
 
 本轮仅修改根README、学校材料README、材料状态清单及本索引，并追加当前空间工作日志；不拆分原件包、不去重、不合并两套工作记忆、不运行历史脚本，不改学校模板、题名、签字、日期或系统源码。未进行Git提交、分支同步或推送。
+
+## 十五、第二次UI微信同步与21页模拟器截图（2026-12-21）
+
+| 编号 | 证据 | 文件位置 | 说明与验证边界 |
+|---|---|---|---|
+| E-20261221-WECHAT-SYNC | 从uni-app源码重新构建独立微信工程 | `source/miniprogram-1/migration-validation.json` | 实际 `mp-weixin` 构建 `DONE Build complete.`；21页、5Tab、46/46静态检查、1,535,422字节；脚本内 `runtime` 仍为构建时快照，不代表运行结果 |
+| E-20261221-WECHAT-RENDER | 本轮微信模拟器21页运行截图与采集记录 | [page-renders-2026-12-21/](ui-upgrade/page-renders-2026-12-21/) | 21张原始PNG、均347×775、21个独立哈希；逐页读取真实 currentPage；详情由真实物品卡片进入；不复用历史截图 |
+| E-20261221-WECHAT-RUNTIME | 微信开发者工具实际运行与登录 | `ui-upgrade/page-renders-2026-12-21/capture-status.json` | 真实用户/管理员表单登录，管理员正常退出；无诊断令牌注入；未执行业务增删改、AI发送、备份导出恢复或账户写操作；非真机、非完整滚动/1:1验收 |
+| E-20261221-WECHAT-PRIVACY | 管理员用户页身份的入库遮盖 | `ui-upgrade/page-renders-2026-12-21/admin-users.png` | 入库版遮盖5个可见账号身份；原图仅本地保存于 `ui-upgrade/screenshots/private-page-renders/admin-users-2026-12-21.png`（Git忽略）；未截图密码 |
+
+本轮仅将第二次UI同步到本地独立微信编译目录并完成模拟器截图归档与文档更新；未执行微信上传、提审、发布或正式部署；`main` 未更新。
