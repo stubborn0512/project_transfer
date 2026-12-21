@@ -50,10 +50,8 @@ start "FamilyAssistant-Backend-5000" /D "%BACKEND%" cmd /k "venv\Scripts\python.
 echo [4/4] Starting H5 dev server on port 5173 (new window) ...
 start "FamilyAssistant-H5-5173" /D "%FRONTEND%" cmd /k "npm run dev:h5"
 echo.
-echo Waiting about 10 seconds for services to come up ...
-timeout /t 10 /nobreak >nul
-echo.
-"%BACKEND%\venv\Scripts\python.exe" "%~dp0check_env.py"
+echo Waiting up to 60 seconds for backend (5000) and H5 (5173) to become ready ...
+"%BACKEND%\venv\Scripts\python.exe" "%~dp0check_env.py" --wait 60
 set "CHK=%ERRORLEVEL%"
 echo.
 if "%CHK%"=="0" (
@@ -61,7 +59,7 @@ if "%CHK%"=="0" (
   echo   H5 user app    http://localhost:5173/
   echo   Admin login    http://localhost:5173/#/pages/admin/login
   echo   Backend health http://127.0.0.1:5000/api/v1/health
-  echo   WeChat app     import source\miniprogram-1 in WeChat DevTools (miniprogramRoot=wechat)
+  echo   WeChat app     import source\miniprogram-1 in WeChat DevTools - miniprogramRoot is wechat
 ) else (
   echo Services are not fully ready. Check the [FAIL] items above and the two new windows.
 )

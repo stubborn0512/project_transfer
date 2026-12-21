@@ -28,7 +28,8 @@
 | B12 | P2 | 过期公告详情仍可访问 | `get_notice` 增加 `expires_at <= now → 404` | 回归新增 `test_expired_notice_detail_not_found` |
 | B13 | P2 | `PATCH /users/me`、`/users/me/space`、`/reminders/<id>/read`、`/reminders/config` 类型异常 500 | 统一 body 对象/类型/长度/枚举校验；phone/email 唯一校验；`avatar_url` 仅允许 `/uploads/` 或 http(s) | 集成第 2/9 节与回归非法参数断言 |
 | B14 | P2 | 物品列表 `sort` 可传任意值 | 白名单 7 个字段 + `asc/desc`，非法回退 `updated_at desc`（空值后置） | 集成 `sort=name:asc` 与非法 sort 回退 |
-| B15 | 安全 | 旧验收脚本 `acceptance_m1.py` / `acceptance_m2.py` 硬编码数据库密码与管理员口令，并默认直连正式库 5000 | 改为从 `backend/.env` 与环境变量读取；新增隔离守卫（`DB_NAME` 必须含 `test`、`BASE_URL` 不可为 `:5000`、管理员凭据必须由 `ADMIN_USERNAME`/`ADMIN_PASSWORD` 提供，否则拒绝运行）；M2 恶意备份断言更新为当前契约（预检即 400 `code=5002` 不落库；全新用户 B 仅分类/提醒配置同名冲突，物品/待办/历史无冲突） | 隔离库运行：m1 105/105、m2 51/51；守卫测试（默认正式库配置）被拒绝 |
+| B15 | 安全 | 旧验收脚本 `acceptance_m1.py` / `acceptance_m2.py` 硬编码数据库密码与管理员口令，并默认直连正式库 5000 | 改为从 `backend/.env` 与环境变量读取；新增隔离守卫（`DB_NAME` 必须含 `test`、`BASE_URL` 不可为 `:5000`、管理员凭据必须由 `ADMIN_USERNAME`/`ADMIN_PASSWORD` 提供，否则拒绝运行）；M2 恶意备份断言更新为当前契约（预检即 400 `code=5002` 不落库；全新用户 B 仅分类/提醒配置同名冲突，物品/待办/历史无冲突） | 隔离库运行：m1 105/105、m2 51/51；守卫测试（默认正式库配置）被拒绝；S6 脚本管理员凭据亦改为环境变量提供（无凭据时守卫拒绝） |
+| B16 | 脚本 | `deploy/start_all.bat` 启动后端后 0 秒即自检，误报 `[FAIL] 后端服务 :5000`；且输出误走“Services are not fully ready”失败提示分支 | ① 原 `timeout /t 10` 在 Git Bash PATH 下命中 GNU timeout（报 `invalid time interval '/t'`）导致等待立即失效 → 改为 `check_env.py --wait 60` 轮询等待后端 health（code=0）与 H5 :5173 就绪（最多 60 秒）后再完整检查；② `if "%CHK%"=="0" (...)` 块内 echo 文案含未转义右括号 `(…wechat)` 提前关闭块导致 `else` 分支误执行 → 文案改为无括号 | 修复后 `stop_all.bat` → `start_all.bat` 实测：预检 10 PASS；完整检查 **12 PASS / 0 WARN / 0 FAIL**；打印 `Started successfully` 与访问地址；5000/5173 均 HTTP 200 |
 
 ### 3. 回归与构建结果（均为修复后最新代码实测）
 
@@ -40,7 +41,7 @@
 | M2 旧验收（隔离库） | 同上 `acceptance_m2.py` | **51/51 PASS** |
 | 前端 H5 生产构建 | `npm run build:h5` | `DONE Build complete.`，产物 `source/frontend/app/dist/build/h5`（index.html + assets + static） |
 | 环境自检 | `deploy/check_env.py`（一键启动后的 5000+5173 在线状态） | **12 PASS / 0 WARN / 0 FAIL** |
-| 一键脚本 | `deploy/stop_all.bat --no-pause` → `deploy/start_all.bat --no-pause` | stop 终止 4 个项目进程并释放 5000/5001/5173；start 预检通过并拉起 5000 与 5173，自检全 PASS |
+| 一键脚本 | `deploy/stop_all.bat --no-pause` → `deploy/start_all.bat --no-pause` | stop 终止 4 个项目进程并释放 5000/5001/5173；start 预检 10 PASS → 拉起 5000 与 5173 → 轮询等待就绪后完整自检 **12 PASS / 0 FAIL**，输出 `Started successfully` 与访问地址（修复等待逻辑与批处理分支后复测，详见 B16） |
 | H5 真实浏览器（Chrome + puppeteer，375×812，隔离库 5001） | 真实登录 `s6demo_35786` 与管理员，逐页截图 14+ 张（本地 `temp/s6_runtime/h5-shots`，不入库） | 登录→home→items→todos→profile→item-form→backup→space→stats→管理端 5 页；**console error 0 / pageerror 0 / ≥400 API 0** |
 | 微信构建 | `node source/miniprogram-1/build-wechat.cjs` | 21 页 / 5 Tab / **46 项静态检查通过**、errors 空；raw 8,537,924 → final 1,635,483 字节、embeddedBackgrounds 2 |
 | 微信运行（清缓存后） | `cleanCompileCache` → `simulator_refresh` → 真实表单登录 `testuser1` / 管理员 → 逐页 `currentPage` 校验 → 重拍 21 页截图（340×764） | 21 页路由逐一核对通过；物品详情由真实 `.item-card` 点击进入（`id=5`）；管理控制台 `.logout` 按钮退出回到登录页；`01-login.png` 为空字段；console `grep -i error` 空；network **101 个响应全部 200**（含 /auth/login、/auth/logout、/users/me/space、/stats/*、/todos、/reminders、/history、/admin/overview、/admin/users、/admin/categories、/admin/logs、/admin/notices；另 68 个 `/SdkReport` 为开发者工具自身请求） |
@@ -72,7 +73,7 @@
 
 ### 7. Git 交付
 
-- 代码、素材、截图、脚本与文档提交 `1cb99a388f81d2da756dea1a1d4bb6562b8270fe` 至 `work` 分支并推送 `origin/work`；**未合并/不推送 `main`**（保持 `348524b68f74126ae30a8b635d4976dfa14d048c`，待用户验收后再决定）。随后文档补记提交记录本 SHA 与远端核对结果，最终 HEAD 见「五、Git 记录」。
+- 代码、素材、截图、脚本与文档提交 `1cb99a388f81d2da756dea1a1d4bb6562b8270fe` 至 `work` 分支并推送 `origin/work`；**未合并/不推送 `main`**（保持 `348524b68f74126ae30a8b635d4976dfa14d048c`，待用户验收后再决定）。随后文档补记提交 `70271488a81b82dbe11943e6511998604b6d104f` 记录本 SHA。之后再追加脚本修复提交（B16：`deploy/check_env.py`、`deploy/start_all.bat` 与对应文档）并推送 `origin/work`，其自身 SHA 由最终交付报告给出（避免自引用）。
 
 ## 第二次效果图复盘、跨端差异根因与素材修正（2026-12-21 下午）
 
@@ -241,7 +242,7 @@
 |---|---|
 | 分支 | `work`（`main` 保持初始，未合并） |
 | 最近内容提交（代码/素材） | `1cb99a388f81d2da756dea1a1d4bb6562b8270fe` — S6: 全链路回归修复、UI素材接入与成品交付（2026-12-21，92 文件） |
-| 当前执行首项提交链 | `5fcecd5`（v0.6.0 末次修正）→ `ea51d48` → `10c0f4c` → `060d677` → `7118ae2` → `348524b` → `1cb99a3`（S6 交付）→ 文档补记提交 |
+| 当前执行首项提交链 | `5fcecd5`（v0.6.0 末次修正）→ `ea51d48` → `10c0f4c` → `060d677` → `7118ae2` → `348524b` → `1cb99a3`（S6 交付）→ `7027148`（文档补记）→ 脚本修复提交（B16，见最终交付报告） |
 | v0.6.0 功能提交链 | `09851dd`（重置密码固定123456）→ `bb10da8`（支出联动）→ `bc1c683`（AI填表化）→ `eba02bb`（图片加固）→ `216ec85`（家庭空间）→ `4eef905`（配置安全）→ `5fcecd5`（vite 修正） |
 | 远程仓库 | https://github.com/stubborn0512/project_transfer （**Private**） |
 | 推送状态 | S6 交付提交 `1cb99a3` 及文档补记提交推送 `origin/work`（**不更新 `main`**，`main` 停在 `348524b68f74126ae30a8b635d4976dfa14d048c`）；`git ls-remote` 核对结果见最终交付报告 |

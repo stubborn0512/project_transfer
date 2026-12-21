@@ -15,6 +15,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -24,6 +25,19 @@ FRONTEND = ROOT / "source" / "frontend" / "app"
 MINIPROGRAM = ROOT / "source" / "miniprogram-1"
 
 PREFLIGHT = "--preflight" in sys.argv
+
+
+def _wait_seconds():
+    for i, arg in enumerate(sys.argv):
+        if arg == "--wait" and i + 1 < len(sys.argv):
+            try:
+                return max(0, int(sys.argv[i + 1]))
+            except ValueError:
+                return 0
+    return 0
+
+
+WAIT_SECONDS = _wait_seconds()
 
 RESULTS = []
 
@@ -79,6 +93,34 @@ def main():
     print(" 家庭生活助手系统 · 环境自检" + ("（启动前预检）" if PREFLIGHT else "（完整检查）"))
     print(" 项目根目录:", ROOT)
     print("=" * 70)
+
+    # 0. 可选等待服务就绪（供 start_all.bat 在启动新窗口后调用，不依赖 cmd 的 timeout）
+    if WAIT_SECONDS > 0 and not PREFLIGHT:
+        env_preview = load_env(BACKEND / ".env")
+        try:
+            port_preview = int(env_preview.get("PORT", "5000") or 5000)
+        except ValueError:
+            port_preview = 5000
+        deadline = time.time() + WAIT_SECONDS
+        ready = False
+        print(f"等待服务就绪（最多 {WAIT_SECONDS} 秒）：后端 :{port_preview} 与 H5 :5173 ...")
+        while time.time() < deadline:
+            api_up = tcp_open("127.0.0.1", port_preview)
+            h5_up = tcp_open("localhost", 5173) or tcp_open("::1", 5173) or tcp_open("127.0.0.1", 5173)
+            if api_up and h5_up:
+                status, body = http_get(f"http://127.0.0.1:{port_preview}/api/v1/health")
+                good = False
+                if status == 200 and isinstance(body, bytes):
+                    try:
+                        good = json.loads(body.decode("utf-8", "replace")).get("code") == 0
+                    except Exception:  # noqa: BLE001
+                        good = b'"code":0' in body.replace(b" ", b"")
+                if good:
+                    ready = True
+                    break
+            time.sleep(0.8)
+        print("服务已就绪，开始完整检查。" if ready else "等待超时，仍继续执行检查（可查看新打开窗口中的启动日志）。")
+        print("-" * 70)
 
     # 1. Python 与虚拟环境
     report("INFO", "Python", f"{sys.version.split()[0]}  ({sys.executable})")
