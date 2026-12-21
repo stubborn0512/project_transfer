@@ -6,7 +6,7 @@
     <!-- 空间概览 -->
     <view class="card space-card">
       <view class="space-head">
-        <view class="space-icon"><app-icon name="home" :size="60" color="primary" /></view>
+        <view class="space-icon"><image class="space-art" src="/static/illustrations/space-house-icon.png" mode="aspectFit" aria-hidden="true" /></view>
         <view class="space-main">
           <view class="space-name">{{ space.name }}</view>
           <view class="space-sub">创建于 {{ createdAtText }}</view>
@@ -151,6 +151,9 @@ export default {
 .space-icon { width: 104rpx; height: 104rpx; border-radius: 26rpx; background: #e0e9d4; box-shadow: inset 0 3rpx 6rpx #ffffff99, 0 5rpx 10rpx #85956d16; }.space-name { font-size: 32rpx; color: #56664d; }.space-sub { font-size: 21rpx; color: #939d86; }.space-stats { margin-top: 28rpx; padding-top: 24rpx; border-color: #dce4d1; }.stat-num { color: #788e67; font-size: 35rpx; }.stat-label { font-size: 22rpx; color: #8a967b; }.stat + .stat { border-left: 1rpx solid #dce4d1; }
 .form { padding: 28rpx; }.f-row { display: block; padding: 0; margin: 24rpx 0; border: none; }.f-label { display: block; font-size: 25rpx; color: #727e65; width: auto; margin-bottom: 16rpx; }.f-input { width: auto; font-size: 25rpx; padding: 23rpx 24rpx; background: #f7f8f1; border: 1rpx solid #e0e6d7; border-radius: 20rpx; color: #647258; min-height: 40rpx; }.description { height: 132rpx; line-height: 1.6; }
 .space-tip { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 24rpx; padding: 20rpx; background: #f1f5e9; border-radius: 18rpx; font-size: 21rpx; line-height: 1.8; color: #8d997d; }.op-card { padding: 0; background: transparent; border: 0; box-shadow: none; }.btn-primary { background: #819b70; border-radius: 24rpx; box-shadow: 0 8rpx 18rpx #6d845c24; font-size: 28rpx; padding: 27rpx 0; }
+/* 第二次效果图：手绘风格房子底块图标替换通用 AppIcon。 */
+.space-page .space-icon { width: 116rpx; height: 116rpx; border-radius: 30rpx; background: transparent; box-shadow: none; overflow: visible; }
+.space-art { width: 116rpx; height: 112rpx; display: block; }
 /* 业务图标与页面 rpx 同尺度，不修改公共图标组件。 */
 .space-icon :deep(.app-icon) { width: 60rpx !important; height: 60rpx !important; }
 .status-pill :deep(.app-icon) { width: 30rpx !important; height: 30rpx !important; }

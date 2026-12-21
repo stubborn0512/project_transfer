@@ -4,7 +4,8 @@ import datetime
 from flask import Blueprint, g, request
 
 from app.common.auth import user_required
-from app.common.response import BizError, ok, paginate_query
+from app.common.response import (BizError, ok, paginate_query, parse_boolean,
+                                 parse_integer)
 from app.extensions import db
 from app.models import Reminder, ReminderConfig
 
@@ -34,18 +35,26 @@ def list_reminders():
     query = Reminder.query.filter(Reminder.family_id == g.family_id,
                                   Reminder.deleted_at.is_(None))
     if args.get("status"):
+        if args["status"] not in ("PENDING", "SENT", "DONE", "CANCELLED"):
+            raise BizError("VALIDATION_FAILED", "提醒状态取值不合法")
         query = query.filter(Reminder.status == args["status"])
     if args.get("type"):
+        if args["type"] not in ("TODO_DUE", "ITEM_EXPIRY", "WARRANTY_EXPIRY",
+                                "CONSUMABLE_REPLACE"):
+            raise BizError("VALIDATION_FAILED", "提醒类型取值不合法")
         query = query.filter(Reminder.reminder_type == args["type"])
     if args.get("level"):
-        # level 为派生字段：先粗筛状态再在内存过滤由 paginate 外层处理成本高，
-        # 简化：OVERDUE 用 remind_at < now，UPCOMING 用 remind_at >= now
+        if args["level"] not in ("OVERDUE", "UPCOMING"):
+            raise BizError("VALIDATION_FAILED", "level 仅支持 OVERDUE|UPCOMING")
+        # 与 _derive_level 一致：优先使用 next_remind_at（业务周期时间）判断是否到期
         now = datetime.datetime.now()
+        reference = db.func.coalesce(Reminder.next_remind_at, Reminder.remind_at)
         if args["level"] == "OVERDUE":
-            query = query.filter(Reminder.remind_at < now,
+            query = query.filter(reference < now,
                                  Reminder.status.in_(["PENDING", "SENT"]))
         else:
-            query = query.filter(Reminder.remind_at >= now)
+            query = query.filter(db.or_(Reminder.status.notin_(["PENDING", "SENT"]),
+                                        reference >= now))
     if args.get("since"):
         try:
             since = datetime.datetime.fromtimestamp(int(args["since"]))
@@ -79,8 +88,13 @@ def mark_read(reminder_id):
     reminder = db.session.get(Reminder, reminder_id)
     if reminder is None or reminder.family_id != g.family_id or reminder.deleted_at is not None:
         raise BizError("NOT_FOUND")
-    data = request.get_json(silent=True) or {}
-    if data.get("action") == "cancel":
+    data = request.get_json(silent=True)
+    if data is not None and not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
+    action = (data or {}).get("action")
+    if action is not None and action not in ("done", "cancel"):
+        raise BizError("VALIDATION_FAILED", "action 仅支持 cancel 或不传")
+    if action == "cancel":
         reminder.status = "CANCELLED"
     else:
         reminder.status = "DONE"
@@ -100,11 +114,15 @@ def get_config():
 @user_required
 def update_config():
     """更新提醒配置（lead_days / enabled）"""
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
     items = data.get("items")
     if not isinstance(items, list):
         raise BizError("VALIDATION_FAILED", "items 需为数组")
     for entry in items:
+        if not isinstance(entry, dict):
+            raise BizError("VALIDATION_FAILED", "items 每项需为对象")
         rtype = entry.get("reminder_type")
         if rtype not in ("TODO_DUE", "ITEM_EXPIRY", "WARRANTY_EXPIRY", "CONSUMABLE_REPLACE"):
             raise BizError("VALIDATION_FAILED", f"reminder_type 不合法: {rtype}")
@@ -114,12 +132,9 @@ def update_config():
             cfg = ReminderConfig(family_id=g.family_id, reminder_type=rtype)
             db.session.add(cfg)
         if "lead_days" in entry:
-            try:
-                cfg.lead_days = max(0, int(entry["lead_days"]))
-            except (TypeError, ValueError):
-                raise BizError("VALIDATION_FAILED", "lead_days 必须为非负整数")
+            cfg.lead_days = parse_integer(entry["lead_days"], "lead_days", 0, 36500)
         if "enabled" in entry:
-            cfg.enabled = bool(entry["enabled"])
+            cfg.enabled = parse_boolean(entry["enabled"], "enabled")
         cfg.updated_by = g.current_user.id
     db.session.commit()
     rows = ReminderConfig.query.filter_by(family_id=g.family_id, deleted_at=None).all()

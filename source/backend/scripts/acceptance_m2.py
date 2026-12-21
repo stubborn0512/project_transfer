@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
 """M2 备份恢复与数据安全验收（真实接口 + 真实数据库核对）。
 
-用法：python scripts/acceptance_m2.py
+用法（仅限隔离环境）：
+    DB_NAME=family_assistant_test BASE_URL=http://127.0.0.1:5001/api/v1 \
+    ADMIN_USERNAME=admin ADMIN_PASSWORD=<隔离库管理员密码> \
+    python scripts/acceptance_m2.py
+- 数据库连接从 backend/.env 与进程环境变量读取，脚本不保存任何口令
+- 安全守卫：DB_NAME 必须包含 test，BASE_URL 不可指向 5000 端口（正式后端）
 - 用户空间导出/下载/导入预览/冲突识别/skip/overwrite/确认门禁/失败中止
 - 管理员全库备份/下载/清理
 - 安全项：上传限制、路径穿越、密码哈希、JWT 失效、refresh 一次性、令牌越权
@@ -9,15 +14,48 @@
 """
 import io
 import json
+import os
 import sys
 import time
+from pathlib import Path
 
 import pymysql
 import requests
 
-BASE = "http://127.0.0.1:5000/api/v1"
-DB_CONF = dict(host="127.0.0.1", port=3306, user="root", password="123456",
-               database="family_assistant", charset="utf8mb4", autocommit=True)
+BASE = (os.environ.get("BASE_URL") or "http://127.0.0.1:5001/api/v1").rstrip("/")
+_ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+
+
+def _load_env_file():
+    data = {}
+    if _ENV_FILE.exists():
+        for raw in _ENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            data[k.strip()] = v.strip().strip('"').strip("'")
+    return data
+
+
+_ENV = {**_load_env_file(), **os.environ}
+DB_CONF = dict(
+    host=_ENV.get("DB_HOST", "127.0.0.1"),
+    port=int(_ENV.get("DB_PORT", "3306")),
+    user=_ENV.get("DB_USER", "root"),
+    password=_ENV.get("DB_PASSWORD", ""),
+    database=_ENV.get("DB_NAME", ""),
+    charset="utf8mb4",
+    autocommit=True,
+)
+ADMIN_USERNAME = _ENV.get("ADMIN_USERNAME", "")
+ADMIN_PASSWORD = _ENV.get("ADMIN_PASSWORD", "")
+if "test" not in DB_CONF["database"].lower():
+    raise SystemExit("拒绝执行：DB_NAME 必须指向隔离测试库（名称包含 test），当前=%r" % DB_CONF["database"])
+if ":5000" in BASE:
+    raise SystemExit("拒绝执行：BASE_URL 不可指向正式后端 5000 端口，当前=%r" % BASE)
+if not ADMIN_USERNAME or not ADMIN_PASSWORD:
+    raise SystemExit("请在隔离环境通过 ADMIN_USERNAME / ADMIN_PASSWORD 提供管理员凭据（脚本不保存口令）")
 
 results = []
 
@@ -57,7 +95,7 @@ def main():
     tok_b, uid_b, fid_b = d["access_token"], d["user"]["id"], d["space"]["id"]
     created.append(uid_b)
     cB = {"Authorization": f"Bearer {tok_b}"}
-    ra = requests.post(f"{BASE}/auth/login", json={"username": "admin", "password": "admin123"}, timeout=10)
+    ra = requests.post(f"{BASE}/auth/login", json={"username": ADMIN_USERNAME, "password": ADMIN_PASSWORD}, timeout=10)
     cAdm = {"Authorization": f"Bearer {ra.json()['data']['access_token']}"}
 
     # A 建数据：2 物品 1 待办
@@ -119,7 +157,11 @@ def main():
     r = requests.post(f"{BASE}/backup/import/preview", files={"file": ("backup.json", io.BytesIO(backup_json.encode()), "application/json")},
                       headers=cB, timeout=10)
     t_b = r.json()["data"]["upload_token"]
-    check("预检-B空间无冲突", r.json()["data"]["conflicts"]["total"] == 0)
+    conflicts_b = r.json()["data"]["conflicts"]
+    # 全新用户 B 仍有注册时预置的同名待办分类/提醒配置与全局分类，这些按同名/同类型计为冲突（skip 时复用既有）；
+    # 业务数据（物品/待办/历史）在 B 空间不应出现冲突。
+    check("预检-B空间业务数据无冲突", conflicts_b["items"] == [] and conflicts_b["todos"] == []
+          and conflicts_b["history"] == [], conflicts_b)
 
     # ===== 导入应用：确认门禁/策略/越权 =====
     sect("导入应用")
@@ -140,18 +182,16 @@ def main():
     r = requests.post(f"{BASE}/backup/import/apply", json={"upload_token": t_b, "confirm": True}, headers=cB, timeout=10)
     check("应用-token一次性(复用拒绝)", r.status_code == 400, r.json().get("message"))
 
-    # ===== 恶意/损坏备份文件 → 整体中止，不产生脏数据 =====
+    # ===== 恶意/损坏备份文件 → 预检即拒绝，不产生脏数据 =====
     sect("损坏备份中止与事务安全")
     evil = {"version": "v1", "items": [{"id": None, "name": "恶意物品", "quantity": -999},
                                        {"id": None, "name": "", "quantity": 1},
                                        {"id": None, "name": "状态非法", "status": "HACKED"}],
             "todos": [{"id": None, "title": "恶意待办", "priority": "P0"}]}
+    before = dbq("SELECT COUNT(*) FROM item WHERE family_id=%s", (fid_a,))[0][0]
     r = requests.post(f"{BASE}/backup/import/preview", files={"file": ("evil.json", io.BytesIO(json.dumps(evil).encode()), "application/json")},
                       headers=cA, timeout=10)
-    t_evil = r.json()["data"]["upload_token"]
-    before = dbq("SELECT COUNT(*) FROM item WHERE family_id=%s", (fid_a,))[0][0]
-    r = requests.post(f"{BASE}/backup/import/apply", json={"upload_token": t_evil, "confirm": True}, headers=cA, timeout=10)
-    check("恶意备份-导入中止 400", r.status_code == 400 and r.json()["code"] == 5002, r.json().get("message"))
+    check("恶意备份-预检拒绝 400", r.status_code == 400 and r.json()["code"] == 5002, r.json().get("message"))
     after = dbq("SELECT COUNT(*) FROM item WHERE family_id=%s", (fid_a,))[0][0]
     check("恶意备份-零脏数据落库", before == after, f"before={before} after={after}")
     rows = dbq("SELECT COUNT(*) FROM item WHERE quantity<0")

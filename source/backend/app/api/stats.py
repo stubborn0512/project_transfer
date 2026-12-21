@@ -37,12 +37,15 @@ def overview():
         Item.expiry_date >= today,
         Item.expiry_date <= today + datetime.timedelta(days=7)).count()
 
+    next_month_start = (month_start.replace(day=28) + datetime.timedelta(days=4)).replace(day=1)
     month_expense = db.session.query(db.func.coalesce(
         db.func.sum(HistoryRecord.amount), 0)).filter(
         HistoryRecord.family_id == g.family_id,
         HistoryRecord.record_type == "PURCHASE",
         HistoryRecord.deleted_at.is_(None),
-        HistoryRecord.occurred_at >= month_start).scalar()
+        HistoryRecord.occurred_at >= datetime.datetime.combine(month_start, datetime.time.min),
+        HistoryRecord.occurred_at < datetime.datetime.combine(next_month_start, datetime.time.min)
+    ).scalar()
 
     todo_total = Todo.query.filter(Todo.family_id == g.family_id,
                                    Todo.deleted_at.is_(None)).count()

@@ -1,5 +1,6 @@
 <template>
   <view class="page register-page">
+    <image class="leaf-decor" src="/static/illustrations/leaf-sprig-bottom.png" mode="aspectFit" aria-hidden="true" />
     <view class="brand"><app-icon name="home" :size="44" /><text>家庭生活助手</text></view>
     <view class="head">
       <view class="t1">创建账号</view>
@@ -63,6 +64,7 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 .register-page { padding: 124rpx 0 100rpx; color: #3e5846; background: #f6f4ec; position: relative; overflow: hidden; }
+.leaf-decor { position: absolute; left: -28rpx; bottom: 0; width: 300rpx; height: 340rpx; z-index: 0; pointer-events: none; opacity: .95; }
 .register-page::after { content: ''; position: absolute; bottom: -90rpx; left: -15%; width: 130%; height: 240rpx; background: #dee3d6; border-radius: 60% 45% 0 0; opacity: .65; pointer-events: none; }
 .brand { display: flex; align-items: center; gap: 12rpx; margin: 0 46rpx; color: #5e8068; font-size: 26rpx; font-weight: 600; }
 .head { margin: 78rpx 46rpx 0; height: 222rpx; position: relative; z-index: 1; }

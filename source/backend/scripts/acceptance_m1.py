@@ -1,23 +1,59 @@
 # -*- coding: utf-8 -*-
 """M1 全站业务功能验收脚本（真实接口 + 真实数据库核对）。
 
-用法：在 backend 环境下运行  python scripts/acceptance_m1.py
-- 通过 HTTP 调用真实后端接口（默认 http://127.0.0.1:5000）
-- 注册独立测试账号，测试数据全部落在该账号的独立家庭空间，不影响真实用户
+用法（仅限隔离环境）：
+    DB_NAME=family_assistant_test BASE_URL=http://127.0.0.1:5001/api/v1 \
+    ADMIN_USERNAME=admin ADMIN_PASSWORD=<隔离库管理员密码> \
+    python scripts/acceptance_m1.py
+- 数据库连接从 backend/.env 与进程环境变量读取，脚本不保存任何口令
+- 安全守卫：DB_NAME 必须包含 test，BASE_URL 不可指向 5000 端口（正式后端）
+- 通过 HTTP 调用后端接口；注册独立测试账号，测试数据落在测试账号的独立家庭空间
 - 结束时清理本脚本创建的全部测试数据
 - 退出码：0=全部通过，1=存在失败
 """
 import io
 import json
+import os
 import sys
 import time
+from pathlib import Path
 
 import pymysql
 import requests
 
-BASE = "http://127.0.0.1:5000/api/v1"
-DB_CONF = dict(host="127.0.0.1", port=3306, user="root", password="123456",
-               database="family_assistant", charset="utf8mb4")
+BASE = (os.environ.get("BASE_URL") or "http://127.0.0.1:5001/api/v1").rstrip("/")
+_ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+
+
+def _load_env_file():
+    data = {}
+    if _ENV_FILE.exists():
+        for raw in _ENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            data[k.strip()] = v.strip().strip('"').strip("'")
+    return data
+
+
+_ENV = {**_load_env_file(), **os.environ}
+DB_CONF = dict(
+    host=_ENV.get("DB_HOST", "127.0.0.1"),
+    port=int(_ENV.get("DB_PORT", "3306")),
+    user=_ENV.get("DB_USER", "root"),
+    password=_ENV.get("DB_PASSWORD", ""),
+    database=_ENV.get("DB_NAME", ""),
+    charset="utf8mb4",
+)
+ADMIN_USERNAME = _ENV.get("ADMIN_USERNAME", "")
+ADMIN_PASSWORD = _ENV.get("ADMIN_PASSWORD", "")
+if "test" not in DB_CONF["database"].lower():
+    raise SystemExit("拒绝执行：DB_NAME 必须指向隔离测试库（名称包含 test），当前=%r" % DB_CONF["database"])
+if ":5000" in BASE:
+    raise SystemExit("拒绝执行：BASE_URL 不可指向正式后端 5000 端口，当前=%r" % BASE)
+if not ADMIN_USERNAME or not ADMIN_PASSWORD:
+    raise SystemExit("请在隔离环境通过 ADMIN_USERNAME / ADMIN_PASSWORD 提供管理员凭据（脚本不保存口令）")
 
 results = []
 
@@ -277,7 +313,7 @@ def run():
 
     # ========== 管理端 ==========
     sect("管理端")
-    r = requests.post(f"{BASE}/auth/login", json={"username": "admin", "password": "admin123"}, timeout=10)
+    r = requests.post(f"{BASE}/auth/login", json={"username": ADMIN_USERNAME, "password": ADMIN_PASSWORD}, timeout=10)
     check("管理员登录 space=null", r.json()["data"]["space"] is None)
     cAdm = Client(r.json()["data"]["access_token"])
     r = requests.post(f"{BASE}/auth/login", json={"username": "admin", "password": "bad"}, timeout=10)

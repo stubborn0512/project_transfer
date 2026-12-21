@@ -29,14 +29,15 @@ def issue_tokens(user):
         "uid": user.id,
         "role": user.role,
         "tv": user.token_version,
-        "jti": uuid.uuid4().hex,
         "iat": now,
     }
     access_exp = now + current_app.config["JWT_ACCESS_TOKEN_EXPIRES"]
     refresh_exp = now + current_app.config["JWT_REFRESH_TOKEN_EXPIRES"]
 
-    access = _encode({**base, "type": "access", "exp": access_exp})
-    refresh = _encode({**base, "type": "refresh", "exp": refresh_exp})
+    # access 与 refresh 必须使用各自独立的 jti：刷新时只撤销旧 refresh，
+    # 不能连带把当前 access_token 加入黑名单（否则刷新后原会话立即 401）。
+    access = _encode({**base, "type": "access", "jti": uuid.uuid4().hex, "exp": access_exp})
+    refresh = _encode({**base, "type": "refresh", "jti": uuid.uuid4().hex, "exp": refresh_exp})
     return {
         "access_token": access,
         "refresh_token": refresh,

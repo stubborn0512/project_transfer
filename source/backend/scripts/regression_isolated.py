@@ -18,9 +18,9 @@ from sqlalchemy import Integer, event
 from app import create_app
 from app.common.auth import _revoked_jtis, issue_tokens
 from app.extensions import db
-from app.models import (AiCaptureDraft, AiChatMessage, AiChatSession, FamilySpace,
-                        BackupRecord, HistoryRecord, Item, ItemCategory, OperationLog,
-                        Reminder, ReminderConfig, Todo, TodoCategory, User)
+from app.models import (AiCaptureDraft, AiChatMessage, AiChatSession, Announcement,
+                        FamilySpace, BackupRecord, HistoryRecord, Item, ItemCategory,
+                        OperationLog, Reminder, ReminderConfig, Todo, TodoCategory, User)
 from app.api.ai import _normalize_fields, _user_rate
 
 
@@ -104,7 +104,10 @@ class Regression(unittest.TestCase):
 
     def test_refresh_version_and_single_use(self):
         tokens = issue_tokens(self.user)
+        headers = {"Authorization": "Bearer " + tokens["access_token"]}
         self.call("POST", "/auth/refresh", payload={"refresh_token": tokens["refresh_token"]})
+        # 刷新只撤销旧 refresh，不应连带撤销当前 access_token
+        self.call("GET", "/items", headers=headers)
         self.call("POST", "/auth/refresh", 401, {"refresh_token": tokens["refresh_token"]})
         old = issue_tokens(self.user)["refresh_token"]
         self.user.token_version += 1
@@ -137,7 +140,10 @@ class Regression(unittest.TestCase):
     def test_invalid_query_parameters(self):
         for path in ("/items?category_id=abc", "/todos?category_id=abc",
                      "/stats/purchase-expense?months=abc", "/stats/todo-completion?days=abc",
-                     "/items?expiry_soon_days=-1", "/items?status=BAD", "/todos?status=BAD"):
+                     "/items?expiry_soon_days=-1", "/items?status=BAD", "/todos?status=BAD",
+                     "/history?target_id=abc", "/history?item_id=0", "/history?date_from=bad",
+                     "/history?date_from=2026-02-30", "/reminders?level=BAD",
+                     "/reminders?status=BAD"):
             with self.subTest(path=path):
                 self.call("GET", path, 422)
 
@@ -397,6 +403,127 @@ class Regression(unittest.TestCase):
         self.assertEqual(restored_history.todo_id, todo2.id)
         self.assertNotEqual(item2.id, item.id)
         self.assertEqual(Item.query.filter_by(family_id=self.other_space.id).count(), 1)
+
+    def test_item_update_syncs_purchase_history_and_barcode(self):
+        item = self.call("POST", "/items", 201, {
+            "name": "milk", "purchase_date": "2026-01-02", "purchase_amount": "12.50",
+            "barcode": "S6-B1"})
+        other = self.call("POST", "/items", 201, {"name": "other", "barcode": "S6-B2"})
+        self.call("PATCH", f"/items/{item['id']}", 409, {"barcode": "S6-B2"})
+        self.call("PATCH", f"/items/{item['id']}",
+                  payload={"purchase_amount": "99.90", "purchase_date": "2026-02-03"})
+        history = HistoryRecord.query.filter_by(item_id=item["id"], record_type="PURCHASE").one()
+        self.assertEqual(float(history.amount), 99.9)
+        self.assertEqual(history.occurred_at.date(), dt.date(2026, 2, 3))
+        self.assertEqual(history.title, "购入物品「milk」")
+        self.call("PATCH", f"/items/{item['id']}", payload={"name": "new milk"})
+        self.assertEqual(history.title, "购入物品「new milk」")
+        self.call("PATCH", f"/items/{other['id']}",
+                  payload={"purchase_date": "2026-03-04", "purchase_amount": "5"})
+        created = HistoryRecord.query.filter_by(item_id=other["id"], record_type="PURCHASE").one()
+        self.assertEqual(float(created.amount), 5.0)
+        self.call("PATCH", f"/items/{item['id']}",
+                  payload={"purchase_amount": None, "purchase_date": None})
+        self.assertEqual(HistoryRecord.query.filter_by(
+            item_id=item["id"], record_type="PURCHASE", deleted_at=None).count(), 0)
+
+    def test_consumable_cycle_autocomputes_next_replace_and_reminder(self):
+        item = self.call("POST", "/items", 201, {
+            "name": "consumable", "is_consumable": True, "replacement_cycle_days": 7,
+            "purchase_date": (dt.date.today() - dt.timedelta(days=1)).isoformat()})
+        row = db.session.get(Item, item["id"])
+        self.assertEqual(row.next_replace_date, dt.date.today() + dt.timedelta(days=6))
+        self.assertEqual(Reminder.query.filter_by(business_type="ITEM", business_id=item["id"],
+                                                  reminder_type="CONSUMABLE_REPLACE").count(), 1)
+        self.call("PATCH", f"/items/{item['id']}", payload={"replacement_cycle_days": 10})
+        db.session.refresh(row)
+        self.assertEqual(row.next_replace_date, dt.date.today() + dt.timedelta(days=9))
+        self.call("PATCH", f"/items/{item['id']}", payload={"is_consumable": False})
+        db.session.refresh(row)
+        self.assertIsNone(row.next_replace_date)
+        self.assertEqual(Reminder.query.filter_by(business_type="ITEM", business_id=item["id"],
+                                                  reminder_type="CONSUMABLE_REPLACE",
+                                                  status="PENDING").count(), 0)
+
+    def test_todo_patch_status_transition_and_reminder_config(self):
+        due = dt.datetime.now() + dt.timedelta(hours=5)
+        todo = self.call("POST", "/todos", 201, {"title": "t1", "due_at": due.isoformat()})
+        tid = todo["id"]
+        self.assertEqual(Reminder.query.filter_by(business_type="TODO", business_id=tid,
+                                                  status="PENDING").count(), 1)
+        self.call("PATCH", f"/todos/{tid}", payload={"status": "COMPLETED"})
+        row = db.session.get(Todo, tid)
+        self.assertEqual(row.status, "COMPLETED")
+        self.assertIsNotNone(row.completed_at)
+        self.assertEqual(HistoryRecord.query.filter_by(todo_id=tid, record_type="TODO_COMPLETE").count(), 1)
+        self.assertEqual(Reminder.query.filter_by(business_id=tid, status="PENDING").count(), 0)
+        self.call("PATCH", f"/todos/{tid}/complete", payload={"status": "COMPLETED"})
+        self.assertEqual(HistoryRecord.query.filter_by(todo_id=tid, record_type="TODO_COMPLETE").count(), 1)
+        self.call("PATCH", f"/todos/{tid}/complete", payload={"status": "CANCELLED"})
+        self.assertEqual(Reminder.query.filter_by(business_id=tid, status="PENDING").count(), 0)
+        self.call("PATCH", f"/todos/{tid}", payload={"status": "PENDING"})
+        self.assertEqual(Reminder.query.filter_by(business_id=tid, status="PENDING").count(), 1)
+        self.call("PATCH", "/reminders/config", payload={"items": [
+            {"reminder_type": "TODO_DUE", "lead_days": 1, "enabled": False}]})
+        todo2 = self.call("POST", "/todos", 201, {"title": "t2", "due_at": due.isoformat()})
+        self.assertEqual(Reminder.query.filter_by(business_id=todo2["id"]).count(), 0)
+
+    def test_admin_input_validation_and_role_protection(self):
+        headers = {"Authorization": "Bearer " + issue_tokens(self.admin)["access_token"]}
+        self.call("POST", "/admin/backup/cleanup", 422,
+                  {"target": "bogus", "days": "x", "confirm": True}, headers=headers)
+        self.call("POST", "/admin/backup/cleanup", 422,
+                  {"target": "log", "days": "x", "confirm": True}, headers=headers)
+        self.call("POST", "/admin/backup/cleanup", 422,
+                  {"target": "log", "days": 1, "confirm": False}, headers=headers)
+        self.call("POST", "/admin/categories", 422,
+                  {"name": "bad-sort", "sort_order": "x"}, headers=headers)
+        self.call("POST", "/admin/notices", 422,
+                  {"title": {"bad": 1}, "content": "c"}, headers=headers)
+        self.call("PATCH", f"/admin/users/{self.admin.id}/status", 422,
+                  {"status": "DISABLED"}, headers=headers)
+        self.call("POST", f"/admin/users/{self.admin.id}/reset-password", 422, {}, headers=headers)
+        self.call("PATCH", "/users/me", 422, {"nickname": {"bad": 1}})
+
+    def test_expired_notice_detail_not_found(self):
+        ann = Announcement(title="expired", content="x", status="PUBLISHED",
+                           published_at=dt.datetime.now() - dt.timedelta(days=2),
+                           expires_at=dt.datetime.now() - dt.timedelta(days=1))
+        db.session.add(ann)
+        db.session.commit()
+        self.call("GET", f"/notices/{ann.id}", 404)
+
+    def test_reminder_level_filter_matches_derived_level(self):
+        now = dt.datetime.now()
+        overdue = Reminder(family_id=self.space.id, business_type="TODO", business_id=1,
+                           reminder_type="TODO_DUE", title="overdue", remind_at=now,
+                           next_remind_at=now - dt.timedelta(hours=1), status="SENT")
+        upcoming = Reminder(family_id=self.space.id, business_type="TODO", business_id=2,
+                            reminder_type="TODO_DUE", title="upcoming", remind_at=now,
+                            next_remind_at=now + dt.timedelta(days=1), status="SENT")
+        db.session.add_all([overdue, upcoming])
+        db.session.commit()
+        over = self.call("GET", "/reminders?level=OVERDUE")
+        up = self.call("GET", "/reminders?level=UPCOMING")
+        self.assertEqual([r["id"] for r in over["list"]], [overdue.id])
+        self.assertEqual([r["id"] for r in up["list"]], [upcoming.id])
+        self.assertEqual(over["list"][0]["level"], "OVERDUE")
+        self.assertEqual(up["list"][0]["level"], "UPCOMING")
+
+    def test_overview_expense_excludes_next_month(self):
+        today = dt.date.today()
+        current = dt.datetime.combine(today.replace(day=1), dt.time(12, 0))
+        next_month = (today.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+        nxt = dt.datetime.combine(next_month, dt.time(12, 0))
+        db.session.add_all([
+            HistoryRecord(family_id=self.space.id, record_type="PURCHASE", title="cur",
+                          amount=10, occurred_at=current),
+            HistoryRecord(family_id=self.space.id, record_type="PURCHASE", title="next",
+                          amount=100, occurred_at=nxt),
+        ])
+        db.session.commit()
+        data = self.call("GET", "/stats/overview")
+        self.assertEqual(data["month_expense"], 10.0)
 
     def test_role_and_space_isolation(self):
         headers = {"Authorization": "Bearer " + issue_tokens(self.admin)["access_token"]}

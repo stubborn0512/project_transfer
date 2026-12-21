@@ -7,7 +7,7 @@ import os
 from flask import Blueprint, current_app, g, request
 
 from app.common.auth import admin_required
-from app.common.response import BizError, ok, paginate_query
+from app.common.response import BizError, ok, paginate_query, parse_integer
 from app.extensions import db
 from app.models import (Announcement, BackupRecord, HistoryRecord, Item, ItemCategory,
                         OperationLog, Reminder, Todo, TodoCategory, User)
@@ -62,9 +62,11 @@ def change_user_status(user_id):
     user = db.session.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise BizError("NOT_FOUND")
-    if user.id == g.current_user.id:
-        raise BizError("VALIDATION_FAILED", "不能禁用自己的管理员账号")
-    data = request.get_json(silent=True) or {}
+    if user.role == "ADMIN":
+        raise BizError("VALIDATION_FAILED", "管理员账号不可通过用户管理禁用或启用")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
     status = data.get("status")
     if status not in ("ACTIVE", "DISABLED"):
         raise BizError("VALIDATION_FAILED", "status 仅支持 ACTIVE|DISABLED")
@@ -84,6 +86,8 @@ def reset_password(user_id):
     user = db.session.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise BizError("NOT_FOUND")
+    if user.role == "ADMIN":
+        raise BizError("VALIDATION_FAILED", "管理员账号不可在此重置密码")
     # 设计裁决：临时密码固定为 123456（不随机生成，避免真机弹窗中转抄出错），
     # must_change 提示用户首次登录后自行修改
     temp_password = "123456"
@@ -114,8 +118,11 @@ def list_categories():
 @bp.post("/categories")
 @admin_required
 def create_category():
-    data = request.get_json(silent=True) or {}
-    name = (data.get("name") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
+    raw_name = data.get("name")
+    name = raw_name.strip() if isinstance(raw_name, str) else ""
     if not name or len(name) > 64:
         raise BizError("VALIDATION_FAILED", "分类名称长度需为 1-64 字符")
     exists = ItemCategory.query.filter(ItemCategory.name == name,
@@ -123,11 +130,16 @@ def create_category():
                                        ItemCategory.deleted_at.is_(None)).first()
     if exists:
         raise BizError("DUPLICATE", "同名分类已存在")
+    icon = data.get("icon")
+    if icon is not None and (not isinstance(icon, str) or len(icon) > 128):
+        raise BizError("VALIDATION_FAILED", "icon 需为不超过 128 字符的文本")
+    sort_order = parse_integer(data.get("sort_order", 0) if data.get("sort_order") is not None else 0,
+                               "sort_order", -1000000, 1000000)
     cat = ItemCategory(family_id=None, name=name, parent_id=0,
-                       icon=data.get("icon"),
-                       sort_order=int(data.get("sort_order") or 0))
+                       icon=icon, sort_order=sort_order)
     db.session.add(cat)
-    _log_action("CATEGORY", "create", "ITEM_CATEGORY", None, after={"name": name})
+    db.session.flush()
+    _log_action("CATEGORY", "create", "ITEM_CATEGORY", cat.id, after={"name": name})
     db.session.commit()
     return ok(cat.to_dict(item_count=0), message="创建成功", http_status=201)
 
@@ -136,14 +148,17 @@ def create_category():
 @admin_required
 def update_category(cat_id):
     cat = db.session.get(ItemCategory, cat_id)
-    if cat is None or cat.deleted_at is not None:
+    if cat is None or cat.deleted_at is not None or cat.family_id is not None:
         raise BizError("NOT_FOUND")
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
     before = {"name": cat.name, "status": cat.status, "sort_order": cat.sort_order}
     if "name" in data:
-        name = (data["name"] or "").strip()
-        if not name:
-            raise BizError("VALIDATION_FAILED", "分类名称不能为空")
+        raw_name = data["name"]
+        name = raw_name.strip() if isinstance(raw_name, str) else ""
+        if not name or len(name) > 64:
+            raise BizError("VALIDATION_FAILED", "分类名称长度需为 1-64 字符")
         exists = ItemCategory.query.filter(ItemCategory.name == name,
                                            ItemCategory.family_id.is_(None),
                                            ItemCategory.deleted_at.is_(None),
@@ -152,13 +167,16 @@ def update_category(cat_id):
             raise BizError("DUPLICATE", "同名分类已存在")
         cat.name = name
     if "sort_order" in data:
-        cat.sort_order = int(data["sort_order"] or 0)
+        cat.sort_order = parse_integer(data["sort_order"], "sort_order", -1000000, 1000000)
     if "status" in data:
         if data["status"] not in ("ACTIVE", "DISABLED"):
             raise BizError("VALIDATION_FAILED", "status 取值不合法")
         cat.status = data["status"]
     if "icon" in data:
-        cat.icon = data["icon"]
+        icon = data["icon"]
+        if icon is not None and (not isinstance(icon, str) or len(icon) > 128):
+            raise BizError("VALIDATION_FAILED", "icon 需为不超过 128 字符的文本")
+        cat.icon = icon
     _log_action("CATEGORY", "update", "ITEM_CATEGORY", cat_id, before,
                 {"name": cat.name, "status": cat.status, "sort_order": cat.sort_order})
     db.session.commit()
@@ -170,7 +188,7 @@ def update_category(cat_id):
 def delete_category(cat_id):
     """删除分类：引用物品置为未分类（category_id=NULL），历史保留分类名快照【C1】"""
     cat = db.session.get(ItemCategory, cat_id)
-    if cat is None or cat.deleted_at is not None:
+    if cat is None or cat.deleted_at is not None or cat.family_id is not None:
         raise BizError("NOT_FOUND")
     ref_count = Item.query.filter(Item.category_id == cat_id,
                                   Item.deleted_at.is_(None)).count()
@@ -200,11 +218,19 @@ def list_notices():
 @bp.post("/notices")
 @admin_required
 def create_notice():
-    data = request.get_json(silent=True) or {}
-    title = (data.get("title") or "").strip()
-    content = (data.get("content") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
+    raw_title = data.get("title")
+    raw_content = data.get("content")
+    title = raw_title.strip() if isinstance(raw_title, str) else ""
+    content = raw_content.strip() if isinstance(raw_content, str) else ""
     if not title or not content:
         raise BizError("VALIDATION_FAILED", "标题与正文不能为空")
+    if len(title) > 200:
+        raise BizError("VALIDATION_FAILED", "公告标题不能超过 200 字")
+    if len(content) > 10000:
+        raise BizError("VALIDATION_FAILED", "公告正文不能超过 10000 字")
     level = data.get("level", "NORMAL")
     if level not in ("NORMAL", "IMPORTANT"):
         raise BizError("VALIDATION_FAILED", "level 取值不合法")
@@ -227,11 +253,21 @@ def update_notice(notice_id):
     ann = db.session.get(Announcement, notice_id)
     if ann is None or ann.deleted_at is not None:
         raise BizError("NOT_FOUND")
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
     before = {"title": ann.title, "status": ann.status}
-    if "title" in data and data["title"].strip():
-        ann.title = data["title"].strip()[:200]
-    if "content" in data and data["content"].strip():
+    if "title" in data:
+        if not isinstance(data["title"], str) or not data["title"].strip():
+            raise BizError("VALIDATION_FAILED", "公告标题不能为空")
+        if len(data["title"].strip()) > 200:
+            raise BizError("VALIDATION_FAILED", "公告标题不能超过 200 字")
+        ann.title = data["title"].strip()
+    if "content" in data:
+        if not isinstance(data["content"], str) or not data["content"].strip():
+            raise BizError("VALIDATION_FAILED", "公告正文不能为空")
+        if len(data["content"].strip()) > 10000:
+            raise BizError("VALIDATION_FAILED", "公告正文不能超过 10000 字")
         ann.content = data["content"].strip()
     if "level" in data:
         if data["level"] not in ("NORMAL", "IMPORTANT"):
@@ -334,6 +370,8 @@ def download_full_backup(token):
     if not info or info["expires"] < datetime.datetime.now():
         _admin_download_tokens.pop(token, None)
         raise BizError("NOT_FOUND", "下载链接无效或已过期")
+    if info.get("user_id") != g.current_user.id:
+        raise BizError("NOT_FOUND", "下载链接无效或已过期")
     _admin_download_tokens.pop(token, None)
     record = db.session.get(BackupRecord, info["record_id"])
     if record is None or not record.file_path:
@@ -348,13 +386,18 @@ def download_full_backup(token):
 @admin_required
 def cleanup():
     """系统级清理：target=draft|log|deleted|expired_token，需 confirm=true"""
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
     target = data.get("target")
-    days = max(1, int(data.get("days") or 30))
-    cutoff = datetime.datetime.now() - datetime.timedelta(days=days)
-
+    if target not in ("draft", "log", "deleted", "expired_token"):
+        raise BizError("VALIDATION_FAILED",
+                       "target 仅支持 draft|log|deleted|expired_token")
     if data.get("confirm") is not True:
         raise BizError("VALIDATION_FAILED", "清理操作必须显式 confirm=true（不可逆）")
+    days = parse_integer(data["days"] if "days" in data and data["days"] is not None else 30,
+                         "days", 1, 3650)
+    cutoff = datetime.datetime.now() - datetime.timedelta(days=days)
 
     removed = 0
     if target == "draft":

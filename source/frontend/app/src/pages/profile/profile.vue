@@ -1,11 +1,12 @@
 <template>
   <view class="page profile-page">
     <view class="profile-hero">
-      <view class="profile-heading">我的</view>
+      <image class="profile-top-bg" src="/static/illustrations/profile-top-bg.png" mode="aspectFit" aria-hidden="true" />
+      <image class="profile-sprig" src="/static/illustrations/profile-leaf-sprig.png" mode="aspectFit" aria-hidden="true" />
       <view class="card user-card">
         <view class="user-row">
           <image v-if="avatarUrl && !avatarFailed" class="avatar-img" :src="avatarUrl" mode="aspectFill" @error="avatarFailed = true" />
-          <view v-else class="avatar-initial">{{ nickname ? nickname.slice(0, 1) : '我' }}</view>
+          <image v-else class="avatar-img avatar-default" src="/static/illustrations/default-avatar.png" mode="aspectFill" />
           <view class="user-main">
             <view class="user-name">{{ nickname }}</view><view class="user-sub">{{ username }}</view>
             <view class="user-space" @click="goSpace"><app-icon name="home" :size="25" color="primary" /><text>{{ spaceName || (spaceError ? '家庭空间加载失败' : '正在加载家庭空间') }}</text><app-icon name="chevron-right" :size="21" color="grey" /></view>
@@ -258,14 +259,17 @@ export default {
 /* 没有头像接口时用真实昵称首字，不捏造用户照片。 */
 .profile-page { background:#f7f5ef; padding:30rpx 0 180rpx; color:#2d352e; }.profile-heading { font-size:36rpx; font-weight:700; margin:0 28rpx 28rpx; }.profile-page .card { background:#fffefa; margin:0 28rpx 24rpx; border-radius:30rpx; box-shadow:none; padding:0 24rpx; }.profile-page .user-card { padding:32rpx 26rpx; gap:24rpx; }.avatar-initial { width:110rpx; height:110rpx; border-radius:50%; background:#dce8d5; color:#728b66; display:flex; align-items:center; justify-content:center; font-size:44rpx; font-weight:700; flex-shrink:0; border:5rpx solid white; }.user-name { font-size:33rpx; }.user-sub { font-size:21rpx; line-height:1.7; color:#91978b; }.profile-page .section-title { font-size:23rpx; margin:30rpx 40rpx 16rpx; color:#7b8275; font-weight:500; }.profile-page .cell { padding:24rpx 0; min-height:98rpx; border-color:#f0f0e9; font-size:27rpx; }.cell-left { gap:22rpx; }.cell-icon { background:#edf3e8; width:64rpx; height:64rpx; border-radius:20rpx; }.profile-page .btn-danger-ghost { border:0; background:transparent; padding:28rpx 0; font-size:27rpx; }.logout-inner { color:#b77169; }
 /* 参考图：身份卡带真实家庭计数，安全与服务标题归入各自白卡。 */
-.profile-page { padding:0 0 calc(180rpx + env(safe-area-inset-bottom,0px)); background:#f7f5f0; color:#303b33; }
-.profile-hero { padding:calc(var(--status-bar-height,0px) + 26rpx) 0 10rpx; margin-bottom:26rpx; background:#e8edde; }
-.profile-heading { margin:0 28rpx 42rpx; text-align:center; font-size:28rpx; font-weight:500; line-height:1.5; }
+/* 参考图：原生导航栏已有标题，内容区不再重复“我的”；顶部使用房屋+盆栽背景插画。 */
+.profile-page { position: relative; padding: 0 0 calc(330rpx + env(safe-area-inset-bottom, 0px)); background: #f7f5ef; color: #303b33; overflow-x: hidden; }
+.profile-hero { position: relative; padding: calc(var(--status-bar-height, 0px) + 170rpx) 0 8rpx; margin-bottom: 26rpx; background: transparent; }
+.profile-top-bg { position: absolute; top: 0; left: 0; width: 100%; height: 400rpx; z-index: 0; pointer-events: none; }
+.profile-sprig { position: absolute; left: 66rpx; top: calc(var(--status-bar-height, 0px) + 56rpx); width: 68rpx; height: 82rpx; z-index: 1; pointer-events: none; opacity: .95; }
+.profile-hero .card { position: relative; z-index: 2; }
 .profile-page .card { border:0; box-shadow:none; background:#fff; border-radius:32rpx; margin:0 24rpx 30rpx; padding:0 32rpx; }
-.profile-page .user-card { display:block; padding:0 16rpx 12rpx; margin-bottom:0; position:relative; }
-.user-row { display:flex; align-items:center; gap:24rpx; padding:0 16rpx 26rpx; min-height:168rpx; }
-.avatar-img,.avatar-initial { width:138rpx; height:138rpx; border:10rpx solid #fff; border-radius:50%; box-sizing:border-box; flex-shrink:0; margin-top:-30rpx; box-shadow:0 8rpx 18rpx rgba(67,91,59,.07); }
-.avatar-initial { color:#718c6b; background:#e8efe3; font-size:48rpx; }
+.profile-hero .user-card { background: #fffefa; box-shadow: 0 10rpx 26rpx rgba(70, 92, 62, .07); border-radius: 36rpx; display:block; padding:0 16rpx 12rpx; margin-bottom:0; }
+.user-row { display:flex; align-items:center; gap:24rpx; padding:0 16rpx 26rpx; min-height:168rpx; box-sizing:border-box; }
+.avatar-img,.avatar-initial { width:138rpx; height:138rpx; border:8rpx solid #fff; border-radius:50%; box-sizing:border-box; flex-shrink:0; margin-top:-24rpx; box-shadow:0 8rpx 18rpx rgba(67,91,59,.07); background:#e9eede; }
+.avatar-default { background:#e7eedf; }
 .user-main { flex:1; min-width:0; padding-top:12rpx; }.user-name { font-size:34rpx; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }.user-sub { font-size:24rpx; color:#929a90; line-height:1.4; margin-top:8rpx; overflow-wrap:anywhere; }
 .user-space { display:flex; align-items:center; gap:8rpx; margin-top:20rpx; font-size:21rpx; color:#414d42; line-height:1.4; text { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
 .user-arrow { flex-shrink:0; padding:20rpx 0 20rpx 4rpx; }

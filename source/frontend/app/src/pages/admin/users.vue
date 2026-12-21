@@ -6,18 +6,24 @@
     </view>
     <view class="list-heading"><text>用户列表</text><text class="count">共 {{ total }} 位用户</text></view>
     <view class="load-state error" v-if="actionError">{{ actionError }}</view>
-    <view class="load-state" v-if="loading">正在加载用户…</view>
+    <view class="load-state" v-if="loading && !list.length">正在加载用户…</view>
     <view class="load-state error" v-else-if="error" @click="reload">{{ error }} · 点击重试</view>
-    <view class="user-card" v-for="u in list" :key="u.id">
-      <view class="user-info">
+    <view class="user-list" v-if="list.length">
+      <view class="user-row" v-for="u in list" :key="u.id">
         <image class="avatar-img" :src="avatarSource(u)" mode="aspectFill" @error="onAvatarError(u)" />
-        <view class="main"><view class="name">{{ u.nickname || u.username }} <text class="sub">@{{ u.username }}</text></view><view class="time">注册于 {{ formatDate(u.created_at) }}</view></view>
-        <text class="status" :class="{ danger: u.status === 'DISABLED', admin: u.role === 'ADMIN' }">{{ u.status === 'DISABLED' ? '已禁用' : u.role === 'ADMIN' ? '管理员' : '正常' }}</text>
-      </view>
-      <view class="actions" :class="{ busy: acting }" v-if="u.role !== 'ADMIN'">
-        <view class="action-btn danger" v-if="u.status === 'ACTIVE'" @click="toggleStatus(u, 'DISABLED')"><app-icon name="x" :size="28" color="danger" />禁用账号</view>
-        <view class="action-btn" v-else @click="toggleStatus(u, 'ACTIVE')"><app-icon name="check" :size="28" />启用账号</view>
-        <view class="action-btn" @click="resetPassword(u)"><app-icon name="shield" :size="28" />重置密码</view>
+        <view class="main">
+          <view class="name">{{ u.nickname || u.username }}<text class="sub">@{{ u.username }}</text></view>
+          <view class="meta">
+            <text class="status" :class="{ danger: u.status === 'DISABLED', admin: u.role === 'ADMIN' }">{{ u.status === 'DISABLED' ? '已禁用' : u.role === 'ADMIN' ? '管理员' : '正常' }}</text>
+            <text class="time">注册于 {{ formatDate(u.created_at) }}</text>
+          </view>
+        </view>
+        <view class="actions" :class="{ busy: acting }" v-if="u.role !== 'ADMIN'">
+          <view class="action-btn danger" v-if="u.status === 'ACTIVE'" @click="toggleStatus(u, 'DISABLED')">禁用</view>
+          <view class="action-btn" v-else @click="toggleStatus(u, 'ACTIVE')">启用</view>
+          <view class="action-btn" @click="resetPassword(u)">重置密码</view>
+        </view>
+        <text class="admin-pill" v-else>管理员</text>
       </view>
     </view>
     <view class="empty-card" v-if="!loading && !error && !list.length"><empty-state image="/static/illustrations/admin-users-empty.png" icon="users" title="没有找到用户" /></view>
@@ -115,19 +121,34 @@ export default {
 
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
-.users-page { padding: 30rpx 30rpx 60rpx; background: #f6f5ef; color: #354837; }
-.search-bar { display: flex; align-items: center; gap: 20rpx; margin-bottom: 36rpx; }
-.search-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16rpx; padding: 0 24rpx; height: 82rpx; border-radius: 26rpx; background: #fffdfa; box-shadow: 0 5rpx 16rpx rgba(73,85,58,.04); }
+/* 参考第二次效果图：搜索在顶部，用户为单行紧凑管理列表，首屏尽量显示约 8 条。 */
+.users-page { padding: 26rpx 28rpx 60rpx; background: #f6f5ef; color: #354837; }
+.search-bar { display: flex; align-items: center; gap: 16rpx; margin-bottom: 24rpx; }
+.search-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12rpx; padding: 0 24rpx; height: 80rpx; border-radius: 40rpx; background: #fffdfa; box-shadow: 0 5rpx 16rpx rgba(73,85,58,.05); }
 .search-input { flex: 1; min-width: 0; font-size: 24rpx; height: 100%; }
-.btn { height: 82rpx; line-height: 82rpx; padding: 0 28rpx; border-radius: 24rpx; background: #62816a; color: #fff; font-size: 28rpx; }.btn::after { border: none; }
-.list-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 4rpx 24rpx; font-size: 30rpx; font-weight: 600; }.count { font-size: 24rpx; font-weight: 400; color: #87917f; }
-.user-card { margin-bottom: 24rpx; padding: 28rpx 28rpx 24rpx; border-radius: 28rpx; background: #fffefa; box-shadow: 0 7rpx 18rpx rgba(77,84,60,.06); }
-.user-info { display: flex; align-items: center; gap: 20rpx; }
-.avatar-img { width: 86rpx; height: 86rpx; flex-shrink: 0; border-radius: 50%; background: #ecefdf; }
-.main { flex: 1; min-width: 0; }.name { font-size: 30rpx; font-weight: 600; overflow-wrap: anywhere; }.sub { margin-left: 10rpx; font-size: 23rpx; font-weight: 400; color: #929887; }.time { margin-top: 10rpx; font-size: 22rpx; color: #909787; }
-.status { padding: 8rpx 18rpx; border-radius: 18rpx; background: #e9efdf; color: #6c8760; font-size: 22rpx; flex-shrink: 0; }.status.danger { background: #f4ebe2; color: #b68c6c; }.status.admin { background: #e2ebde; color: #527647; }
-.actions { display: flex; justify-content: flex-end; gap: 20rpx; margin-top: 24rpx; padding-top: 22rpx; border-top: 1rpx solid #eeede5; }.actions.busy { opacity: .55; pointer-events: none; }
-.action-btn { display: flex; align-items: center; justify-content: center; gap: 10rpx; padding: 11rpx 18rpx; border-radius: 18rpx; background: #edf1e6; color: #6b8464; font-size: 23rpx; }.action-btn.danger { background: #f4ede4; color: #b8876b; }
-.empty-card { background: #fffefa; border-radius: 28rpx; }.list-end { color: #9ba390; font-size: 24rpx; text-align: center; margin-top: 36rpx; }.load-state { color: #7e8c79; font-size: 25rpx; padding: 24rpx; }.error { color: #b87761; }
+.btn { margin: 0; height: 80rpx; line-height: 80rpx; padding: 0 34rpx; border-radius: 40rpx; background: #5E8068; color: #fff; font-size: 26rpx; font-weight: 500; }
+.btn::after { border: none; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 4rpx 14rpx; font-size: 25rpx; font-weight: 500; color: #6d7f69; }
+.count { font-size: 22rpx; font-weight: 400; color: #919b8b; }
+.user-list { background: #fffdfa; border-radius: 30rpx; padding: 2rpx 24rpx; box-shadow: 0 8rpx 22rpx rgba(73,85,58,.05); }
+.user-row { display: flex; align-items: center; gap: 16rpx; padding: 20rpx 0; min-height: 112rpx; box-sizing: border-box; }
+.user-row + .user-row { border-top: 1rpx solid #f1f0e9; }
+.avatar-img { width: 84rpx; height: 84rpx; flex-shrink: 0; border-radius: 50%; background: #e9eede; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10rpx; }
+.name { font-size: 27rpx; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.sub { margin-left: 8rpx; font-size: 21rpx; font-weight: 400; color: #9aa191; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; }
+.status { padding: 4rpx 14rpx; border-radius: 14rpx; background: #e9efdf; color: #5f7d58; font-size: 20rpx; line-height: 1.4; flex-shrink: 0; }
+.status.danger { background: #f4e6dc; color: #b57f5c; }
+.status.admin { background: #e2ebde; color: #527647; }
+.time { font-size: 20rpx; color: #979e8f; line-height: 1.4; }
+.actions { display: flex; flex-direction: column; gap: 10rpx; width: 132rpx; flex-shrink: 0; align-items: stretch; }
+.actions.busy { opacity: .55; pointer-events: none; }
+.action-btn { display: flex; align-items: center; justify-content: center; height: 48rpx; padding: 0 8rpx; border-radius: 14rpx; background: #fbfdf9; border: 1rpx solid #c2d2bb; color: #516c53; font-size: 21rpx; font-weight: 500; white-space: nowrap; }
+.action-btn.danger { background: #fdf0ee; border-color: #f1c6bf; color: #c45b50; }
+.admin-pill { flex-shrink: 0; padding: 6rpx 16rpx; border-radius: 14rpx; background: #e7efe2; color: #54734e; font-size: 21rpx; }
+.empty-card { background: #fffefa; border-radius: 28rpx; }
+.list-end { color: #9ba390; font-size: 23rpx; text-align: center; margin-top: 28rpx; }
+.load-state { color: #7e8c79; font-size: 25rpx; padding: 20rpx 8rpx; } .error { color: #b87761; }
 @media (min-width: 600px) { .users-page { max-width: 1000px; margin: auto; } }
 </style>

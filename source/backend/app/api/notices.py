@@ -38,7 +38,8 @@ def list_notices():
 @login_required
 def get_notice(notice_id):
     ann = db.session.get(Announcement, notice_id)
-    if ann is None or ann.deleted_at is not None or ann.status != "PUBLISHED":
+    if (ann is None or ann.deleted_at is not None or ann.status != "PUBLISHED"
+            or (ann.expires_at is not None and ann.expires_at <= datetime_now())):
         raise BizError("NOT_FOUND")
     return ok(_serialize(ann))
 

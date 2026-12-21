@@ -2,6 +2,7 @@
   <view class="page todos-page">
     <view class="page-head"><text class="page-heading">待办</text><view class="head-sub">管理家庭事务，让生活更有条理</view></view>
     <view class="todo-overview">
+      <image class="overview-decor" src="/static/illustrations/todos-overview-decor.png" mode="aspectFit" aria-hidden="true" />
       <view class="overview-icon"><app-icon name="calendar-check" :size="74" color="primary" /></view>
       <view class="overview-cell"><text class="count">{{ overview ? overview.all : '—' }}</text><text>全部任务</text></view>
       <view class="overview-cell"><text class="count">{{ overview ? overview.pending : '—' }}</text><text>未完成</text></view>
@@ -156,10 +157,12 @@ export default {
 
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
-.todos-page { background:#f8f6f0; color:#34413a; padding:calc(var(--status-bar-height, 0px) + 24rpx) 0 calc(230rpx + env(safe-area-inset-bottom,0px)); }
+.todos-page { background:#f8f6f0; color:#34413a; padding:calc(var(--status-bar-height, 0px) + 24rpx) 0 calc(280rpx + env(safe-area-inset-bottom,0px)); overflow-x:hidden; }
 button { margin:0; padding:0; font-family:inherit; line-height:normal; &::after { border:0; } &[disabled] { opacity:.55; } }
 .page-head { margin:0 28rpx 34rpx; }.page-heading { font-size:54rpx; line-height:1.15; font-weight:700; }.head-sub { color:#7a8d79; font-size:24rpx; line-height:1.5; margin-top:8rpx; }
-.todo-overview { display:flex; align-items:center; margin:0 28rpx 30rpx; padding:24rpx 20rpx; min-height:140rpx; box-sizing:border-box; background:#edf3e6; border-radius:28rpx; }
+.todo-overview { position:relative; overflow:hidden; display:flex; align-items:center; margin:0 28rpx 30rpx; padding:24rpx 20rpx; min-height:140rpx; box-sizing:border-box; background:#edf3e6; border-radius:28rpx; }
+.overview-decor { position:absolute; right:-8rpx; bottom:-6rpx; width:330rpx; height:158rpx; z-index:0; pointer-events:none; opacity:.7; }
+.overview-icon, .overview-cell { position:relative; z-index:1; }
 .overview-icon { width:112rpx; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
 .overview-cell { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8rpx; flex:1; font-size:22rpx; color:#7f8b79; border-right:1rpx solid #dce6d4; &:last-child { border:0; } }.count { font-size:46rpx; line-height:1.1; font-weight:650; color:#344139; }
 .overview-retry { margin:-14rpx 28rpx 24rpx; font-size:22rpx; color:$color-danger; }

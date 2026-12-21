@@ -13,6 +13,13 @@ def _config_lead_days(family_id, reminder_type, default=1):
     return cfg.lead_days if cfg else default
 
 
+def _type_enabled(family_id, reminder_type):
+    """尊重提醒配置：显式 enabled=False 时不再生成该类型提醒。"""
+    cfg = ReminderConfig.query.filter_by(family_id=family_id, reminder_type=reminder_type,
+                                         deleted_at=None).first()
+    return True if cfg is None else bool(cfg.enabled)
+
+
 def generate_reminder(family_id, business_type, business_id, reminder_type, title,
                       remind_at, source="MANUAL", created_by=None, commit=False,
                       cycle_at=None):
@@ -45,7 +52,7 @@ def generate_item_reminders(item, source="MANUAL", created_by=None, commit=False
         return
     base = datetime.datetime.now()
     # 有效期提醒
-    if item.expiry_date:
+    if item.expiry_date and _type_enabled(item.family_id, "ITEM_EXPIRY"):
         lead = _config_lead_days(item.family_id, "ITEM_EXPIRY", 7)
         cycle_at = datetime.datetime.combine(
             item.expiry_date - datetime.timedelta(days=lead), datetime.time.min)
@@ -54,7 +61,7 @@ def generate_item_reminders(item, source="MANUAL", created_by=None, commit=False
                           f"物品「{item.name}」有效期将至", remind_at, source, created_by, commit,
                           cycle_at=cycle_at)
     # 保修到期提醒
-    if item.warranty_end_date:
+    if item.warranty_end_date and _type_enabled(item.family_id, "WARRANTY_EXPIRY"):
         lead = _config_lead_days(item.family_id, "WARRANTY_EXPIRY", 30)
         cycle_at = datetime.datetime.combine(
             item.warranty_end_date - datetime.timedelta(days=lead), datetime.time.min)
@@ -63,7 +70,8 @@ def generate_item_reminders(item, source="MANUAL", created_by=None, commit=False
                           f"物品「{item.name}」保修即将到期", remind_at, source, created_by, commit,
                           cycle_at=cycle_at)
     # 耗材更换提醒（Q6 耗材为物品属性）
-    if item.is_consumable and item.next_replace_date:
+    if item.is_consumable and item.next_replace_date and _type_enabled(
+            item.family_id, "CONSUMABLE_REPLACE"):
         lead = _config_lead_days(item.family_id, "CONSUMABLE_REPLACE", 3)
         cycle_at = datetime.datetime.combine(
             item.next_replace_date - datetime.timedelta(days=lead), datetime.time.min)
@@ -75,7 +83,10 @@ def generate_item_reminders(item, source="MANUAL", created_by=None, commit=False
 
 def generate_todo_reminder(todo, source="MANUAL", created_by=None, commit=False):
     """待办截止提醒：remind_at = due_at - lead_days【04分册1.6-2】"""
-    if todo.deleted_at is not None or not todo.due_at:
+    if (todo.deleted_at is not None or not todo.due_at
+            or todo.status not in ("PENDING", "IN_PROGRESS")):
+        return
+    if not _type_enabled(todo.family_id, "TODO_DUE"):
         return
     lead = _config_lead_days(todo.family_id, "TODO_DUE", 1)
     cycle_at = todo.due_at - datetime.timedelta(days=lead)
@@ -87,9 +98,6 @@ def generate_todo_reminder(todo, source="MANUAL", created_by=None, commit=False)
 
 def cancel_reminders(family_id, business_type, business_id, commit=False):
     """业务对象软删除时联动取消提醒【05分册6.2-4】"""
-    Reminder.query.filter_by(family_id=family_id, business_type=business_type,
-                             business_id=business_id).filter(Reminder.deleted_at.is_(None),
-                                                             Reminder.status.in_(["PENDING", "SENT"]))
     rows = db.session.query(Reminder).filter(
         Reminder.family_id == family_id,
         Reminder.business_type == business_type,

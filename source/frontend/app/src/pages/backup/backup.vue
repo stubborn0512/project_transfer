@@ -7,7 +7,7 @@
     </view>
     <!-- 导出 -->
     <view class="card export-card">
-      <view class="panel-title"><app-icon name="download" :size="34" /> 数据导出（JSON）</view>
+      <view class="panel-title"><view class="panel-icon"><app-icon name="download" :size="34" color="white" /></view><text>数据导出（JSON）</text></view>
       <view class="panel-desc">选择需要备份的数据类型，生成 JSON 备份文件。</view>
       <view class="scope-row">
         <view v-for="s in scopes" :key="s.value" class="scope"
@@ -31,10 +31,16 @@
 
     <!-- 导入 -->
     <view class="card import-card">
-      <view class="panel-title"><app-icon name="upload" :size="34" /> 数据导入（预览 → 确认，默认跳过冲突）</view>
+      <view class="panel-title"><view class="panel-icon"><app-icon name="upload" :size="34" color="white" /></view><text>数据导入（预览 → 确认，默认跳过冲突）</text></view>
       <view class="panel-desc">选择已有的备份文件，进行预检并确认后恢复数据。</view>
-      <button class="btn-ghost" @click="chooseImport" :disabled="previewing || importing || confirming"><app-icon name="upload" :size="28" /> {{ previewing ? '预检中…' : '选择备份文件并预检' }}</button>
-      <view class="import-note"><view>仅支持本系统导出的 JSON 备份文件</view><view>导入前会检查数据格式与冲突记录</view></view>
+      <view class="upload-zone" :class="{ busy: previewing || importing || confirming }" role="button" tabindex="0" aria-label="选择备份文件并预检" @click="chooseImport">
+        <image class="folder-art" src="/static/illustrations/backup-import-folder.png" mode="aspectFit" />
+        <text class="upload-label">{{ previewing ? '预检中…' : '选择备份文件并预检' }}</text>
+      </view>
+      <view class="import-note">
+        <view class="note-row"><app-icon name="shield" :size="26" color="grey" /><text>导入前将先进行预检，帮助您了解数据内容和可能的冲突。</text></view>
+        <view class="note-tip">仅支持本系统导出的 JSON 备份文件；确认恢复前不会写入任何数据。</view>
+      </view>
       <view v-if="preview" class="preview">
         <view class="p-row">文件包含：物品 {{ preview.summary.items }} · 待办 {{ preview.summary.todos }} · 历史 {{ preview.summary.history }}</view>
         <view class="p-row" :class="{ warn: preview.conflicts.total > 0 }">
@@ -318,7 +324,9 @@ export default {
 .hero-banner { position: relative; display: flex; align-items: center; margin: 0 32rpx 28rpx; min-height: 210rpx; padding: 30rpx; border-radius: 30rpx; background: #f7f6f1; border: 1rpx solid #edf0e8; overflow: hidden; box-sizing: border-box; }
 .hb-copy { position: relative; z-index: 1; width: 62%; }.hb-art { position: absolute; width: 240rpx; height: 238rpx; right: -16rpx; top: -12rpx; }
 .card { padding: 30rpx; border: 1rpx solid #e9eae2; background: #fffefa; border-radius: 30rpx; box-shadow: 0 8rpx 20rpx #7c896712; }
-.panel-title { display: flex; align-items: center; gap: 12rpx; font-size: 29rpx; font-weight: 600; color: #4c5945; }.panel-desc { color: #919888; font-size: 23rpx; margin: 16rpx 0 24rpx; }
+.panel-title { display: flex; align-items: center; gap: 14rpx; font-size: 29rpx; font-weight: 600; color: #4c5945; }.panel-desc { color: #919888; font-size: 23rpx; margin: 16rpx 0 24rpx; }
+.panel-icon { width: 64rpx; height: 64rpx; border-radius: 50%; background: #7f9a7c; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.panel-icon :deep(.app-icon) { width: 34rpx !important; height: 34rpx !important; }
 .hb-title { font-size: $fs-title; font-weight: 600; color: $color-text; }
 .hb-sub { margin-top: 8rpx; font-size: $fs-caption; color: $color-text-sub; max-width: 60%; }
 .scope-row { display: flex; gap: 16rpx; margin-bottom: 28rpx; }
@@ -357,11 +365,20 @@ export default {
   .r-row { font-size: $fs-sub; color: $color-text-sub; padding: 6rpx 0; }
 }
 .hb-title { font-size: 29rpx; line-height: 1.5; }.hb-sub { max-width: 100%; font-size: 21rpx; color: #849178; }
-.scope-row { gap: 12rpx; margin-bottom: 24rpx; }.scope { border-radius: 20rpx; background: #f8f8f2; border-color: #e8ebdf; color: #949c89; padding: 17rpx 0; }.scope.active { color: #6e875f; background: #eaf0e1; border-color: #9bb18b; }
+.scope-row { gap: 12rpx; margin-bottom: 24rpx; }.scope { border-radius: 20rpx; background: #fbfaf5; border: 1rpx solid #e8ebdf; color: #909a88; padding: 17rpx 0; font-size: 24rpx; }.scope.active { color: #fff; background: $color-primary; border-color: $color-primary; font-weight: 500; }
 .btn-primary { background: #819b70; border-radius: 22rpx; box-shadow: 0 6rpx 14rpx #71886222; font-size: 27rpx; padding: 25rpx 0; }.btn-ghost { border: 1rpx solid #d4dfc8; background: #f7f9f1; box-shadow: none; border-radius: 22rpx; font-size: 25rpx; padding: 24rpx 0; color: #809271; }
-.import-note { border-top: 1rpx solid #eff0e7; margin-top: 26rpx; padding-top: 20rpx; color: #959d8b; font-size: 21rpx; line-height: 1.9; }.import-note view::before { content: '·'; margin-right: 12rpx; }
+/* 参考第二次效果图：大虚线文件选择区 + 文件夹放大镜插画；点击仍走原 chooseImport 文件选择/预检流程。 */
+.upload-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8rpx; min-height: 220rpx; padding: 22rpx 20rpx; box-sizing: border-box; border: 2rpx dashed #c9d4c3; border-radius: 24rpx; background: #fcfbf7; color: #5f7f66; font-size: 27rpx; font-weight: 500; }
+.upload-zone.busy { opacity: .6; pointer-events: none; }
+.folder-art { width: 156rpx; height: 122rpx; display: block; }
+.upload-label { line-height: 1.4; letter-spacing: 1rpx; }
+.folder-art + .upload-label { margin-top: 2rpx; }
+.import-note { border-top: 1rpx solid #eff0e7; margin-top: 24rpx; padding-top: 18rpx; color: #959d8b; font-size: 21rpx; line-height: 1.75; }
+.note-row { display: flex; align-items: flex-start; gap: 10rpx; }
+.note-row :deep(.app-icon) { width: 26rpx !important; height: 26rpx !important; margin-top: 4rpx; flex: 0 0 26rpx; }
+.note-tip { padding-left: 36rpx; font-size: 20rpx; color: #a2a997; }
 .safe-note { display: flex; align-items: flex-start; gap: 12rpx; margin: 24rpx 42rpx; color: #949d89; font-size: 21rpx; line-height: 1.7; }.action-error { margin: 20rpx 32rpx; color: #ba7968; font-size: 24rpx; }
 /* 仅约束本页标题、选择文件和提示图标，不改变备份业务流程。 */
 .panel-title :deep(.app-icon) { width: 34rpx !important; height: 34rpx !important; }
-.btn-ghost :deep(.app-icon), .safe-note :deep(.app-icon) { width: 28rpx !important; height: 28rpx !important; }
+.safe-note :deep(.app-icon) { width: 28rpx !important; height: 28rpx !important; }
 </style>

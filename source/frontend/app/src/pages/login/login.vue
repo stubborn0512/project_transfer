@@ -1,5 +1,6 @@
 <template>
   <view class="login-page">
+    <image class="leaf-decor" src="/static/illustrations/leaf-sprig-bottom.png" mode="aspectFit" aria-hidden="true" />
     <view class="hero">
       <image class="hero-img" src="/static/illustrations/login-hero.png" mode="aspectFit" />
       <view class="title">家庭生活助手</view>
@@ -71,6 +72,8 @@ export default {
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
 .login-page { min-height: 100vh; box-sizing: border-box; color: #284238; background: #f7f5ee; padding: 142rpx 0 120rpx; position: relative; overflow: hidden; }
+/* 第二次效果图左下角叶片装饰：位于内容之下、波浪之上，不拦截交互。 */
+.leaf-decor { position: absolute; left: -14rpx; bottom: 26rpx; width: 220rpx; height: 252rpx; z-index: 0; pointer-events: none; opacity: .96; }
 .login-page::after { content: ''; position: absolute; left: -20%; bottom: -100rpx; width: 140%; height: 270rpx; border-radius: 50% 50% 0 0; background: #dde5d6; opacity: .65; pointer-events: none; }
 .hero { text-align: center; padding: 0 0 66rpx; position: relative; z-index: 1; }
 .hero-img { width: 640rpx; height: 267rpx; margin: 0 auto 22rpx; display: block; }

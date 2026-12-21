@@ -1,5 +1,6 @@
 <template>
   <view class="admin-login">
+    <image class="admin-bg" src="/static/illustrations/admin-login-bg.png" mode="aspectFill" aria-hidden="true" />
     <view class="hero">
       <image class="admin-logo" src="/static/illustrations/admin-shield-logo.png" mode="aspectFit" />
       <view class="title">管理控制台</view>
@@ -61,9 +62,12 @@ export default {
 
 <style lang="scss" scoped>
 @import "../../styles/theme.scss";
-.admin-login { min-height: 100vh; box-sizing: border-box; background: #f6f4ee; color: #294a39; padding: 222rpx 0 100rpx; }
+/* 第二次效果图：奶油底斜向光带 + 底部浅绿波浪 + 右下极淡房屋剪影作整页背景，内容置于上层。 */
+.admin-login { position: relative; overflow: hidden; min-height: 100vh; box-sizing: border-box; background: #f6f4ee; color: #294a39; padding: 222rpx 0 100rpx; }
+.admin-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .98; }
+.hero, .form, .back { position: relative; z-index: 1; }
 .hero { text-align: center; padding: 0 0 54rpx; }
-.admin-logo { width: 200rpx; height: 200rpx; margin: 0 auto 38rpx; display: block; }
+.admin-logo { width: 200rpx; height: 200rpx; margin: 0 auto 38rpx; display: block; border-radius: 50%; box-shadow: 0 12rpx 30rpx rgba(78, 108, 84, 0.14); }
 .title { font-size: 52rpx; font-weight: 700; }
 .hero-divider { display: flex; align-items: center; justify-content: center; gap: 20rpx; margin: 22rpx auto 0; width: 310rpx; }
 .divider-line { flex: 1; height: 2rpx; background: #a5b6a7; }

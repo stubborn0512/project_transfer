@@ -71,6 +71,34 @@ def _serialize(todo):
     return todo.to_dict(category_name=_category_name(todo.category_id))
 
 
+def _apply_status_transition(todo, target_status, operator_id, source="MANUAL"):
+    """统一状态流转：完成写历史并取消提醒；取消/重新打开按状态重建提醒。"""
+    previous = todo.status
+    if target_status == previous:
+        return
+    if target_status == "COMPLETED":
+        todo.status = "COMPLETED"
+        todo.completed_at = datetime.datetime.now()
+        write_history(g.family_id, "TODO_COMPLETE", f"完成待办「{todo.title}」",
+                      target_type="TODO", target_id=todo.id, todo_id=todo.id,
+                      category_name=_category_name(todo.category_id),
+                      operator_id=operator_id, source=source,
+                      before_snapshot={"status": previous},
+                      after_snapshot={"status": "COMPLETED"})
+        cancel_reminders(g.family_id, "TODO", todo.id)
+        return
+    todo.status = target_status
+    if target_status == "CANCELLED":
+        todo.completed_at = None
+        cancel_reminders(g.family_id, "TODO", todo.id)
+        return
+    # PENDING / IN_PROGRESS
+    if previous in ("COMPLETED", "CANCELLED"):
+        todo.completed_at = None
+        cancel_reminders(g.family_id, "TODO", todo.id)
+        generate_todo_reminder(todo)
+
+
 def get_own_todo_or_404(todo_id):
     todo = db.session.get(Todo, todo_id)
     if todo is None or todo.family_id != g.family_id or todo.deleted_at is not None:
@@ -142,6 +170,13 @@ def create_todo():
     db.session.add(todo)
     db.session.flush()
 
+    if todo.status == "COMPLETED":
+        todo.completed_at = datetime.datetime.now()
+        write_history(g.family_id, "TODO_COMPLETE", f"完成待办「{todo.title}」",
+                      target_type="TODO", target_id=todo.id, todo_id=todo.id,
+                      category_name=_category_name(todo.category_id),
+                      operator_id=g.current_user.id, source=source,
+                      after_snapshot={"status": "COMPLETED"})
     generate_todo_reminder(todo, source=source, created_by=g.current_user.id)
     db.session.commit()
     return ok(_serialize(todo), message="创建成功", http_status=201)
@@ -161,11 +196,17 @@ def update_todo(todo_id):
     if "category_id" in data:
         todo.category_id = validate_category(data["category_id"])
 
+    target_status = data.pop("status", None)
+    if target_status is not None and target_status not in (
+            "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"):
+        raise BizError("VALIDATION_FAILED", "待办状态取值不合法")
     _apply_fields(todo, data)
     todo.updated_by = g.current_user.id
+    if target_status is not None:
+        _apply_status_transition(todo, target_status, g.current_user.id, source="MANUAL")
     if "due_at" in data or "title" in data:
         cancel_reminders(g.family_id, "TODO", todo.id)
-        if todo.status != "COMPLETED":
+        if todo.status in ("PENDING", "IN_PROGRESS"):
             generate_todo_reminder(todo)
     db.session.commit()
     return ok(_serialize(todo), message="更新成功")
@@ -191,23 +232,7 @@ def complete_todo(todo_id):
     if target_status not in ("COMPLETED", "PENDING", "IN_PROGRESS", "CANCELLED"):
         raise BizError("VALIDATION_FAILED", "status 仅支持 COMPLETED/PENDING/IN_PROGRESS/CANCELLED")
 
-    before = {"status": todo.status}
-    if target_status == "COMPLETED" and todo.status != "COMPLETED":
-        todo.status = "COMPLETED"
-        todo.completed_at = datetime.datetime.now()
-        history = write_history(g.family_id, "TODO_COMPLETE",
-                                f"完成待办「{todo.title}」",
-                                target_type="TODO", target_id=todo.id, todo_id=todo.id,
-                                category_name=_category_name(todo.category_id),
-                                operator_id=g.current_user.id, source="MANUAL",
-                                before_snapshot=before, after_snapshot={"status": "COMPLETED"})
-        cancel_reminders(g.family_id, "TODO", todo.id)
-    elif target_status != "COMPLETED" and todo.status == "COMPLETED":
-        todo.status = target_status
-        todo.completed_at = None
-        generate_todo_reminder(todo)
-    else:
-        todo.status = target_status
+    _apply_status_transition(todo, target_status, g.current_user.id, source="MANUAL")
     todo.updated_by = g.current_user.id
     db.session.commit()
     return ok(_serialize(todo), message="操作成功")

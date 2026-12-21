@@ -20,6 +20,7 @@
 // ↓↓↓ 三环境配置统一从 .env 读取（VITE_ 前缀，构建时注入） ↓↓↓
 const LAN_HOST = import.meta.env.VITE_LAN_HOST || ""; // 电脑局域网 IP:端口
 const PROD_API = import.meta.env.VITE_PROD_API || ""; // 正式部署后端地址
+const DEV_API = import.meta.env.VITE_DEV_API || "http://localhost:5000"; // 可选：H5 开发联调指向隔离测试后端
 const DEFAULT_MODE = import.meta.env.VITE_DEFAULT_MODE || "lan"; // lan|prod
 
 // 配置完整性守卫：防止带占位/缺失配置构建出不可用产物
@@ -31,7 +32,7 @@ if (DEFAULT_MODE === "prod" && (!PROD_API || PROD_API.includes("your-domain.exam
 }
 
 const ENV_API = {
-  dev: "http://localhost:5000",
+  dev: DEV_API,
   lan: `http://${LAN_HOST}`,
   prod: PROD_API.replace(/\/api\/v1$/, ""),
 };

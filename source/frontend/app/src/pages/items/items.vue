@@ -37,9 +37,9 @@
     <view class="category-wrap">
       <scroll-view scroll-x class="cat-bar" :show-scrollbar="false">
         <view class="cat-track">
-          <button role="button" tabindex="0" class="chip" :class="{ active: categoryId === null }" @click="filterCat(null)">全部</button>
+          <button role="button" tabindex="0" class="chip" :class="{ active: categoryId === null }" @click="filterCat(null)"><app-icon name="dashboard" :size="24" :color="categoryId === null ? 'white' : 'grey'" />全部</button>
           <button role="button" tabindex="0" class="chip" :class="{ active: categoryId === c.id }"
-            v-for="c in categories" :key="c.id" @click="filterCat(c.id)">{{ c.name }}</button>
+            v-for="c in categories" :key="c.id" @click="filterCat(c.id)"><app-icon :name="categoryIcon(c)" :size="24" :color="categoryId === c.id ? 'white' : 'grey'" />{{ c.name }}</button>
         </view>
       </scroll-view>
       <view v-if="categoriesError" class="category-retry" @click="loadCategories">分类加载失败 · 点击重试</view>
@@ -52,7 +52,12 @@
           <view class="ui-symbol symbol-trash" aria-hidden="true" />回收站
         </button>
       </view>
-      <text class="result-count">{{ loading && !list.length ? '加载中…' : listError && !list.length ? '加载失败' : `共 ${total} 件` }}</text>
+      <view class="toolbar-right">
+        <text class="result-count">{{ loading && !list.length ? '加载中…' : listError && !list.length ? '加载失败' : `共 ${total} 件` }}</text>
+        <button role="button" tabindex="0" class="sort-btn" :class="{ active: sortKey !== 'updated_at:desc' }" :aria-label="`切换排序，当前：${sortLabel}`" @click="toggleSort">
+          <app-icon name="list-check" :size="26" :color="sortKey !== 'updated_at:desc' ? 'white' : 'grey'" /><text>{{ sortLabel }}</text>
+        </button>
+      </view>
     </view>
     <view v-if="showTrash" class="trash-tip">删除的物品保留在这里，恢复后可继续查看和管理。</view>
 
@@ -142,6 +147,13 @@ export default {
   data() {
     return {
       keyword: "", appliedKeyword: "", categoryId: null, showTrash: false,
+      sortKey: "updated_at:desc",
+      sortOptions: [
+        { value: "updated_at:desc", label: "默认" },
+        { value: "name:asc", label: "名称" },
+        { value: "purchase_amount:desc", label: "金额" },
+        { value: "expiry_date:asc", label: "有效期" },
+      ],
       list: [], categories: [], overview: null,
       page: 1, pageSize: 20, total: 0,
       loading: false, listError: "", categoriesError: false, overviewError: false,
@@ -153,6 +165,7 @@ export default {
   computed: {
     hasMore() { return this.list.length < this.total; },
     hasFilters() { return !!this.appliedKeyword || this.categoryId !== null; },
+    sortLabel() { return (this.sortOptions.find(s => s.value === this.sortKey) || this.sortOptions[0]).label; },
     emptyTitle() {
       if (this.hasFilters) return "没有找到匹配的物品";
       return this.showTrash ? "回收站是空的" : "还没有登记物品";
@@ -223,8 +236,30 @@ export default {
       if (days <= 7) return `${days} 天后到期`;
       return "有效期内";
     },
+    categoryIcon(c) {
+      const n = String((c && c.name) || "");
+      if (/(食品|饮品|零食|茶|酒|粮|米|油|乳|果)/.test(n)) return "apple";
+      if (/(家用|电器|电子|数码|设备)/.test(n)) return "settings";
+      if (/(厨房|厨具|餐|锅|厨房用具)/.test(n)) return "home";
+      if (/(服饰|衣|鞋|帽)/.test(n)) return "tag";
+      if (/(文具|书籍|书|学习|办公)/.test(n)) return "edit";
+      if (/(工具|耗材|维修|五金)/.test(n)) return "wrench";
+      if (/(药|医|保健)/.test(n)) return "shield";
+      if (/(清洁|日用|百货|生活)/.test(n)) return "box";
+      return "tag";
+    },
+    placeholderCover(categoryName) {
+      const n = String(categoryName || "");
+      if (/(食品|饮品|零食|茶|酒|粮|米|油|乳|果)/.test(n)) return "/static/illustrations/cat-food.png";
+      if (/(厨房|厨具|餐|锅|厨房用具)/.test(n)) return "/static/illustrations/cat-kitchen.png";
+      if (/(服饰|衣|鞋|帽)/.test(n)) return "/static/illustrations/cat-clothing.png";
+      if (/(文具|书籍|书|学习|办公|电子|数码)/.test(n)) return "/static/illustrations/cat-documents.png";
+      if (/(药|医|保健)/.test(n)) return "/static/illustrations/cat-medicine.png";
+      if (/(工具|耗材|维修|五金)/.test(n)) return "/static/illustrations/cat-tools.png";
+      return "/static/illustrations/default-item-cover.png";
+    },
     itemImage(it) {
-      const fallback = "/static/illustrations/default-item-cover.png";
+      const fallback = this.placeholderCover(it && it.category_name);
       if (!it || this.failedImages[it.id] || typeof it.image_url !== "string") return fallback;
       const url = it.image_url;
       if (/[\s\\\u0000-\u001f\u007f]/.test(url)) return fallback;
@@ -258,7 +293,12 @@ export default {
       }
     },
     queryKey() {
-      return JSON.stringify([this.appliedKeyword, this.categoryId, this.showTrash]);
+      return JSON.stringify([this.appliedKeyword, this.categoryId, this.showTrash, this.sortKey]);
+    },
+    toggleSort() {
+      const idx = this.sortOptions.findIndex(s => s.value === this.sortKey);
+      this.sortKey = this.sortOptions[(idx + 1) % this.sortOptions.length].value;
+      this.reload();
     },
     filterCat(id) {
       if (this.categoryId === id) return;
@@ -302,6 +342,7 @@ export default {
           page: nextPage, page_size: this.pageSize,
           keyword: this.appliedKeyword, category_id: this.categoryId,
           include_deleted: this.showTrash ? "1" : undefined,
+          sort: this.sortKey,
         });
         if (serial !== this.requestSerial) return;
         if (!this.validPage(data)) throw new Error("物品列表响应无效");
@@ -485,5 +526,18 @@ export default {
 .stat-mark :deep(.app-icon) { width:50rpx !important; height:50rpx !important; }
 .item-category :deep(.app-icon) { width:18rpx !important; height:18rpx !important; }
 .manage-action :deep(.app-icon) { width:20rpx !important; height:20rpx !important; }
+/* 第二次效果图：分类胶囊小图标、右侧排序入口与底部安全留白。 */
+.items-page .chip { gap: 8rpx; }
+.items-page .chip :deep(.app-icon) { width: 24rpx !important; height: 24rpx !important; }
+.toolbar-right { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; }
+.sort-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6rpx; margin: 0; height: 56rpx; padding: 0 16rpx; border-radius: 28rpx; background: #fffdfa; border: 1rpx solid #e7eae1; color: #5b6b5a; font-size: 21rpx; box-shadow: none; }
+.sort-btn.active { background: #879a80; border-color: #879a80; color: #fff; }
+.sort-btn :deep(.app-icon) { width: 24rpx !important; height: 24rpx !important; }
+.items-page { padding-bottom: calc(340rpx + env(safe-area-inset-bottom, 0px)); }
+.items-page .items-fab { z-index: 5; }
+.items-page .load-more, .items-page .list-end, .items-page .expiry-explanation { margin-bottom: 24rpx; }
+.stat-mark.cube-mark { background: #e8f0e4; }
+.stat-mark.clock-mark { background: #fff1dc; }
+.stat-mark.alert-mark { background: #fde9ea; }
 @media screen and (max-width:360px) { .item-body { gap:14rpx; }.item-cover { width:126rpx; height:142rpx; }.item-name { font-size:27rpx; }.card-status { font-size:16rpx; padding:6rpx 8rpx; }.item-actions { width:70rpx; padding-left:8rpx; }.item-action { width:68rpx; }.manage-action { width:76rpx; } }
 </style>

@@ -37,7 +37,7 @@ def scan_and_generate(full=False):
             if full:
                 items = Item.query.filter(Item.deleted_at.is_(None)).all()
                 todos = Todo.query.filter(Todo.deleted_at.is_(None),
-                                          Todo.status != "COMPLETED").all()
+                                          Todo.status.in_(["PENDING", "IN_PROGRESS"])).all()
             else:
                 horizon = (now + datetime.timedelta(hours=24)).date()
                 from sqlalchemy import and_, or_
@@ -50,7 +50,8 @@ def scan_and_generate(full=False):
                              Item.next_replace_date <= horizon))
                 ).all()
                 todos = Todo.query.filter(
-                    Todo.deleted_at.is_(None), Todo.status != "COMPLETED",
+                    Todo.deleted_at.is_(None),
+                    Todo.status.in_(["PENDING", "IN_PROGRESS"]),
                     Todo.due_at.is_not(None),
                     Todo.due_at <= now + datetime.timedelta(hours=24)).all()
 

@@ -102,6 +102,51 @@ def _serialize(item, deleted=False):
     return data
 
 
+def _sync_replace_schedule(item, explicit_next=False):
+    """耗材更换计划：未显式指定 next_replace_date 时，由基准日 + 更换周期推导，
+    使表单只填"耗材属性 + 更换周期"也能生成真实的更换提醒。"""
+    if not item.is_consumable:
+        if not explicit_next:
+            item.next_replace_date = None
+        return
+    if explicit_next:
+        return
+    if item.replacement_cycle_days:
+        base = item.last_replaced_date or item.purchase_date or datetime.date.today()
+        item.next_replace_date = base + datetime.timedelta(days=item.replacement_cycle_days)
+
+
+def _sync_purchase_history(item):
+    """物品编辑后同步 PURCHASE 历史（支出统计事实源）：新增/更新/清空三态一致。"""
+    record = (HistoryRecord.query
+              .filter_by(family_id=item.family_id, item_id=item.id, record_type="PURCHASE")
+              .filter(HistoryRecord.deleted_at.is_(None))
+              .order_by(HistoryRecord.id.desc()).first())
+    has_purchase = bool(item.purchase_date) or bool(item.purchase_amount)
+    if not has_purchase:
+        if record is not None:
+            record.deleted_at = datetime.datetime.now()
+        return
+    occurred = (datetime.datetime.combine(item.purchase_date, datetime.time.min)
+                if item.purchase_date else (record.occurred_at if record else datetime.datetime.now()))
+    snapshot = {"quantity": item.quantity,
+                "purchase_amount": float(item.purchase_amount) if item.purchase_amount else None}
+    if record is None:
+        write_history(item.family_id, "PURCHASE", f"购入物品「{item.name}」",
+                      target_type="ITEM", target_id=item.id, item_id=item.id,
+                      detail=item.purchase_info, category_name=_category_name(item.category_id),
+                      amount=item.purchase_amount, operator_id=g.current_user.id,
+                      occurred_at=occurred, source=item.source,
+                      after_snapshot=snapshot)
+        return
+    record.title = f"购入物品「{item.name}」"
+    record.detail = item.purchase_info
+    record.category_name = _category_name(item.category_id)
+    record.amount = item.purchase_amount
+    record.occurred_at = occurred
+    record.after_snapshot_json = snapshot
+
+
 def get_own_item_or_404(item_id, include_deleted=False):
     item = db.session.get(Item, item_id)
     if item is None or item.family_id != g.family_id:
@@ -142,7 +187,17 @@ def list_items():
         limit_date = datetime.date.today() + datetime.timedelta(days=days)
         query = query.filter(Item.expiry_date.is_not(None), Item.expiry_date <= limit_date)
 
-    query = query.order_by(Item.updated_at.desc())
+    # 排序：默认按最近更新；白名单字段排序（第二次效果图排序入口），非法值回退默认。
+    sort = args.get("sort") or ""
+    sortable = {"updated_at", "created_at", "name", "purchase_date", "purchase_amount",
+                "quantity", "expiry_date"}
+    field, _, direction = sort.partition(":")
+    if field in sortable and direction in ("asc", "desc"):
+        column = getattr(Item, field)
+        query = query.order_by(column.is_(None), column.desc() if direction == "desc" else column.asc(),
+                               Item.id.desc())
+    else:
+        query = query.order_by(Item.updated_at.desc())
     return ok(paginate_query(query, args, _serialize))
 
 
@@ -159,6 +214,7 @@ def create_item():
     item.category_id = validate_category(data.get("category_id"))
 
     _apply_fields(item, data)
+    _sync_replace_schedule(item, explicit_next=bool(data.get("next_replace_date")))
     if not item.name:
         raise BizError("VALIDATION_FAILED", "物品名称不能为空")
     if item.barcode and Item.query.filter_by(family_id=g.family_id, barcode=item.barcode,
@@ -212,7 +268,19 @@ def update_item(item_id):
 
     old_image = item.image_url  # 换图前旧 URL
     _apply_fields(item, data)
+    if any(k in data for k in ("is_consumable", "replacement_cycle_days", "last_replaced_date",
+                               "purchase_date", "next_replace_date")):
+        _sync_replace_schedule(item, explicit_next=bool(data.get("next_replace_date")))
+    if "barcode" in data and item.barcode:
+        duplicate = Item.query.filter(
+            Item.family_id == g.family_id, Item.barcode == item.barcode,
+            Item.deleted_at.is_(None), Item.id != item.id).first()
+        if duplicate:
+            raise BizError("DUPLICATE", "同条码物品已存在")
     item.updated_by = g.current_user.id
+    if any(k in data for k in ("name", "category_id", "purchase_date", "purchase_amount",
+                               "purchase_info")):
+        _sync_purchase_history(item)
     from app.services.reminder_service import refresh_item_reminders
     refresh_item_reminders(item)
     # 仅当本次请求确实更换/清空了图片时才需清理旧文件

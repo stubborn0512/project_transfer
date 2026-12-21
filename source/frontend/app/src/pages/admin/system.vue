@@ -1,7 +1,7 @@
 <template>
   <view class="page sys-page">
     <view class="panel backup-panel">
-      <view class="panel-head"><view class="panel-icon"><app-icon name="database" :size="42" /></view><view><view class="panel-title">全库备份</view><view class="panel-desc">备份系统数据，守护家庭生活记录</view></view></view>
+      <view class="panel-head"><view class="panel-icon db-icon"><image class="db-art" src="/static/illustrations/admin-database-3d.png" mode="aspectFit" /></view><view><view class="panel-title">全库备份</view><view class="panel-desc">备份系统数据，守护家庭生活记录</view></view></view>
       <view class="backup-note"><app-icon name="shield" :size="30" /><text>导出完整数据库备份，格式为 JSON</text></view>
       <button class="btn-primary" @click="onFullBackup" :disabled="backing"><app-icon name="download" :size="32" color="white" /><text>{{ backing ? '备份中…' : '执行全库备份（JSON）' }}</text></button>
       <view v-if="lastBackup" class="result">备份完成：{{ lastBackup.file_name }}（{{ lastBackup.row_counts_text }}）</view>
@@ -130,7 +130,7 @@ export default {
 @import "../../styles/theme.scss";
 .sys-page { padding: 32rpx 30rpx 48rpx; background: #f6f5ef; color: #435442; }
 .panel { background: #fffefa; border-radius: 30rpx; padding: 30rpx; margin-bottom: 28rpx; box-shadow: 0 7rpx 24rpx rgba(76,83,60,.06); }
-.panel-head { display: flex; align-items: center; gap: 18rpx; margin-bottom: 26rpx; }.panel-icon { display: flex; align-items: center; justify-content: center; width: 70rpx; height: 70rpx; background: #e9eedf; border-radius: 22rpx; }.panel-icon.warn { background: #f5ecda; }.panel-title { font-size: 32rpx; font-weight: 600; }.panel-desc { font-size: 23rpx; color: #939882; margin-top: 8rpx; }
+.panel-head { display: flex; align-items: center; gap: 18rpx; margin-bottom: 26rpx; }.panel-icon { display: flex; align-items: center; justify-content: center; width: 70rpx; height: 70rpx; background: #e9eedf; border-radius: 22rpx; }.panel-icon.warn { background: #f5ecda; }.panel-icon.db-icon { width: 84rpx; height: 84rpx; background: transparent; }.db-art { width: 84rpx; height: 82rpx; display: block; }.panel-title { font-size: 32rpx; font-weight: 600; }.panel-desc { font-size: 23rpx; color: #939882; margin-top: 8rpx; }
 .backup-note { display: flex; align-items: center; gap: 12rpx; padding: 20rpx 22rpx; margin-bottom: 26rpx; border-radius: 18rpx; background: #f1f4e9; font-size: 24rpx; color: #839171; }
 .btn-primary,.btn-danger-ghost { display: flex; align-items: center; justify-content: center; gap: 12rpx; height: 84rpx; line-height: 1; padding: 0; border-radius: 24rpx; font-size: 28rpx; box-shadow: none; }
 .btn-primary { background: #6c896f; }.btn-danger-ghost { background: #f0e3ca; color: #a98a52; border: none; }

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T05:25:28.345Z",
+  "timestamp": "2026-12-21T07:10:26.006Z",
   "status": "BUILD_AND_STATIC_CHECKS_PASSED_RUNTIME_NOT_VERIFIED",
   "appid": "wx04f965f4517f0428",
   "source": "../frontend/app/src",
@@ -7,12 +7,12 @@
   "renderer": "webview",
   "pages": 21,
   "tabs": 5,
-  "rawBytes": 7320519,
-  "finalBytes": 1532400,
-  "packageMiB": 1.4614105224609375,
+  "rawBytes": 8537924,
+  "finalBytes": 1635483,
+  "packageMiB": 1.559718132019043,
   "optimization": {
-    "changed": 273,
-    "savedBytes": 5838041,
+    "changed": 282,
+    "savedBytes": 6952363,
     "lossyPalette": true,
     "sourceImagesChanged": false,
     "assets": [
@@ -2968,6 +2968,45 @@
         ]
       },
       {
+        "file": "static/illustrations/admin-dashboard-top-arc.png",
+        "before": 369871,
+        "after": 14369,
+        "originalSize": [
+          768,
+          512
+        ],
+        "size": [
+          512,
+          341
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-database-3d.png",
+        "before": 75397,
+        "after": 9783,
+        "originalSize": [
+          300,
+          291
+        ],
+        "size": [
+          300,
+          291
+        ]
+      },
+      {
+        "file": "static/illustrations/admin-login-bg.png",
+        "before": 144448,
+        "after": 6020,
+        "originalSize": [
+          512,
+          768
+        ],
+        "size": [
+          341,
+          512
+        ]
+      },
+      {
         "file": "static/illustrations/admin-notices-empty.png",
         "before": 98640,
         "after": 14529,
@@ -3082,6 +3121,19 @@
         "size": [
           313,
           310
+        ]
+      },
+      {
+        "file": "static/illustrations/backup-import-folder.png",
+        "before": 51962,
+        "after": 5282,
+        "originalSize": [
+          256,
+          200
+        ],
+        "size": [
+          256,
+          200
         ]
       },
       {
@@ -3293,6 +3345,19 @@
         ]
       },
       {
+        "file": "static/illustrations/leaf-sprig-bottom.png",
+        "before": 112233,
+        "after": 16318,
+        "originalSize": [
+          441,
+          512
+        ],
+        "size": [
+          441,
+          512
+        ]
+      },
+      {
         "file": "static/illustrations/login-hero.png",
         "before": 193014,
         "after": 19672,
@@ -3303,6 +3368,32 @@
         "size": [
           688,
           286
+        ]
+      },
+      {
+        "file": "static/illustrations/profile-leaf-sprig.png",
+        "before": 13129,
+        "after": 3526,
+        "originalSize": [
+          107,
+          128
+        ],
+        "size": [
+          107,
+          128
+        ]
+      },
+      {
+        "file": "static/illustrations/profile-top-bg.png",
+        "before": 256939,
+        "after": 15143,
+        "originalSize": [
+          768,
+          384
+        ],
+        "size": [
+          512,
+          256
         ]
       },
       {
@@ -3342,6 +3433,19 @@
         "size": [
           768,
           432
+        ]
+      },
+      {
+        "file": "static/illustrations/space-house-icon.png",
+        "before": 40316,
+        "after": 5941,
+        "originalSize": [
+          256,
+          246
+        ],
+        "size": [
+          256,
+          246
         ]
       },
       {
@@ -3420,6 +3524,19 @@
         "size": [
           512,
           512
+        ]
+      },
+      {
+        "file": "static/illustrations/todos-overview-decor.png",
+        "before": 138570,
+        "after": 12161,
+        "originalSize": [
+          640,
+          306
+        ],
+        "size": [
+          512,
+          245
         ]
       },
       {
@@ -3578,7 +3695,7 @@
     }
   ],
   "mediaQuality": {
-    "totalBytes": 916528,
+    "totalBytes": 1005071,
     "recommendedBudgetBytes": 204800,
     "withinRecommendedBudget": false,
     "note": "Aggregate media optimization recommendation; not the 2 MiB main-package limit.",
@@ -3798,7 +3915,7 @@
     {
       "name": "Single main package below 2 MiB",
       "passed": true,
-      "detail": 1532400
+      "detail": 1635483
     },
     {
       "name": "WebView isolated from original Skyline example",
@@ -3813,7 +3930,7 @@
     {
       "name": "Source and original files unchanged during pipeline",
       "passed": true,
-      "detail": 332
+      "detail": 341
     }
   ],
   "errors": [],
@@ -3867,7 +3984,7 @@
     ]
   },
   "preservation": {
-    "filesChecked": 332,
+    "filesChecked": 341,
     "originalExampleRetained": true,
     "rootAppidRetained": true,
     "sourceImagesUnchanged": true,

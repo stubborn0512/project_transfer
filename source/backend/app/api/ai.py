@@ -466,12 +466,13 @@ def confirm_entry():
         if not payload.get("name"):
             raise BizError("VALIDATION_FAILED", "物品名称不能为空", data={"missing_fields": ["name"]})
         cat_id = _map_item_category(payload.get("category"))
-        from app.api.items import _apply_fields, validate_category
+        from app.api.items import _apply_fields, validate_category, _sync_replace_schedule
         if "category_id" in payload:
             cat_id = validate_category(payload["category_id"])
         item = Item(family_id=g.family_id, category_id=cat_id, source="AI",
                     created_by=g.current_user.id, updated_by=g.current_user.id)
-        fields = dict(payload)
+        # AI 草稿 fields 中未识别字段为 null：null 视为“未识别/不设置”，避免直接回传草稿导致类型校验 422。
+        fields = {k: v for k, v in payload.items() if v is not None}
         # 草稿日期为 ISO datetime，物品表单/普通创建接口使用 YYYY-MM-DD。
         for key in ("purchase_date", "expiry_date", "warranty_start_date", "warranty_end_date",
                     "last_replaced_date", "next_replace_date"):
@@ -482,6 +483,7 @@ def confirm_entry():
                 except ValueError:
                     raise BizError("VALIDATION_FAILED", f"{key} 日期格式不正确")
         _apply_fields(item, fields)
+        _sync_replace_schedule(item, explicit_next=bool(fields.get("next_replace_date")))
         if item.barcode and Item.query.filter_by(family_id=g.family_id, barcode=item.barcode,
                                                  deleted_at=None).first():
             raise BizError("DUPLICATE", "同条码物品已存在")
@@ -516,7 +518,9 @@ def confirm_entry():
             cat_id = validate_category(payload["category_id"])
         todo = Todo(family_id=g.family_id, category_id=cat_id, source="AI",
                     created_by=g.current_user.id, updated_by=g.current_user.id)
-        _apply_fields(todo, payload)
+        # 同物品分支：过滤 AI 草稿中未识别的 null 字段（如 priority=null）。
+        fields = {k: v for k, v in payload.items() if v is not None}
+        _apply_fields(todo, fields)
         db.session.add(todo)
         db.session.flush()
         generate_todo_reminder(todo, source="AI", created_by=g.current_user.id)

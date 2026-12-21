@@ -39,15 +39,26 @@ def update_my_space():
                                         deleted_at=None).first()
     if space is None:
         raise BizError("NOT_FOUND", "家庭空间不存在")
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
     if "name" in data:
-        name = str(data["name"] or "").strip()
+        if not isinstance(data["name"], str):
+            raise BizError("VALIDATION_FAILED", "空间名称必须为文本")
+        name = data["name"].strip()
         if not name:
             raise BizError("VALIDATION_FAILED", "空间名称不能为空")
-        space.name = name[:100]
+        if len(name) > 100:
+            raise BizError("VALIDATION_FAILED", "空间名称不能超过 100 字")
+        space.name = name
     if "description" in data:
-        desc = str(data["description"] or "").strip()
-        space.description = desc[:500] or None
+        raw_desc = data["description"]
+        if raw_desc is not None and not isinstance(raw_desc, str):
+            raise BizError("VALIDATION_FAILED", "空间说明必须为文本")
+        desc = (raw_desc or "").strip()
+        if len(desc) > 500:
+            raise BizError("VALIDATION_FAILED", "空间说明不能超过 500 字")
+        space.description = desc or None
     db.session.commit()
     from app.models import Item, Todo
     result = space.to_dict()
@@ -62,18 +73,32 @@ def update_my_space():
 @login_required
 def update_profile():
     user = g.current_user
-    data = request.get_json(silent=True) or {}
-    allowed = ["nickname", "real_name", "phone", "email", "avatar_url"]
-    for field in allowed:
-        if field in data:
-            value = data[field]
-            if value is not None and field in ("phone", "email"):
-                # 唯一性校验（排除本人）
-                exists = User.query.filter(
-                    getattr(User, field) == value,
-                    User.id != user.id, User.deleted_at.is_(None)).first()
-                if exists:
-                    raise BizError("DUPLICATE", f"该{field}已被其他账号使用")
-            user.__setattr__(field, (str(value).strip() if value else None))
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BizError("BAD_REQUEST", "请求体必须为 JSON 对象")
+    limits = {"nickname": 64, "real_name": 64, "phone": 20, "email": 128, "avatar_url": 512}
+    for field in limits:
+        if field not in data:
+            continue
+        value = data[field]
+        if value is not None and not isinstance(value, str):
+            raise BizError("VALIDATION_FAILED", f"{field} 必须为文本")
+        text = value.strip() if isinstance(value, str) else None
+        if text == "":
+            text = None
+        if text is not None and len(text) > limits[field]:
+            raise BizError("VALIDATION_FAILED", f"{field} 长度不能超过 {limits[field]}")
+        if text is not None and field in ("phone", "email"):
+            # 唯一性校验（排除本人）
+            exists = User.query.filter(
+                getattr(User, field) == text,
+                User.id != user.id, User.deleted_at.is_(None)).first()
+            if exists:
+                raise BizError("DUPLICATE", f"该{field}已被其他账号使用")
+        if field == "avatar_url" and text is not None:
+            if not (text.startswith("/uploads/") or text.startswith("http://")
+                    or text.startswith("https://")):
+                raise BizError("VALIDATION_FAILED", "avatar_url 仅支持上传路径或 http(s) 地址")
+        setattr(user, field, text)
     db.session.commit()
     return ok(user.to_dict(include_private=True), message="更新成功")

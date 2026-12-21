@@ -16,7 +16,7 @@
 | 学生 | 徐果 |
 | 指导教师 | 李志强 |
 | 项目性质 | 本科毕业设计（论文） |
-| 当前阶段 | **S6 联调测试 + 用户端空状态插画完善**（S0–S5 已完成） |
+| 当前阶段 | **S6 全链路运行、排错与回归已完成（待用户验收后合并 `main`）**（S0–S5 已完成；S7 论文未开始） |
 
 ## 二、技术路线（以正式开题报告为准，不得擅自变更）
 
@@ -55,7 +55,7 @@
 | `08_审核记录/` | ChatGPT 审核与用户确认记录 |
 | `source/` | 项目源代码：uni-app 前端、Flask 后端、数据库说明、独立微信小程序工程（见 4.2） |
 | `docs/` | 项目文档：`API接口清单.md`、`系统测试报告.md`、`系统部署手册.md` |
-| `deploy/` | 本地启动脚本（`start_backend.bat`） |
+| `deploy/` | 本地脚本：`start_all.bat`（一键启动后端+H5）、`stop_all.bat`（一键停止）、`check_env.py`（环境自检）、`stop_all.ps1`、`start_backend.bat`（仅后端） |
 | `ui-upgrade/` | 视觉升级与验收资料：效果图、逐页核验报告、运行截图、插画提示词（见 4.3） |
 | `README.md`、`PROJECT_RULES.md`、`PROJECT_STATUS.md`、`EVIDENCE_INDEX.md`、`CHANGELOG.md` | 交接说明、协作规则、当前进度、证据索引、变更历史 |
 | [`毕业论文打磨设计/`](毕业论文打磨设计/) | 学校材料三件套、审核档案、模板、范文及历史稿；本地保留，不入库（入口见下方） |
@@ -78,7 +78,7 @@ source/
 │   │                             categories、notices、users、admin
 │   ├── app/services/、app/tasks/、app/common/、app/models.py
 │   ├── run.py、wsgi.py、config.py、seed.py
-│   └── scripts/                  隔离回归脚本（acceptance_m1/m2、regression_isolated）
+│   └── scripts/                  测试脚本：s6_integration_test.py（隔离全链路 208 项）、regression_isolated.py（SQLite 28 项）、acceptance_m1/m2（隔离守卫，需环境变量）
 ├── database/                     数据库目录说明（当前未入库 SQL；表模型见 backend/app/models.py 与 MySQL 库）
 └── miniprogram-1/                独立微信小程序工程
     ├── build-wechat.cjs          从 source/frontend/app/src 同步构建到 wechat/
@@ -93,7 +93,8 @@ source/
 |---|---|
 | `screenshots/第二次生成效果图/` | 第二次 UI 效果图参考（20 张：19 个非首页目标 + 首页） |
 | `第二次效果图逐页核验-2026-12-21.md` | 跨端差异原因、同步方案、图片资源清单与逐页核验结果 |
-| `page-renders-2026-12-21/` | 微信模拟器最新 21 页运行截图（340×764 PNG）与 `capture-status.json` |
+| `page-renders-2026-12-21/` | 微信模拟器最新 21 页运行截图（340×764 PNG，S6 接入新素材后重拍）与 `capture-status.json` |
+| `missing-assets-2026-12-21/final/` | S6 生成并接入页面的 9 张缺失插画素材原件（已复制到 `source/frontend/app/src/static/illustrations/`） |
 | `page-renders-2026-12-20/` | 前一轮微信模拟器 21 页截图（历史） |
 | `screenshots/` | 改造前后对比、首页/底栏/风格 C 资源等早期视觉验收归档 |
 | `illustrations/` | 插画提示词规范、生成记录与资源清单 |
@@ -119,11 +120,13 @@ source/
 
 ## 五、当前工作重心
 
-### 当前执行项（2026-12-18，首项）
+### 当前执行项（2026-12-21，S6 最终交付）
 
 | 首项 | 内容 | 当前落点 |
 |---|---|---|
-| 1 | **统一空状态插画素材体系**，把用户端空白页从纯图标升级为与低饱和绿设计系统一致的轻量插画 | 🔍 进行中：首页待办 / AI 问答 / 物品列表插画已归档到 `source/frontend/app/src/static/illustrations/`；独立提示词规范见 `ui-upgrade/illustrations/PROMPTS.md`；待办列表 / 提醒等图片待生成，页面接入尚未开始 |
+| 1 | **S6 全链路运行、自动排错、修复、回归与成品交付** | ✅ 已完成，等待用户验收：隔离全链路 208/208；隔离 SQLite 回归 28/28；隔离库旧验收 105/105、51/51；H5 `npm run build:h5` 成功、真实浏览器逐页 0 错误；微信构建 21 页/5 Tab/46 项检查通过，清缓存后真实登录重拍 21 页截图；9 张缺失素材已接入 12 个页面；一键启动/停止/自检脚本与重写后的部署手册已交付；未合并 `main` |
+
+**快速开始（Windows）**：双击 `deploy\start_all.bat`（预检 → 启动后端 5000 + H5 5173 → 自检），`deploy\stop_all.bat` 停止；详见 `docs/系统部署手册.md`。演示地址：H5 `http://localhost:5173/`，管理后台 `http://localhost:5173/#/pages/admin/login`，微信小程序用微信开发者工具导入 `source/miniprogram-1`。
 
 > **长期第一优先级：交付一个真正可运行、功能完整、经过测试的系统。**
 > 学校通知与模板是约束条件与参考依据；学校表格属资料库管理事项，仅在你明确要求时处理，不阻塞系统开发。

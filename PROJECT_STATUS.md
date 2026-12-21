@@ -1,6 +1,78 @@
 # 项目状态（PROJECT_STATUS）
 
-> 每次提交后必须更新本文件。最后更新：2026-12-21（用户先要求提交推送并做好目录说明，随后要求两个分支都推送。已完成第二次效果图复盘、跨端差异根因定位、10 项插画素材按效果图替换/新增、5 个页面修正与清缓存后 21 页微信截图重拍；更新根 README 与 source 各层目录说明，.gitignore 登记本地保留项；源码、素材、截图、核验报告与目录说明提交 `7118ae2` 已同时推送 `origin/work` 与 `origin/main`。全部页面 1:1 还原与完整业务验收仍未完成，未上传、提审或发布。下方历史测试仅代表各自当时版本。）
+> 每次提交后必须更新本文件。最后更新：2026-12-21（**S6 全链路运行、自动排错、回归测试与成品交付**：隔离全链路 208/208、SQLite 回归 28/28、隔离库旧验收 105/105 与 51/51、H5 构建与真实浏览器逐页 0 错误、微信构建 21 页/5 Tab/46 项检查通过并清缓存真实登录重拍 21 页截图；9 张缺失素材接入 12 个页面；一键启停/自检脚本与部署手册重写。代码在 `work` 分支，**未合并 `main`**，等待用户验收。下方历史记录仅代表各自当时版本。）
+
+## S6 全链路运行、自动排错、回归测试与成品交付（2026-12-21 最终）
+
+### 1. 运行环境与安全边界
+
+- 正式库 `family_assistant`：仅只读检查（15 张业务表与 ORM 模型逐列核对一致；库中多出的 `reminder_bak_20261207` 为历史备份表）；未清空、未覆盖、未删除真实用户数据、未禁用/重置真实用户密码。正式后端 5000 在修复后已重启加载最新代码（`http://192.168.9.175:5000/api/v1/health` 实测 200，微信端可经局域网访问）。
+- 隔离测试环境：新建 MySQL 库 `family_assistant_s6test`（`DB_NAME=family_assistant_s6test seed.py` 初始化：15 张表、管理员、11 个全局分类、1 条公告）；隔离后端 `127.0.0.1:5001`（`DISABLE_SCHEDULER=1`、`UPLOAD_DIR`/`BACKUP_DIR` 指向临时目录）。所有写入型、破坏性测试仅在本隔离库进行。
+- 本机工具链：Python 3.13.14（venv）、Node v22.23.4 / npm 10.9.9、MySQL 8.0.32、Chrome、微信开发者工具（CLI `wechatide` 登录有效）。
+
+### 2. 发现并修复的 Bug（现象 → 根因 → 修改 → 验证）
+
+| 编号 | 级别 | 现象 | 根因与修改 | 验证 |
+|---|---|---|---|---|
+| B1 | P0 | 集成测试首轮 30+ 请求全部 401 | `common/auth.py` 的 `issue_tokens` 让 access 与 refresh 共用同一 `jti`，刷新时撤销旧 refresh 的 jti 连带把当前 access 加入黑名单。改为两令牌各自生成独立 jti | 新增断言“刷新后旧 access 仍可访问 /items”；208 项集成通过 |
+| B2 | P1 | `PATCH /todos/<id>` 置 COMPLETED 不写完成时间/历史、不取消提醒；COMPLETED→CANCELLED 反而重建提醒；已取消待办被扫描任务重新生成提醒 | 状态流转分散且条件错误。新增 `_apply_status_transition`（PATCH、`/complete`、创建即完成统一走同一路径）：COMPLETED 写 `completed_at` + `TODO_COMPLETE` 历史 + 取消提醒；CANCELLED 取消提醒；从 COMPLETED/CANCELLED 恢复为 PENDING/IN_PROGRESS 时重建提醒。`generate_todo_reminder` 仅对 PENDING/IN_PROGRESS 生成；`reminder_jobs` 全量/增量扫描同样只取 PENDING/IN_PROGRESS | `regression_isolated` 28 项 + 集成第 4 节（PATCH 完成、幂等、取消无提醒、重开重建） |
+| B3 | P1 | 提醒配置 `enabled=false` 仍生成提醒 | `_config_lead_days` 在关闭时回退默认提前天数继续生成。新增 `_type_enabled` 并在 `generate_item_reminders`（ITEM_EXPIRY / WARRANTY_EXPIRY / CONSUMABLE_REPLACE）与 `generate_todo_reminder` 中检查；`PATCH /reminders/config` 严格校验 body/对象/`lead_days`(0..36500)/`enabled` 布尔 | 回归新增“通过接口关闭配置后不再生成提醒”；集成通过 |
+| B4 | P1 | 修改物品金额/日期/名称后支出统计不变；修改条码可与其他物品重复 | 物品更新未同步 PURCHASE 历史、未查重 barcode。新增 `_sync_purchase_history`（create/update/AI confirm 同步创建/更新/软删 PURCHASE 历史）；更新时 barcode 重复返回 409 DUPLICATE | 回归新增 `test_item_update_syncs_purchase_history_and_barcode`；集成核对支出统计 |
+| B5 | P1 | 耗材只填 `is_consumable=true + replacement_cycle_days` 时 `next_replace_date` 为空，不产生更换提醒（流程 C 断裂） | 新增 `_sync_replace_schedule`：未显式给 `next_replace_date` 时按 `last_replaced_date or purchase_date or today + replacement_cycle_days` 推导；非耗材无显式值时清除；物品 create/update 与 AI confirm 调用 | 回归新增 `test_consumable_cycle_autocomputes_next_replace_and_reminder`；集成第 3 节 |
+| B6 | P1 | AI 确认入库对“原始草稿 fields 原样回传”返回 422（`is_consumable 必须为布尔值` / `优先级取值不合法`） | DeepSeek 返回 fields 中未识别字段为 `null`（如 `is_consumable:null`、`priority:null`），`_apply_fields` 把显式 null 当非法类型。`ai.py` confirm_entry 两个分支把顶层 `None` 视为“未识别/不设置”过滤后再入库（`confirmed_payload_json` 保留原 payload）；S6 脚本改为原样回传草稿 fields 覆盖该场景 | `s6_integration_test` 208/208（物品/待办均原样回传）；隔离库 `acceptance_m1.py` 由 99/105 提升至 105/105 |
+| B7 | P1 | 管理员账号可被用户管理接口禁用或重置密码 | 原仅禁止操作自己。改为显式拒绝 `role == "ADMIN"`（422）；`_admin_download_tokens` 增加 `user_id` 归属校验 | 回归新增 `test_admin_input_validation_and_role_protection`；集成第 9 节 |
+| B8 | P2 | `GET /history?target_id=abc`、`date_from=bad` 返回 500 | 直接 `int()`/字符串比较。改为 `parse_integer` 与 `date.fromisoformat`，非法 422；`record_type` 白名单；`date_from > date_to` 422 | 回归扩充非法参数断言；集成第 6 节 |
+| B9 | P2 | `GET /stats/overview` 的 `month_expense` 把未来月份历史也计入 | 原只过滤 `>= month_start`。增加 `< next_month_start` 上界 | 回归新增 `test_overview_expense_excludes_next_month`；集成统计对账 100 元（不含上月 50、下月记录） |
+| B10 | P2 | 提醒列表 `level` 过滤结果与派生级别不一致；非法 status/type/level 未拒绝 | 统一用 `coalesce(next_remind_at, remind_at)` 与 `reference >= now` 口径；非法枚举 422；`PATCH /reminders/<id>/read` 校验 body 对象、action 仅 `cancel`/空 | 回归新增 `test_reminder_level_filter_matches_derived_level`；集成通过 |
+| B11 | P2 | 管理端多处类型异常 500：清理 `days="x"` / `target="bogus"`、分类 `name={}` / `sort_order="x"`、公告标题非字符串 | 先校验 `target` 白名单再 `confirm` 再 `parse_integer(days, 1..3650)`；分类/公告全量类型与长度校验；分类仅全局分类可改删（被引用分类时物品置未分类）；`create_category` flush 后记录真实 target_id | 回归新增 `test_admin_input_validation_and_role_protection`；集成第 9 节 |
+| B12 | P2 | 过期公告详情仍可访问 | `get_notice` 增加 `expires_at <= now → 404` | 回归新增 `test_expired_notice_detail_not_found` |
+| B13 | P2 | `PATCH /users/me`、`/users/me/space`、`/reminders/<id>/read`、`/reminders/config` 类型异常 500 | 统一 body 对象/类型/长度/枚举校验；phone/email 唯一校验；`avatar_url` 仅允许 `/uploads/` 或 http(s) | 集成第 2/9 节与回归非法参数断言 |
+| B14 | P2 | 物品列表 `sort` 可传任意值 | 白名单 7 个字段 + `asc/desc`，非法回退 `updated_at desc`（空值后置） | 集成 `sort=name:asc` 与非法 sort 回退 |
+| B15 | 安全 | 旧验收脚本 `acceptance_m1.py` / `acceptance_m2.py` 硬编码数据库密码与管理员口令，并默认直连正式库 5000 | 改为从 `backend/.env` 与环境变量读取；新增隔离守卫（`DB_NAME` 必须含 `test`、`BASE_URL` 不可为 `:5000`、管理员凭据必须由 `ADMIN_USERNAME`/`ADMIN_PASSWORD` 提供，否则拒绝运行）；M2 恶意备份断言更新为当前契约（预检即 400 `code=5002` 不落库；全新用户 B 仅分类/提醒配置同名冲突，物品/待办/历史无冲突） | 隔离库运行：m1 105/105、m2 51/51；守卫测试（默认正式库配置）被拒绝 |
+
+### 3. 回归与构建结果（均为修复后最新代码实测）
+
+| 项目 | 命令/方式 | 结果 |
+|---|---|---|
+| 隔离 SQLite 回归 | `venv\Scripts\python.exe scripts\regression_isolated.py` | **28 tests OK**（1.436s） |
+| S6 集成（隔离 MySQL 5001） | `DB_NAME=family_assistant_s6test BASE_URL=http://127.0.0.1:5001/api/v1 ADMIN_USERNAME=admin ADMIN_PASSWORD=<隔离库管理员密码> venv\Scripts\python.exe scripts\s6_integration_test.py`（脚本不保存口令；无管理员环境变量或非隔离目标时拒绝运行） | **208/208 通过，0 失败**（10 节：健康、认证权限、物品 CRUD/上传/历史/提醒/回收站、待办状态机、统计对账、历史查询、真实 DeepSeek AI、备份恢复、管理后台、改密登出） |
+| M1 旧验收（隔离库） | `DB_NAME=... ADMIN_USERNAME=... ADMIN_PASSWORD=... acceptance_m1.py` | **105/105 PASS** |
+| M2 旧验收（隔离库） | 同上 `acceptance_m2.py` | **51/51 PASS** |
+| 前端 H5 生产构建 | `npm run build:h5` | `DONE Build complete.`，产物 `source/frontend/app/dist/build/h5`（index.html + assets + static） |
+| 环境自检 | `deploy/check_env.py`（一键启动后的 5000+5173 在线状态） | **12 PASS / 0 WARN / 0 FAIL** |
+| 一键脚本 | `deploy/stop_all.bat --no-pause` → `deploy/start_all.bat --no-pause` | stop 终止 4 个项目进程并释放 5000/5001/5173；start 预检通过并拉起 5000 与 5173，自检全 PASS |
+| H5 真实浏览器（Chrome + puppeteer，375×812，隔离库 5001） | 真实登录 `s6demo_35786` 与管理员，逐页截图 14+ 张（本地 `temp/s6_runtime/h5-shots`，不入库） | 登录→home→items→todos→profile→item-form→backup→space→stats→管理端 5 页；**console error 0 / pageerror 0 / ≥400 API 0** |
+| 微信构建 | `node source/miniprogram-1/build-wechat.cjs` | 21 页 / 5 Tab / **46 项静态检查通过**、errors 空；raw 8,537,924 → final 1,635,483 字节、embeddedBackgrounds 2 |
+| 微信运行（清缓存后） | `cleanCompileCache` → `simulator_refresh` → 真实表单登录 `testuser1` / 管理员 → 逐页 `currentPage` 校验 → 重拍 21 页截图（340×764） | 21 页路由逐一核对通过；物品详情由真实 `.item-card` 点击进入（`id=5`）；管理控制台 `.logout` 按钮退出回到登录页；`01-login.png` 为空字段；console `grep -i error` 空；network **101 个响应全部 200**（含 /auth/login、/auth/logout、/users/me/space、/stats/*、/todos、/reminders、/history、/admin/overview、/admin/users、/admin/categories、/admin/logs、/admin/notices；另 68 个 `/SdkReport` 为开发者工具自身请求） |
+| 图片/素材校验 | 9 张新素材复制到 `src/static/illustrations/`；21 页 Vue/SCSS 编译检查 0 错误；静态图标引用缺失 0 | 全部通过 |
+
+### 4. UI 素材接入与页面修正（阶段六）
+
+- 9 项缺失素材（`ui-upgrade/missing-assets-2026-12-21/final/` 生成）已接入：`leaf-sprig-bottom.png`（login、register 左下叶片）、`profile-top-bg.png` + `profile-leaf-sprig.png` + `default-avatar.png`（profile 顶部房屋背景/叶片/默认头像）、`space-house-icon.png`（space 手绘房子）、`backup-import-folder.png`（backup 虚线选择区文件夹插画）、`admin-database-3d.png`（admin/system 立体数据库）、`todos-overview-decor.png`（todos 概览装饰）、`admin-dashboard-top-arc.png`（admin/dashboard 顶部弧形整页重写为 8 KPI + 4 导航 + 独立退出按钮）、`admin-login-bg.png`（admin/login 背景）；`admin-shield-logo.png` 增加圆形裁切。
+- 页面修正：`admin/users.vue` 紧凑单行列表（头像/昵称@账号/状态与注册时间/纵向两枚小按钮）；`profile.vue` 去除重复“我的”标题、顶部插画、底部留白 230rpx→330rpx（滚动到底退出按钮完整可见，已截图验证）；`items.vue` 分类胶囊图标（`categoryIcon`）、右侧排序按钮（默认/名称/金额/有效期，`sort=field:dir`）、分类占位图映射（日用品/清洁等改用 `default-item-cover.png`，不再错用扳手图）；`backup.vue` 导出/导入面板图标、深绿实底选中态、虚线上传区 + 文件夹插画 + 说明行；`item-form.vue` 字段标签图标列 + AI 卡片叶片；`todos.vue` 概览装饰图与底部留白；`space.vue`、`login.vue`、`register.vue`、`admin/login.vue`、`admin/system.vue` 图片接入。
+- 约束遵守：**首页与公共 TabBar 未重做**；未使用整页效果图作为背景；保留品牌色与全部业务逻辑。AI 逻辑、表单校验、接口调用均未改动。
+- H5 与微信两端截图均由本轮代码生成：H5 截图仅保存在本地临时目录（不入库）；微信 21 页截图已覆盖 `ui-upgrade/page-renders-2026-12-21/` 并更新 `capture-status.json`（9 行管理员账号身份以灰块遮盖，原图在 gitignored 的 `ui-upgrade/screenshots/private-page-renders/admin-users-2026-12-21.png`）。
+
+### 5. 成品交付与文档
+
+- 新增 `deploy/check_env.py`（只读环境自检，不打印密钥）、`deploy/start_all.bat`（预检→停旧→启动后端 5000 + H5 5173→完整自检）、`deploy/stop_all.bat` + `deploy/stop_all.ps1`（仅终止本项目路径/端口标记进程）；保留 `deploy/start_backend.bat`。
+- 重写 `source/backend/.env.example`（补充 `AI_CHAT_TIMEOUT`、`UPLOAD_DIR`/`BACKUP_DIR`、`HOST=0.0.0.0`、生产密钥说明）；前端 `.env.example` 保留三环境与 `VITE_DEV_API` 说明。
+- 重写 `docs/系统部署手册.md`（纠正旧文中不存在的 `flask --app run.py db-init`，改为 `seed.py`；补充一键脚本、微信独立工程构建与清缓存、隔离测试环境与脚本守卫、安全清单、测试账号规则（不记密码）、常见问题排查、回滚）。
+- 更新 `README.md`、`docs/系统测试报告.md`（第八节）与本节。全仓已跟踪文件扫描：无 `.env`、备份 JSON、上传文件入库；硬编码口令仅剩 `admin.py` 固定临时口令规则 `123456` 与开发模式默认回退（生产模式 `FLASK_DEBUG=0` 强制校验拒绝默认值）；旧验收脚本硬编码凭据已移除。
+
+### 6. 边界与剩余问题（如实声明）
+
+1. 微信端本轮验证范围为：最新构建、清编译缓存、真实表单登录、21 页逐页渲染与 `currentPage` 校验、真实物品卡片进入详情、管理员退出；**未在微信端执行写业务**（增删改、AI 发送、备份导出/恢复）。写入型业务全链路已在隔离库通过 HTTP API + MySQL 断言验证（208 项 + M1 105 项 + M2 51 项），H5 完成真实浏览器登录与逐页渲染（0 错误）；二者不互相冒称。
+2. 微信用户退出：`wx.showModal` 为原生弹窗，自动化坐标点击会穿透到底层页面（实测误触“数据备份恢复”“提醒中心”），因此确认分支以运行时等价方式执行：带当前令牌 `POST /api/v1/auth/logout` → 清本地 token → reLaunch 到登录页；管理员退出用真实点击 `.logout` 按钮。未声称点击过原生弹窗“确定”。
+3. 未做真机（Android/iOS）复测；未执行微信上传、提审、发布；正式 API 仍为占位域名，正式 HTTPS 域名/备案/隐私配置未完成。
+4. 视觉：`profile` 与 `items` 首屏底部内容仍会被固定底栏覆盖一部分（页面可滚动，滚动到底后退出按钮/末条内容完整可见）；与第二次效果图仍有非像素级差异，不宣称 100% 1:1 验收。
+5. 技术限制：JWT 黑名单、备份下载/导入令牌存于进程内存，后端重启后失效（旧 token 在有效期内可能重新可用；令牌需重新获取）。
+6. `acceptance_m1.py`/`m2.py` 已改为隔离守卫模式，需在隔离库环境变量下运行；不要在正式库上运行任何验收脚本。
+7. 正式库中的历史测试用户与数据按安全红线未清理；隔离库 `family_assistant_s6test` 仅本地存在，不随仓库分发。
+
+### 7. Git 交付
+
+- 代码、素材、截图、脚本与文档提交至 `work` 分支并推送 `origin/work`；**不合并/不推送 `main`**（待用户验收后再决定）。实际提交 SHA 与 `git ls-remote` 核对结果在下方「五、Git 记录」及最终交付报告中给出。
 
 ## 第二次效果图复盘、跨端差异根因与素材修正（2026-12-21 下午）
 
@@ -65,13 +137,13 @@
 
 | 项 | 值 |
 |---|---|
-| 当前阶段 | **S6 联调测试**（用户端 12 页 + 管理端 5 页逐页真实浏览器回归通过；核心写操作全部实测） |
+| 当前阶段 | **S6 完成：全链路回归通过、成品脚本与文档已交付（待用户验收；未合并 `main`）** |
 | 当前分支 | `work` |
-| 当前执行首项 | **独立微信小程序移植**：最新21页/5Tab编译至 `source/miniprogram-1/wechat`，45项静态检查通过，代码目录1,454,518字节；原用户示例、AppID、H5源码与真实数据库保留；真实微信运行验收仍待完成 |
-| 运行状态 | ✅ 后端 Flask 5000 实测可用；前端 dev:h5 5173 实测可用；`npm run build:h5` 通过（风格 C 替换后回归） |
-| 数据库 | ✅ MySQL `family_assistant` 15 张表；首页 4 接口实测 200；重复提醒数据已备份并清理 |
-| 当前阻塞 | 微信仍用LAN后端、正式API为占位值；微信IDE/模拟器/真机、合法域名/隐私与账号审核未验证。物品页无真实截图与完整交互验收，备份前端下载缺口待补。不能直接正式上线 |
-| 最近修复 | v0.6.0：①管理员重置密码临时密码固定 123456（随机串转抄易错）②删除物品联动软删购买历史→支出随之扣减，恢复时还原 ③AI 辅助录入改为"解析→填表→统一保存"，解析不写库 ④换图清理旧文件+图片响应缓存/防嗅探 ⑤生产启动强制环境变量密钥、前端 .env 化+占位域名构建拦截 |
+| 当前执行首项 | 等待用户验收 S6 交付物：隔离全链路 208/208、M1 105/105、M2 51/51、SQLite 回归 28/28、H5 构建成功、微信 21 页截图重拍、一键启动/停止/自检脚本与部署手册 |
+| 运行状态 | ✅ `deploy/start_all.bat` 拉起后端 5000（最新代码）与 H5 开发 5173，`deploy/check_env.py` 完整自检 12 PASS / 0 FAIL；`npm run build:h5` 成功；微信构建 21 页/5 Tab/46 项检查通过 |
+| 数据库 | ✅ 正式库 MySQL `family_assistant` 15 张业务表（只读核对，未破坏数据）；写入型测试使用隔离库 `family_assistant_s6test` |
+| 当前阻塞 | 无开发阻塞；未发布（正式 HTTPS 域名/备案/隐私配置未完成，微信仅模拟器预览）；待用户验收后决定是否合并 `main` |
+| 最近修复 | S6 共 15 项（B1 JWT jti 共享 P0；B2–B7 待办状态机/提醒配置/购买历史同步/耗材周期/AI 草稿 null 字段/管理员保护；B8–B14 参数校验与统计口径；B15 旧验收脚本去硬编码凭据并加隔离守卫） |
 
 ## 二、阶段进度
 
@@ -83,7 +155,7 @@
 | S3 接口与数据库实施 | ✅ **已完成**：15 张表 + 约 56 条接口，seed.py 一键初始化 | commit 4842870 |
 | S4 核心功能开发 | ✅ **已完成**：前后端全模块（用户端 14 页 + 管理端 6 页） | commit 62ca891 |
 | S5 剩余功能与 AI 集成 | ✅ AI 问答/辅助录入已完成 DeepSeek 真实调用实测 | commit d953744 |
-| S6 联调、测试、部署 | 🔍 进行中：17 页逐页回归 0 异常；AI 问答/解析/确认入库、物品/待办增改、待办完成、提醒处理、备份导出、管理端新增分类/公告/全库备份 均实测通过 | 9764346 |
+| S6 联调、测试、部署 | ✅ **完成（2026-12-21，待用户验收）**：隔离全链路 208/208；SQLite 回归 28/28；隔离库旧验收 M1 105/105、M2 51/51；H5 构建与真实浏览器 0 错误；微信构建 21 页/5 Tab/46 检查，清缓存真实登录重拍 21 页截图；9 张素材接入 12 页；一键启停/自检脚本与部署手册；未合并 `main` | 见本文件首节 |
 | S7 论文初稿 | ⏸ 未开始 | |
 | S8 修改、排版、查重 | ⏸ 未开始 | |
 | S9 答辩与归档 | ⏸ 未开始 | |
@@ -168,11 +240,11 @@
 | 项 | 值 |
 |---|---|
 | 分支 | `work`（`main` 保持初始，未合并） |
-| 最近内容提交（代码/素材） | `ea51d48` — assets: 归档空状态插画素材并同步GitHub参考状态 |
-| 当前执行首项提交链 | `5fcecd5`（v0.6.0 末次修正）→ `ea51d48`（插画素材与参考状态同步） |
+| 最近内容提交（代码/素材） | S6 交付提交（代码/素材/截图/脚本/文档）SHA 见提交后补记（`work` 分支） |
+| 当前执行首项提交链 | `5fcecd5`（v0.6.0 末次修正）→ `ea51d48` → `10c0f4c` → `060d677` → `7118ae2` → `348524b` → S6 交付提交 |
 | v0.6.0 功能提交链 | `09851dd`（重置密码固定123456）→ `bb10da8`（支出联动）→ `bc1c683`（AI填表化）→ `eba02bb`（图片加固）→ `216ec85`（家庭空间）→ `4eef905`（配置安全）→ `5fcecd5`（vite 修正） |
 | 远程仓库 | https://github.com/stubborn0512/project_transfer （**Private**） |
-| 推送状态 | ✅ `7b75762..5ef03b8 work -> work`（2026-12-18，已 `ls-remote` 核对）；`ea51d48` 插画素材提交已包含在本次推送中 |
+| 推送状态 | S6 交付提交仅推送 `origin/work`（**不更新 `main`**，`main` 停在 `348524b`）；推送后以 `git ls-remote` 核对实际 SHA |
 
 ## 六、已知风险
 

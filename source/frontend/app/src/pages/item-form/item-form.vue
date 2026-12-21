@@ -6,6 +6,7 @@
          AI 解析绝不直接写库，最终入库只走下方统一"保存"按钮） -->
     <template v-if="!isEdit">
       <view class="card ai-card">
+        <image class="ai-sprig" src="/static/illustrations/profile-leaf-sprig.png" mode="aspectFit" aria-hidden="true" />
         <view class="ai-card-title"><image class="parse-avatar" src="/static/illustrations/ai-assistant-avatar.png" mode="aspectFit" /><view><text>AI 一句话录入</text><view class="ai-caption">描述物品信息，解析后请逐项核对</view></view></view>
         <view class="ai-row">
           <view class="ai-input-wrap">
@@ -34,56 +35,56 @@
       </view>
     </template>
 
-    <!-- 手动表单 -->
+    <!-- 手动表单（字段左侧统一线性图标列，沿用现有图标库，不新增栅格图标） -->
     <view class="section-title">基础信息</view>
     <view class="card form">
-      <view class="f-row"><text class="f-label">名称 *</text>
+      <view class="f-row"><view class="f-label"><app-icon name="edit" :size="28" color="grey" /><text>名称 <text class="req">*</text></text></view>
         <input class="f-input" v-model="form.name" placeholder="必填" /></view>
-      <view class="f-row"><text class="f-label">分类</text>
+      <view class="f-row"><view class="f-label"><app-icon name="tag" :size="28" color="grey" /><text>分类</text></view>
         <picker class="f-input" :range="categoryNames" @change="onPickCategory">
           <view class="picker-text">{{ categoryName || "请选择" }}
             <app-icon name="chevron-right" :size="26" color="grey" />
           </view>
         </picker></view>
-      <view class="f-row"><text class="f-label">规格型号</text>
+      <view class="f-row"><view class="f-label"><app-icon name="box" :size="28" color="grey" /><text>规格型号</text></view>
         <input class="f-input" v-model="form.spec_model" /></view>
-      <view class="f-row"><text class="f-label">存放位置</text>
+      <view class="f-row"><view class="f-label"><app-icon name="map-pin" :size="28" color="grey" /><text>存放位置</text></view>
         <input class="f-input" v-model="form.location" placeholder="如：冰箱 / 储物柜" /></view>
-      <view class="f-row quantity-row"><text class="f-label">数量</text>
+      <view class="f-row quantity-row"><view class="f-label"><app-icon name="list-check" :size="28" color="grey" /><text>数量</text></view>
         <view class="quantity-fields"><input class="f-input quantity-input" type="number" v-model="form.quantity" /><text class="unit-label">单位</text><input class="f-input unit-input" v-model="form.unit" placeholder="件 / 箱 / 包" /></view></view>
     </view>
     <view class="section-title">购买信息</view>
     <view class="card form">
-      <view class="f-row"><text class="f-label">购买日期</text>
+      <view class="f-row"><view class="f-label"><app-icon name="calendar" :size="28" color="grey" /><text>购买日期</text></view>
         <picker class="f-input" mode="date" :value="form.purchase_date" @change="d => form.purchase_date = d.detail.value">
           <view class="picker-text">{{ form.purchase_date || "选择日期" }}
             <app-icon name="calendar" :size="26" color="grey" />
           </view>
         </picker></view>
-      <view class="f-row"><text class="f-label">购买渠道</text>
+      <view class="f-row"><view class="f-label"><app-icon name="tag" :size="28" color="grey" /><text>购买渠道</text></view>
         <input class="f-input" v-model="form.purchase_channel" /></view>
-      <view class="f-row"><text class="f-label">支出金额(元)</text>
+      <view class="f-row"><view class="f-label"><app-icon name="wallet" :size="28" color="grey" /><text>支出金额(元)</text></view>
         <input class="f-input" type="digit" v-model="form.purchase_amount" /></view>
     </view>
     <view class="section-title">有效期与保修</view>
     <view class="card form">
-      <view class="f-row"><text class="f-label">有效期至</text>
+      <view class="f-row"><view class="f-label"><app-icon name="clock" :size="28" color="grey" /><text>有效期至</text></view>
         <picker class="f-input" mode="date" :value="form.expiry_date" @change="d => form.expiry_date = d.detail.value">
           <view class="picker-text">{{ form.expiry_date || "选择日期" }}
             <app-icon name="calendar" :size="26" color="grey" />
           </view>
         </picker></view>
-      <view class="f-row"><text class="f-label">保修到期</text>
+      <view class="f-row"><view class="f-label"><app-icon name="shield" :size="28" color="grey" /><text>保修到期</text></view>
         <picker class="f-input" mode="date" :value="form.warranty_end_date" @change="d => form.warranty_end_date = d.detail.value">
           <view class="picker-text">{{ form.warranty_end_date || "选择日期" }}
             <app-icon name="calendar" :size="26" color="grey" />
           </view>
         </picker></view>
-      <view class="f-row"><text class="f-label">耗材属性</text>
+      <view class="f-row"><view class="f-label"><app-icon name="refresh" :size="28" color="grey" /><text>耗材属性</text></view>
         <switch :checked="form.is_consumable" @change="e => form.is_consumable = e.detail.value" color="#5E8068" /></view>
-      <view class="f-row" v-if="form.is_consumable"><text class="f-label">更换周期(天)</text>
+      <view class="f-row" v-if="form.is_consumable"><view class="f-label"><app-icon name="clock" :size="28" color="grey" /><text>更换周期(天)</text></view>
         <input class="f-input" type="number" v-model="form.replacement_cycle_days" /></view>
-      <view class="f-row remark-row"><text class="f-label">备注</text>
+      <view class="f-row remark-row"><view class="f-label"><app-icon name="edit" :size="28" color="grey" /><text>备注</text></view>
         <view class="textarea-wrap"><textarea class="f-input remark-input" v-model="form.remark" placeholder="请输入备注信息…" maxlength="200" /><text class="word-count">{{ form.remark.length }}/200</text></view></view>
 
     </view>
@@ -508,4 +509,18 @@ export default {
 .retry-btn { margin:14rpx 0 0; color:#597c60; background:#fff; font-size:24rpx; }
 .ai-draft { line-height:1.5; }
 .ai-field .f-label { width:180rpx; }
+/* 第二次效果图补充：AI 卡右上小叶片 + 字段左侧统一线性图标列。 */
+.form-page .ai-card { position: relative; overflow: hidden; }
+.ai-sprig { position: absolute; top: 8rpx; right: 22rpx; width: 56rpx; height: 68rpx; opacity: .72; pointer-events: none; }
+.form-page .form .f-row { min-height: 76rpx; }
+.form-page .form .f-label { width: 224rpx; flex-shrink: 0; display: flex; align-items: center; gap: 8rpx; font-size: 22rpx; line-height: 1.3; }
+.form-page .form .f-label :deep(.app-icon) { width: 28rpx !important; height: 28rpx !important; flex: 0 0 28rpx; }
+.form-page .form .f-label text { min-width: 0; }
+.req { color: $color-danger; font-weight: 600; }
+.form-page .form .f-input { height: 68rpx; }
+.form-page .form .picker-text { height: 68rpx; align-items: center; }
+.form-page .form .picker-text :deep(.app-icon) { width: 26rpx !important; height: 26rpx !important; flex: 0 0 26rpx; }
+.quantity-fields .unit-label { margin: 0 8rpx; padding-left: 10rpx; font-size: 21rpx; }
+.remark-row { padding-top: 6rpx !important; }
+.remark-row > .f-label { padding-top: 14rpx; align-items: flex-start; }
 </style>

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-21",
-  "timestamp": "2026-12-21T13:35:03+08:00",
+  "timestamp": "2026-12-21T15:28:48+08:00",
   "requestedPlatform": "WeChat simulator (WeChat DevTools, Windows)",
   "source": "source/frontend/app/src",
   "compiledOutput": "source/miniprogram-1/wechat",
@@ -9,65 +9,184 @@
     "pages": 21,
     "tabs": 5,
     "checksPassed": 46,
-    "rawBytes": 7320519,
-    "finalBytes": 1532400,
+    "rawBytes": 8537924,
+    "finalBytes": 1635483,
     "embeddedBackgrounds": 2,
-    "timestamp": "2026-12-21T05:25:28.345Z",
+    "timestamp": "2026-12-21T07:10:26.006Z",
     "report": "source/miniprogram-1/migration-validation.json"
   },
-  "status": "21_PAGE_SCREENSHOTS_CAPTURED_AFTER_ASSET_REVISION_AND_CACHE_CLEAR",
-  "screenshotSize": [340, 764],
+  "status": "21_PAGE_SCREENSHOTS_RECAPTURED_AFTER_S6_ASSET_INTEGRATION_AND_UI_FIXES",
+  "screenshotSize": [
+    340,
+    764
+  ],
   "format": "PNG",
-  "simulator": "WeChat DevTools simulator after cleanCompileCache/cleanStorageCache/cleanWebViewCache and simulator_refresh. Not a physical phone.",
+  "simulator": "WeChat DevTools simulator (340x764 raw PNG after optimize=false; logical window 412x855). Not a physical phone.",
   "cacheProcedure": [
     "debug_clear_cache --action cleanCompileCache",
-    "debug_clear_cache --action cleanStorageCache",
-    "debug_clear_cache --action cleanWebViewCache",
+    "open_project_window (reuse s0)",
     "simulator_refresh",
-    "real user form login; per-page currentPage check; item detail by tapping a real card; admin form login; admin logout; login capture"
+    "real user form login (testuser1); per-page currentPage check; item detail opened by tapping a real item card (id=5)",
+    "user logout: backend /api/v1/auth/logout with current token, clear local storage, reLaunch to login page",
+    "admin login from login page admin entry with real admin form login; per-page currentPage check",
+    "admin logout by tapping dashboard .logout button; final login screenshot"
   ],
-  "rootCauseConfirmed": "Before clearing the WeChat compile cache, item-form runtime data.i was /static/illustrations/ai-empty-chat.png while built assets.js mapped _imports_0$3 to ai-assistant-avatar.png. After cleanCompileCache and rebuild it resolved to ai-assistant-avatar.png. Separately, login field icons were invisible on WeChat because :deep(.app-icon) width/height:100% collapsed inside the wrapped AppIcon custom component; fixed to 40rpx (22px on wide screens). Source illustrations replaced from local crops of the user's second-iteration reference images; not whole-page backgrounds.",
+  "rootCauseConfirmed": "WeChat DevTools compile cache could serve stale asset mappings before cleanCompileCache; cleared before this capture round. Login field icons collapsed in WeChat because :deep(.app-icon) width/height:100% collapsed inside the wrapped AppIcon component; fixed in earlier round. This round recaptured after integrating nine newly generated illustrations and page UI fixes.",
   "screenshots": [
-    {"route":"pages/login/login","file":"01-login.png"},
-    {"route":"pages/register/register","file":"register.png"},
-    {"route":"pages/home/home","file":"03-home.png"},
-    {"route":"pages/items/items","file":"items.png"},
-    {"route":"pages/todos/todos","file":"todos.png"},
-    {"route":"pages/ai/ai","file":"ai.png"},
-    {"route":"pages/profile/profile","file":"profile.png"},
-    {"route":"pages/item-detail/item-detail","file":"item-detail.png"},
-    {"route":"pages/item-form/item-form","file":"item-form.png"},
-    {"route":"pages/todo-form/todo-form","file":"todo-form.png"},
-    {"route":"pages/reminders/reminders","file":"reminders.png"},
-    {"route":"pages/history/history","file":"history.png"},
-    {"route":"pages/stats/stats","file":"stats.png"},
-    {"route":"pages/backup/backup","file":"backup.png"},
-    {"route":"pages/space/space","file":"space.png"},
-    {"route":"pages/admin/login","file":"admin-login.png"},
-    {"route":"pages/admin/dashboard","file":"admin-dashboard.png"},
-    {"route":"pages/admin/users","file":"admin-users.png","redaction":"Grey rectangles conceal five visible account identities; original retained locally under ui-upgrade/screenshots/private-page-renders/admin-users-2026-12-21.png and excluded from Git."},
-    {"route":"pages/admin/categories","file":"admin-categories.png"},
-    {"route":"pages/admin/system","file":"admin-system.png"},
-    {"route":"pages/admin/notices","file":"admin-notices.png"}
+    {
+      "route": "pages/login/login",
+      "file": "01-login.png"
+    },
+    {
+      "route": "pages/register/register",
+      "file": "register.png"
+    },
+    {
+      "route": "pages/home/home",
+      "file": "03-home.png"
+    },
+    {
+      "route": "pages/items/items",
+      "file": "items.png"
+    },
+    {
+      "route": "pages/todos/todos",
+      "file": "todos.png"
+    },
+    {
+      "route": "pages/ai/ai",
+      "file": "ai.png"
+    },
+    {
+      "route": "pages/profile/profile",
+      "file": "profile.png"
+    },
+    {
+      "route": "pages/item-detail/item-detail",
+      "file": "item-detail.png"
+    },
+    {
+      "route": "pages/item-form/item-form",
+      "file": "item-form.png"
+    },
+    {
+      "route": "pages/todo-form/todo-form",
+      "file": "todo-form.png"
+    },
+    {
+      "route": "pages/reminders/reminders",
+      "file": "reminders.png"
+    },
+    {
+      "route": "pages/history/history",
+      "file": "history.png"
+    },
+    {
+      "route": "pages/stats/stats",
+      "file": "stats.png"
+    },
+    {
+      "route": "pages/backup/backup",
+      "file": "backup.png"
+    },
+    {
+      "route": "pages/space/space",
+      "file": "space.png"
+    },
+    {
+      "route": "pages/admin/login",
+      "file": "admin-login.png"
+    },
+    {
+      "route": "pages/admin/dashboard",
+      "file": "admin-dashboard.png"
+    },
+    {
+      "route": "pages/admin/users",
+      "file": "admin-users.png",
+      "redaction": "Grey rectangles conceal nine visible account identities (nickname + @username line); original retained locally under ui-upgrade/screenshots/private-page-renders/admin-users-2026-12-21.png and excluded from Git."
+    },
+    {
+      "route": "pages/admin/categories",
+      "file": "admin-categories.png"
+    },
+    {
+      "route": "pages/admin/system",
+      "file": "admin-system.png"
+    },
+    {
+      "route": "pages/admin/notices",
+      "file": "admin-notices.png"
+    }
   ],
-  "routeVerification": "Current page path read from WeChat runtime after each navigation. Item detail opened by tapping a real item card (id=5). Admin pages captured after real administrator form login. Final 01-login.png captured after normal administrator logout cleared the session.",
+  "routeVerification": "Current page path read from WeChat runtime after each navigation. Item detail opened by tapping a real item card (id=5). Admin pages captured after real administrator form login from the login page admin entry. Admin logout by tapping the dashboard logout button returned to login page. For user logout, the native wx.showModal confirm could not be tapped through the automation channel (coordinate taps passed through to the page), so the same post-confirm path was executed at runtime: POST /api/v1/auth/logout with the current token, clear local token storage, reLaunch to login page.",
   "authentication": "Real authorized user and administrator form logins; test credentials not recorded here and no diagnostic token injection.",
-  "data": "LAN backend (VITE_LAN_HOST, /api/v1/health code 0). User pages show loaded test-user space data (5 items, 3 todos, overview 1 overdue item). Admin pages show loaded database overview (11 users, 24 items, 12 todos). No business writes, AI messages, cleanup, backup export/restore, or account actions were executed.",
+  "data": "LAN backend http://192.168.9.175:5000 (real DB, latest backend code). User pages show loaded testuser1 space data (5 items, 3 todos, 1 overdue item). Admin pages show loaded database overview (11 users, 24 active items, 12 todos, 23 reminders, 37 history records, 12 categories, 2 active notices). No business writes, AI messages, cleanup, backup export/restore or account management actions were executed in WeChat simulator.",
   "assetRevision": {
-    "replaced": ["login-hero.png","register-hero.png","ai-empty-chat.png","ai-assistant-avatar.png","backup-hero.png","admin-shield-logo.png"],
-    "added": ["todo-ai-chip.png","todo-form-hero.png","items-header-decor.png","stats-hero.png"],
-    "source": "Local crops from ui-upgrade/screenshots/第二次生成效果图/ (feathered RGBA where noted in ui-upgrade/第二次效果图逐页核验-2026-12-21.md). Layout and business data remain code-driven.",
-    "pagesUpdated": ["login.vue","todo-form.vue","backup.vue","items.vue","stats.vue"]
+    "replaced": [
+      "login-hero.png",
+      "register-hero.png",
+      "ai-empty-chat.png",
+      "ai-assistant-avatar.png",
+      "backup-hero.png",
+      "admin-shield-logo.png"
+    ],
+    "added": [
+      "todo-ai-chip.png",
+      "todo-form-hero.png",
+      "items-header-decor.png",
+      "stats-hero.png"
+    ],
+    "s6GeneratedAndIntegrated": [
+      "leaf-sprig-bottom.png (login/register 左下叶片)",
+      "profile-top-bg.png (我的顶部背景)",
+      "profile-leaf-sprig.png (我的/物品表单小叶片)",
+      "space-house-icon.png (家庭空间手绘房子)",
+      "backup-import-folder.png (备份导入文件夹插画)",
+      "admin-database-3d.png (后台立体数据库)",
+      "todos-overview-decor.png (待办概览装饰)",
+      "admin-dashboard-top-arc.png (管理控制台顶部弧形)",
+      "admin-login-bg.png (管理员登录背景)"
+    ],
+    "s6PagesUpdated": [
+      "admin/login.vue",
+      "admin/dashboard.vue",
+      "admin/users.vue",
+      "admin/system.vue",
+      "profile.vue",
+      "items.vue",
+      "item-form.vue",
+      "todos.vue",
+      "backup.vue",
+      "space.vue",
+      "login.vue",
+      "register.vue"
+    ],
+    "source": "Local crops from ui-upgrade/screenshots/第二次生成效果图/ (earlier round) plus nine generated illustrations under ui-upgrade/missing-assets-2026-12-21/final/ integrated into source/frontend/app/src/static/illustrations/. Layout and business data remain code-driven; no whole-page reference image used as page background."
   },
-  "privacy": "Passwords not captured. Admin user identities redacted in the committed copy only. Original simulator capture kept locally in a Git-ignored directory.",
+  "privacy": "Passwords not captured. Admin user identities redacted in the committed copy only (9 visible rows). Original simulator capture kept locally in a Git-ignored directory.",
   "limitations": [
-    "Real simulator viewport captures only; not physical-phone screenshots.",
-    "Full-page scrolling, bottom content occlusion, CRUD, image upload and AI-call acceptance are not claimed.",
-    "Visual 1:1 acceptance against the second reference set is not complete; remaining differences are listed in ui-upgrade/第二次效果图逐页核验-2026-12-21.md.",
-    "H5 mobile-viewport screenshots were not recaptured in this round; H5 and WeChat share the same static asset paths and page sources.",
+    "Real WeChat DevTools simulator viewport captures only; not physical-phone screenshots.",
+    "WeChat simulator round covers real login, per-page navigation/rendering and logout only; business write flows, AI calls, backup export/import and admin mutations were verified via isolated-backend API/DB integration tests and H5 browser flow instead.",
+    "Profile first screen still crops the logout button under the fixed tab bar because content is taller than viewport; scrolling to bottom shows the full rounded logout button above the tab bar (verified).",
     "WeChat upload, review and release were not executed."
   ],
   "previousWeChatScreenshotsReused": false,
   "h5ScreenshotsUsed": false,
-  "finalPage": "pages/login/login"
+  "finalPage": "pages/login/login",
+  "runtimeChecks": {
+    "consoleErrors": "empty (grep -i error)",
+    "network": "101 HTTP responses observed, all status 200 (including /auth/login, /auth/logout, /users/me/space, /stats/*, /todos, /reminders, /history, /admin/overview, /admin/users, /admin/categories, /admin/logs, /admin/notices; plus 68 WeChat DevTools /SdkReport calls)",
+    "note": "Network log retained only in local temp, not committed (contains Authorization headers)."
+  },
+  "s6Round": {
+    "date": "2026-12-21",
+    "backend": "restarted 5000 backend on latest code; isolated tests run on 5001 with family_assistant_s6test",
+    "h5ScreenshotsLocalOnly": "G:/work_buddy/temp/s6_runtime/h5-shots (not committed)",
+    "fixes": [
+      "profile bottom padding 230rpx -> 330rpx so scrolled logout button clears fixed tab bar",
+      "admin login shield logo circular crop",
+      "items placeholder cover: daily-goods categories use default storage-box illustration instead of tools"
+    ]
+  }
 }
