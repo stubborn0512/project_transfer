@@ -6,7 +6,7 @@
     <!-- AI 辅助录入（解析 → 填入表单 → 用户逐项修改 → 统一保存，解析不写库） -->
     <template v-if="!isEdit">
       <view class="card ai-card">
-        <image class="parse-avatar" src="/static/illustrations/ai-assistant-avatar.png" mode="aspectFit" />
+        <image class="parse-avatar" src="/static/illustrations/todo-ai-chip.png" mode="aspectFit" />
         <view class="ai-card-content"><view class="ai-card-title">AI 一句话录入</view>
         <view class="ai-row">
           <view class="ai-input-wrap">
@@ -351,7 +351,7 @@ export default {
 /* 第二次效果图：大面积白色待办表单与绿色保存胶囊。 */
 .form-page { background:#f7f5ef; padding:28rpx 0 60rpx; color:#2d362e; }.form-page .section-title { display:none; }.form-page .card { margin:0 28rpx 32rpx; border-radius:32rpx; padding:28rpx; background:white; box-shadow:0 10rpx 22rpx rgba(84,99,72,.06); }.form-page .ai-card { background:#f3f8ef; padding:20rpx; margin-bottom:36rpx; }.ai-card-title { display:flex; align-items:center; gap:16rpx; font-size:26rpx; font-weight:600; margin-bottom:12rpx; }.ai-row { align-items:center; gap:12rpx; }.ai-input-wrap { background:white; border:1rpx solid #e5ebe0; border-radius:22rpx; height:58rpx; padding:0 16rpx; .ai-input { font-size:20rpx; } }.ai-btn { background:#70936f; color:white; font-size:26rpx; font-weight:600; padding:18rpx 24rpx; border-radius:34rpx; }.form-page .f-row { padding:24rpx 0; min-height:66rpx; border-color:#eeeeea; gap:22rpx; }.form-page .f-label { width:160rpx; font-size:28rpx; color:#30372f; font-weight:500; }.form-page .f-input { flex:1; min-width:0; font-size:25rpx; }.picker-text { color:#989e94; font-size:24rpx; }.form-page .f-row:first-child { flex-direction:column; align-items:stretch; padding-top:8rpx; padding-bottom:36rpx; .f-label { width:auto; border-left:6rpx solid #749573; padding-left:18rpx; }.f-input { flex:auto; border:1rpx solid #e4e4df; border-radius:24rpx; background:#f8f8f7; height:86rpx; padding:0 28rpx; } }.form-page .f-row:last-child { flex-direction:column; align-items:stretch; border-bottom:0; padding-bottom:0; .f-label { width:auto; border-left:6rpx solid #749573; padding-left:18rpx; } }.form-page .description-input { width:100%; height:174rpx; padding:24rpx; border:1rpx solid #e4e4df; background:#f8f8f7; border-radius:24rpx; box-sizing:border-box; }.form-page .op-card { background:transparent; padding:0; margin-top:46rpx; box-shadow:none; }.op-card .btn-primary { background:#70936f; color:white; border-radius:50rpx; height:94rpx; font-size:34rpx; font-weight:600; display:flex; align-items:center; justify-content:center; box-shadow:0 10rpx 18rpx rgba(84,104,74,.08); }
 /* 原生导航下保留轻景观留白，主体是可编辑的真实待办字段。 */
-.form-page { position:relative; isolation:isolate; min-height:100vh; padding:126rpx 0 54rpx; background:#f8f6f0; }
+.form-page { position:relative; isolation:isolate; min-height:100vh; padding:126rpx 0 54rpx; background:#f8f6f0 url("/static/illustrations/todo-form-hero.png") no-repeat top center / 100% auto; }
 .todo-landscape { position:absolute; left:0; right:0; top:0; height:160rpx; overflow:hidden; pointer-events:none; z-index:-1; }
 .hill { position:absolute; width:120%; height:130rpx; border-radius:50%; background:#edf4e6; }
 .hill-back { top:-20rpx; left:-38%; transform:rotate(13deg); }

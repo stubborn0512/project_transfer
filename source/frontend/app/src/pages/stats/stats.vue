@@ -1,6 +1,6 @@
 <template>
   <view class="page stats-page">
-    <view class="stats-intro"><text>让家庭生活更有条理</text><app-icon name="home" :size="62" color="primary" /></view>
+    <view class="stats-intro"><text>让家庭生活更有条理</text><image class="stats-deco" src="/static/illustrations/stats-hero.png" mode="aspectFit" /></view>
     <view v-if="loading" class="state-line">正在加载统计…</view>
     <view v-else-if="loadError" class="state-line error" @click="refresh">{{ loadError }} · 点击重试</view>
     <template v-if="!loading && !loadError">
@@ -139,8 +139,9 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.stats-intro { display: flex; align-items: center; justify-content: space-between; height: 68rpx; margin: 0 36rpx 12rpx; color: #68736a; font-size: 24rpx; }
-.stats-intro :deep(image) { opacity: .24; }
+.stats-intro { position: relative; display: flex; align-items: flex-start; justify-content: space-between; min-height: 76rpx; margin: 0 36rpx 4rpx; padding-top: 10rpx; color: #68736a; font-size: 24rpx; }
+.stats-intro > text { position: relative; z-index: 1; }
+.stats-intro .stats-deco { width: 300rpx; height: 113rpx; display: block; opacity: .92; flex-shrink: 0; margin: -30rpx -14rpx -10rpx 0; }
 .stats-page .card { margin: 0 24rpx 24rpx; padding: 24rpx; background: #ffffff; border: 0; border-radius: 28rpx; }
 .stats-page .panel-title { border-left: 7rpx solid #6d8c73; padding-left: 18rpx; font-size: 28rpx; color: #303d34; line-height: 1.1; }
 .stats-page .category-chart { gap: 30rpx; padding: 18rpx 12rpx 8rpx; }

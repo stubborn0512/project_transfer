@@ -33,7 +33,7 @@ frontend/
 
 ## 状态
 
-**S0：未创建工程，本文件为目录约定说明。**
+**已实现**：uni-app + Vue 3 工程位于 `app/`，`app/src/pages/` 含用户端 15 条与管理员端 6 条共 21 条路由（`admin/` 下 6 页），公共组件在 `app/src/components/`，插画与图标在 `app/src/static/`。目录以工程实际结构为准，根目录 `README.md` 第四节有完整说明。各页面验收状态见 `PROJECT_STATUS.md` 与 `ui-upgrade/第二次效果图逐页核验-2026-12-21.md`。
 
 ## 命名规则
 

@@ -39,7 +39,7 @@ backend/
 
 ## 状态
 
-**S0：未创建工程，本文件为目录约定说明。**
+**已实现**：Flask 后端位于本目录，蓝图见 `app/api/`（auth、items、todos、reminders、stats、history、backup、ai、uploads、categories、notices、users、admin），业务服务在 `app/services/`，模型在 `app/models.py`，启动入口 `run.py` / `wsgi.py`，隔离回归脚本在 `scripts/`。上表为初始规划，实际文件以目录为准。
 
 ## 更新要求
 

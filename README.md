@@ -38,21 +38,77 @@
 - **约 53 条核心 RESTful 接口**
 - **12 项需求决策已确认**（Q1–Q12，用户 2026-12-07 正式拍板；衍生技术方案状态另见 `PROJECT_STATUS.md` 第四节三分类）
 
-## 四、目录导航
+## 四、目录说明
 
-| 目录 | 用途 |
+### 4.1 顶层目录
+
+| 目录 / 文件 | 用途 |
 |---|---|
-| `00_学校要求与模板/` | 学校通知、12 份原始模板（只读）、论文格式检查清单 |
-| `01_需求与系统设计/` | 正式依据文件、需求分析与设计分册 |
+| `00_学校要求与模板/` | 学校通知、12 份原始模板（只读）、格式规范与时间节点 |
+| `01_需求与系统设计/` | 正式依据文件、需求分析与系统设计分册 |
 | `02_开发过程记录/` | 每日开发日志、功能实现记录 |
 | `03_问题与解决方案/` | 问题记录（BUG-YYYYMMDD-NNN）、技术决策 ADR |
 | `04_测试与验证/` | 测试计划、测试用例、运行截图与测试证据 |
 | `05_论文素材库/` | 论文可用的事实、设计说明、代码证据与测试数据 |
 | `06_学校过程材料/` | 学校表格的材料导航、填写与提交状态；已接入原件通过链接管理，不重复复制 |
-| [`毕业论文打磨设计/`](毕业论文打磨设计/) | 学校材料三件套、审核档案、模板、范文及历史稿；内部原件、目录与文件名原样保留 |
 | `07_阶段交付物/` | 各阶段验收报告 |
 | `08_审核记录/` | ChatGPT 审核与用户确认记录 |
-| `source/` | 项目源代码（frontend / backend / database），S0 阶段为空 |
+| `source/` | 项目源代码：uni-app 前端、Flask 后端、数据库说明、独立微信小程序工程（见 4.2） |
+| `docs/` | 项目文档：`API接口清单.md`、`系统测试报告.md`、`系统部署手册.md` |
+| `deploy/` | 本地启动脚本（`start_backend.bat`） |
+| `ui-upgrade/` | 视觉升级与验收资料：效果图、逐页核验报告、运行截图、插画提示词（见 4.3） |
+| `README.md`、`PROJECT_RULES.md`、`PROJECT_STATUS.md`、`EVIDENCE_INDEX.md`、`CHANGELOG.md` | 交接说明、协作规则、当前进度、证据索引、变更历史 |
+| [`毕业论文打磨设计/`](毕业论文打磨设计/) | 学校材料三件套、审核档案、模板、范文及历史稿；本地保留，不入库（入口见下方） |
+
+### 4.2 源代码目录（source/）
+
+```text
+source/
+├── frontend/app/                 uni-app + Vue 3 前端工程（H5 与微信共用唯一业务源码）
+│   ├── src/pages/                21 条页面路由：home、items、item-detail、item-form、todos、todo-form、
+│   │                             ai、profile、reminders、history、stats、backup、space、login、register、admin/*
+│   ├── src/components/           公共组件：app-icon、custom-tabbar、empty-state、prompt-form
+│   ├── src/api/                  接口封装（request.js 等）
+│   ├── src/static/illustrations/ 页面插画（对应第二次效果图的素材）
+│   ├── src/static/icons/、tabbar/ 图标与底栏资源
+│   ├── src/pages.json、manifest.json、vite.config.js
+│   └── scripts/                  H5 与界面验证脚本
+├── backend/                      Flask 后端
+│   ├── app/api/                  蓝图：auth、items、todos、reminders、stats、history、backup、ai、uploads、
+│   │                             categories、notices、users、admin
+│   ├── app/services/、app/tasks/、app/common/、app/models.py
+│   ├── run.py、wsgi.py、config.py、seed.py
+│   └── scripts/                  隔离回归脚本（acceptance_m1/m2、regression_isolated）
+├── database/                     数据库目录说明（当前未入库 SQL；表模型见 backend/app/models.py 与 MySQL 库）
+└── miniprogram-1/                独立微信小程序工程
+    ├── build-wechat.cjs          从 source/frontend/app/src 同步构建到 wechat/
+    ├── wechat/                   构建产物（本机生成，不入库）
+    ├── migration-validation.json 最近一次构建与静态检查报告
+    └── project.config.json 等    微信开发者工具项目配置
+```
+
+### 4.3 视觉与验收材料（ui-upgrade/）
+
+| 路径 | 内容 |
+|---|---|
+| `screenshots/第二次生成效果图/` | 第二次 UI 效果图参考（20 张：19 个非首页目标 + 首页） |
+| `第二次效果图逐页核验-2026-12-21.md` | 跨端差异原因、同步方案、图片资源清单与逐页核验结果 |
+| `page-renders-2026-12-21/` | 微信模拟器最新 21 页运行截图（340×764 PNG）与 `capture-status.json` |
+| `page-renders-2026-12-20/` | 前一轮微信模拟器 21 页截图（历史） |
+| `screenshots/` | 改造前后对比、首页/底栏/风格 C 资源等早期视觉验收归档 |
+| `illustrations/` | 插画提示词规范、生成记录与资源清单 |
+| `ChatGPT评审提示词.md`、`items-redesign-validation.json` | 评审提示与局部验证记录 |
+
+### 4.4 本地保留、不入库（见 `.gitignore`）
+
+| 路径 | 说明 |
+|---|---|
+| `.workbuddy/` | 本机会话记忆与工作状态 |
+| `source/frontend/app/node_modules/`、`source/backend/venv/`、`dist/` | 依赖与构建产物 |
+| `.env`、`*.log`、`source/backend/uploads/`、`source/backend/backups/` | 密钥、日志与运行时数据 |
+| `source/miniprogram-1/wechat/`、`wechat-runtime-validation.json` | 微信构建产物与本机诊断报告 |
+| `ui-upgrade/screenshots/private-page-renders/`、`第二次逐页核验/`、`ui-upgrade/杂项/` | 未遮盖账号截图、基线图与个人杂项素材 |
+| `毕业论文打磨设计/`、开题答辩 PPT 模板 | 个人学校材料与模板 |
 
 ### 学校材料与论文打磨入口（2026-12-20 接入）
 

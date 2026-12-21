@@ -1,6 +1,6 @@
 {
   "date": "2026-12-21",
-  "timestamp": "2026-12-21T12:47:30+08:00",
+  "timestamp": "2026-12-21T13:35:03+08:00",
   "requestedPlatform": "WeChat simulator (WeChat DevTools, Windows)",
   "source": "source/frontend/app/src",
   "compiledOutput": "source/miniprogram-1/wechat",
@@ -9,15 +9,24 @@
     "pages": 21,
     "tabs": 5,
     "checksPassed": 46,
-    "rawBytes": 7436713,
-    "finalBytes": 1535422,
-    "timestamp": "2026-12-21T04:33:14.507Z",
+    "rawBytes": 7320519,
+    "finalBytes": 1532400,
+    "embeddedBackgrounds": 2,
+    "timestamp": "2026-12-21T05:25:28.345Z",
     "report": "source/miniprogram-1/migration-validation.json"
   },
-  "status": "21_PAGE_SCREENSHOTS_CAPTURED",
-  "screenshotSize": [347, 775],
+  "status": "21_PAGE_SCREENSHOTS_CAPTURED_AFTER_ASSET_REVISION_AND_CACHE_CLEAR",
+  "screenshotSize": [340, 764],
   "format": "PNG",
-  "simulator": "WeChat DevTools simulator; same 347x775 viewport size as the previous archived Pixel 9 selection. Not a physical phone.",
+  "simulator": "WeChat DevTools simulator after cleanCompileCache/cleanStorageCache/cleanWebViewCache and simulator_refresh. Not a physical phone.",
+  "cacheProcedure": [
+    "debug_clear_cache --action cleanCompileCache",
+    "debug_clear_cache --action cleanStorageCache",
+    "debug_clear_cache --action cleanWebViewCache",
+    "simulator_refresh",
+    "real user form login; per-page currentPage check; item detail by tapping a real card; admin form login; admin logout; login capture"
+  ],
+  "rootCauseConfirmed": "Before clearing the WeChat compile cache, item-form runtime data.i was /static/illustrations/ai-empty-chat.png while built assets.js mapped _imports_0$3 to ai-assistant-avatar.png. After cleanCompileCache and rebuild it resolved to ai-assistant-avatar.png. Separately, login field icons were invisible on WeChat because :deep(.app-icon) width/height:100% collapsed inside the wrapped AppIcon custom component; fixed to 40rpx (22px on wide screens). Source illustrations replaced from local crops of the user's second-iteration reference images; not whole-page backgrounds.",
   "screenshots": [
     {"route":"pages/login/login","file":"01-login.png"},
     {"route":"pages/register/register","file":"register.png"},
@@ -44,14 +53,19 @@
   "routeVerification": "Current page path read from WeChat runtime after each navigation. Item detail opened by tapping a real item card (id=5). Admin pages captured after real administrator form login. Final 01-login.png captured after normal administrator logout cleared the session.",
   "authentication": "Real authorized user and administrator form logins; test credentials not recorded here and no diagnostic token injection.",
   "data": "LAN backend (VITE_LAN_HOST, /api/v1/health code 0). User pages show loaded test-user space data (5 items, 3 todos, overview 1 overdue item). Admin pages show loaded database overview (11 users, 24 items, 12 todos). No business writes, AI messages, cleanup, backup export/restore, or account actions were executed.",
-  "consoleCheck": "After logout on pages/login/login, get_simulator_console grep -i error returned an empty match. This does not prove earlier pages emitted no console error.",
+  "assetRevision": {
+    "replaced": ["login-hero.png","register-hero.png","ai-empty-chat.png","ai-assistant-avatar.png","backup-hero.png","admin-shield-logo.png"],
+    "added": ["todo-ai-chip.png","todo-form-hero.png","items-header-decor.png","stats-hero.png"],
+    "source": "Local crops from ui-upgrade/screenshots/第二次生成效果图/ (feathered RGBA where noted in ui-upgrade/第二次效果图逐页核验-2026-12-21.md). Layout and business data remain code-driven.",
+    "pagesUpdated": ["login.vue","todo-form.vue","backup.vue","items.vue","stats.vue"]
+  },
   "privacy": "Passwords not captured. Admin user identities redacted in the committed copy only. Original simulator capture kept locally in a Git-ignored directory.",
   "limitations": [
     "Real simulator viewport captures only; not physical-phone screenshots.",
     "Full-page scrolling, bottom content occlusion, CRUD, image upload and AI-call acceptance are not claimed.",
-    "Visual 1:1 acceptance against the second reference set is not complete.",
-    "WeChat upload, review and release were not executed.",
-    "01-login.png was captured after logout from the administrator session; the first login-page screenshot taken before user login was used only as a discarded probe."
+    "Visual 1:1 acceptance against the second reference set is not complete; remaining differences are listed in ui-upgrade/第二次效果图逐页核验-2026-12-21.md.",
+    "H5 mobile-viewport screenshots were not recaptured in this round; H5 and WeChat share the same static asset paths and page sources.",
+    "WeChat upload, review and release were not executed."
   ],
   "previousWeChatScreenshotsReused": false,
   "h5ScreenshotsUsed": false,

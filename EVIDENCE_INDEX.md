@@ -175,3 +175,14 @@
 | E-20261221-WECHAT-PRIVACY | 管理员用户页身份的入库遮盖 | `ui-upgrade/page-renders-2026-12-21/admin-users.png` | 入库版遮盖5个可见账号身份；原图仅本地保存于 `ui-upgrade/screenshots/private-page-renders/admin-users-2026-12-21.png`（Git忽略）；未截图密码 |
 
 本轮仅将第二次UI同步到本地独立微信编译目录并完成模拟器截图归档与文档更新；未执行微信上传、提审、发布或正式部署；`main` 未更新。
+
+## 十六、第二次效果图逐页核验与跨端素材修正（2026-12-21 下午）
+
+| 编号 | 证据 | 文件位置 | 说明与验证边界 |
+|---|---|---|---|
+| E-20261221-AUDIT-SECOND-UI | 逐页核验、两端根因、图片资源清单 | `ui-upgrade/第二次效果图逐页核验-2026-12-21.md` | 19个目标页+首页+公告逐页核验；区分已修与未修，未达到全部1:1 |
+| E-20261221-ASSET-REVISION | 按效果图局部裁切替换/新增的10项插画素材 | `source/frontend/app/src/static/illustrations/` | 非整页背景；未使用AI生成；部分素材透明羽化；H5与微信共用 |
+| E-20261221-CACHE-ROOT-CAUSE | 微信缓存映射不一致与图标百分比塌陷取证 | `ui-upgrade/page-renders-2026-12-21/capture-status.json` | 清编译缓存前后 `data.i` 值；登录页固定rpx后图标显示；重拍后为340×764 PNG |
+| E-20261221-RECAPTURE | 清缓存后重拍的21页最新微信模拟器截图 | `ui-upgrade/page-renders-2026-12-21/` | 真实用户/管理员表单登录，currentPage核对，管理员退出，未做写操作或真机/全页滚动验收 |
+
+本轮素材、页面修改、重拍截图与目录说明随 2026-12-21 提交一并推送 `origin/work` 与 `origin/main`（提交 `060d677` 中截图已被清缓存后的版本覆盖）；仍待完成的逐页 1:1 修正与业务验收见核验报告第五节，不因本次提交视为验收通过。

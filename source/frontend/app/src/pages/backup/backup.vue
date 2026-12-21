@@ -1,14 +1,14 @@
 <template>
   <view class="page backup-page">
     <view class="hero-banner">
-      <view class="hb-copy"><view class="hb-title">让家庭数据，安心有备份</view>
-      <view class="hb-sub">导出备份 · 导入预检 · 安全恢复</view></view>
+      <view class="hb-copy"><view class="hb-title">数据备份恢复</view>
+      <view class="hb-sub">导出 JSON 归档、导入预检、冲突可控</view></view>
       <image class="hb-art" src="/static/illustrations/backup-hero.png" mode="aspectFit" />
     </view>
     <!-- 导出 -->
     <view class="card export-card">
       <view class="panel-title"><app-icon name="download" :size="34" /> 数据导出（JSON）</view>
-      <view class="panel-desc">选择需要备份的数据范围</view>
+      <view class="panel-desc">选择需要备份的数据类型，生成 JSON 备份文件。</view>
       <view class="scope-row">
         <view v-for="s in scopes" :key="s.value" class="scope"
               :class="{ active: scope === s.value }" @click="scope = s.value">
@@ -31,8 +31,8 @@
 
     <!-- 导入 -->
     <view class="card import-card">
-      <view class="panel-title"><app-icon name="upload" :size="34" /> 数据导入</view>
-      <view class="panel-desc">先预览，再确认，默认跳过冲突</view>
+      <view class="panel-title"><app-icon name="upload" :size="34" /> 数据导入（预览 → 确认，默认跳过冲突）</view>
+      <view class="panel-desc">选择已有的备份文件，进行预检并确认后恢复数据。</view>
       <button class="btn-ghost" @click="chooseImport" :disabled="previewing || importing || confirming"><app-icon name="upload" :size="28" /> {{ previewing ? '预检中…' : '选择备份文件并预检' }}</button>
       <view class="import-note"><view>仅支持本系统导出的 JSON 备份文件</view><view>导入前会检查数据格式与冲突记录</view></view>
       <view v-if="preview" class="preview">
@@ -315,8 +315,8 @@ export default {
 @import "../../styles/theme.scss";
 
 .backup-page { padding: 20rpx 0 64rpx; background: #f8f7f3; }
-.hero-banner { position: relative; display: flex; align-items: center; margin: 0 32rpx 28rpx; min-height: 210rpx; padding: 30rpx; border-radius: 30rpx; background: #eaf0e4; border: 1rpx solid #e3e9db; overflow: hidden; box-sizing: border-box; }
-.hb-copy { position: relative; z-index: 1; width: 62%; }.hb-art { position: absolute; width: 270rpx; height: 210rpx; right: -20rpx; top: 0; }
+.hero-banner { position: relative; display: flex; align-items: center; margin: 0 32rpx 28rpx; min-height: 210rpx; padding: 30rpx; border-radius: 30rpx; background: #f7f6f1; border: 1rpx solid #edf0e8; overflow: hidden; box-sizing: border-box; }
+.hb-copy { position: relative; z-index: 1; width: 62%; }.hb-art { position: absolute; width: 240rpx; height: 238rpx; right: -16rpx; top: -12rpx; }
 .card { padding: 30rpx; border: 1rpx solid #e9eae2; background: #fffefa; border-radius: 30rpx; box-shadow: 0 8rpx 20rpx #7c896712; }
 .panel-title { display: flex; align-items: center; gap: 12rpx; font-size: 29rpx; font-weight: 600; color: #4c5945; }.panel-desc { color: #919888; font-size: 23rpx; margin: 16rpx 0 24rpx; }
 .hb-title { font-size: $fs-title; font-weight: 600; color: $color-text; }

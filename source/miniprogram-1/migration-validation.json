@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T04:33:14.507Z",
+  "timestamp": "2026-12-21T05:25:28.345Z",
   "status": "BUILD_AND_STATIC_CHECKS_PASSED_RUNTIME_NOT_VERIFIED",
   "appid": "wx04f965f4517f0428",
   "source": "../frontend/app/src",
@@ -7,12 +7,12 @@
   "renderer": "webview",
   "pages": 21,
   "tabs": 5,
-  "rawBytes": 7436713,
-  "finalBytes": 1535422,
-  "packageMiB": 1.4642925262451172,
+  "rawBytes": 7320519,
+  "finalBytes": 1532400,
+  "packageMiB": 1.4614105224609375,
   "optimization": {
-    "changed": 269,
-    "savedBytes": 5945090,
+    "changed": 273,
+    "savedBytes": 5838041,
     "lossyPalette": true,
     "sourceImagesChanged": false,
     "assets": [
@@ -2982,15 +2982,15 @@
       },
       {
         "file": "static/illustrations/admin-shield-logo.png",
-        "before": 195087,
-        "after": 21487,
+        "before": 60345,
+        "after": 5970,
         "originalSize": [
-          512,
-          512
+          268,
+          268
         ],
         "size": [
-          512,
-          512
+          268,
+          268
         ]
       },
       {
@@ -3021,28 +3021,28 @@
       },
       {
         "file": "static/illustrations/ai-assistant-avatar.png",
-        "before": 17238,
-        "after": 3661,
+        "before": 31203,
+        "after": 5326,
         "originalSize": [
-          256,
-          256
+          168,
+          180
         ],
         "size": [
-          256,
-          256
+          168,
+          180
         ]
       },
       {
         "file": "static/illustrations/ai-empty-chat.png",
-        "before": 87159,
-        "after": 13712,
+        "before": 239852,
+        "after": 14849,
         "originalSize": [
-          512,
-          512
+          753,
+          385
         ],
         "size": [
           512,
-          512
+          262
         ]
       },
       {
@@ -3073,15 +3073,15 @@
       },
       {
         "file": "static/illustrations/backup-hero.png",
-        "before": 457034,
-        "after": 14626,
+        "before": 62801,
+        "after": 5751,
         "originalSize": [
-          960,
-          540
+          313,
+          310
         ],
         "size": [
-          768,
-          432
+          313,
+          310
         ]
       },
       {
@@ -3267,6 +3267,19 @@
         ]
       },
       {
+        "file": "static/illustrations/items-header-decor.png",
+        "before": 43373,
+        "after": 6540,
+        "originalSize": [
+          280,
+          122
+        ],
+        "size": [
+          280,
+          122
+        ]
+      },
+      {
         "file": "static/illustrations/items-trash-empty.png",
         "before": 119116,
         "after": 17717,
@@ -3281,28 +3294,28 @@
       },
       {
         "file": "static/illustrations/login-hero.png",
-        "before": 122353,
-        "after": 20599,
+        "before": 193014,
+        "after": 19672,
         "originalSize": [
-          512,
-          512
+          688,
+          286
         ],
         "size": [
-          512,
-          512
+          688,
+          286
         ]
       },
       {
         "file": "static/illustrations/register-hero.png",
-        "before": 160199,
-        "after": 23694,
+        "before": 174242,
+        "after": 20970,
         "originalSize": [
-          512,
-          512
+          434,
+          305
         ],
         "size": [
-          512,
-          512
+          434,
+          305
         ]
       },
       {
@@ -3355,6 +3368,45 @@
         "size": [
           512,
           512
+        ]
+      },
+      {
+        "file": "static/illustrations/stats-hero.png",
+        "before": 28968,
+        "after": 2345,
+        "originalSize": [
+          336,
+          124
+        ],
+        "size": [
+          336,
+          124
+        ]
+      },
+      {
+        "file": "static/illustrations/todo-ai-chip.png",
+        "before": 9964,
+        "after": 1713,
+        "originalSize": [
+          96,
+          96
+        ],
+        "size": [
+          96,
+          96
+        ]
+      },
+      {
+        "file": "static/illustrations/todo-form-hero.png",
+        "before": 78222,
+        "after": 4606,
+        "originalSize": [
+          839,
+          152
+        ],
+        "size": [
+          768,
+          139
         ]
       },
       {
@@ -3519,10 +3571,14 @@
     {
       "stylesheet": "pages/home/home.wxss",
       "asset": "static/illustrations/home-banner-scene.png"
+    },
+    {
+      "stylesheet": "pages/todo-form/todo-form.wxss",
+      "asset": "static/illustrations/todo-form-hero.png"
     }
   ],
   "mediaQuality": {
-    "totalBytes": 926565,
+    "totalBytes": 916528,
     "recommendedBudgetBytes": 204800,
     "withinRecommendedBudget": false,
     "note": "Aggregate media optimization recommendation; not the 2 MiB main-package limit.",
@@ -3742,7 +3798,7 @@
     {
       "name": "Single main package below 2 MiB",
       "passed": true,
-      "detail": 1535422
+      "detail": 1532400
     },
     {
       "name": "WebView isolated from original Skyline example",
@@ -3757,7 +3813,7 @@
     {
       "name": "Source and original files unchanged during pipeline",
       "passed": true,
-      "detail": 328
+      "detail": 332
     }
   ],
   "errors": [],
@@ -3811,7 +3867,7 @@
     ]
   },
   "preservation": {
-    "filesChecked": 328,
+    "filesChecked": 332,
     "originalExampleRetained": true,
     "rootAppidRetained": true,
     "sourceImagesUnchanged": true,

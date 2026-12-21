@@ -6,15 +6,14 @@
 
 | 子目录 | 内容 | 技术栈 |
 |---|---|---|
-| `frontend/` | uni-app 前端工程 | uni-app + Vue 3 + JavaScript（Vite 工程结构） |
-| `backend/` | Flask 后端工程 | Python Flask + SQLAlchemy + JWT |
-| `database/` | 数据库脚本与迁移 | MySQL 8.x DDL / 初始化数据 |
+| `frontend/app/` | uni-app 前端工程（用户端 + 管理端，21 条页面路由；H5 与微信共用唯一业务源码） | uni-app + Vue 3 + JavaScript（Vite 工程结构） |
+| `backend/` | Flask 后端工程（`app/api/` 蓝图、`app/services/`、`app/models.py`、`scripts/` 隔离回归） | Python Flask + SQLAlchemy + JWT |
+| `database/` | 数据库目录说明（当前未入库 SQL 文件；表模型见 `backend/app/models.py` 与实际 MySQL 库） | MySQL 8.x |
+| `miniprogram-1/` | 独立微信小程序工程：`build-wechat.cjs` 从 `frontend/app/src` 同步构建到 `wechat/`，`wechat/` 为不入库的本机构建产物 | 原生微信小程序 |
 
 ## 当前状态
 
-**S0 阶段：仅建立占位目录，未编写任何业务代码。**
-
-代码将在 S3 之后按阶段逐步落地，每个功能完成即提交，并同步 `02_开发过程记录/` 与 `04_测试与验证/`。
+**联调测试与界面复刻阶段**：前端 21 页、后端蓝图、独立微信小程序构建脚本均已落地；`wechat/` 每次由 `build-wechat.cjs` 重建，最近一次构建校验见 `miniprogram-1/migration-validation.json`。各页面与功能验收状态以根目录 `PROJECT_STATUS.md`、`docs/系统测试报告.md` 和 `ui-upgrade/第二次效果图逐页核验-2026-12-21.md` 为准。
 
 ## 存放规则
 

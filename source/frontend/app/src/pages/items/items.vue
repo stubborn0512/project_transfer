@@ -1,5 +1,6 @@
 <template>
   <view class="page items-page" @keydown="onPageKeydown">
+    <image class="items-decor" src="/static/illustrations/items-header-decor.png" mode="aspectFit" aria-hidden="true" />
     <view class="items-header">
       <view class="header-copy">
         <view class="page-title" role="heading" aria-level="1"><app-icon name="home" :size="38" color="primary" />物品管理</view>
@@ -476,6 +477,10 @@ export default {
 .items-page .items-fab { width:100rpx; height:100rpx; right:28rpx; bottom:calc(160rpx + env(safe-area-inset-bottom,0px)); }
 /* 页面图标与容器使用同一 rpx 尺度，覆盖 H5 AppIcon 的全窗口 px 内联值。
    仅作用于物品页，保护首页和公共底栏。 */
+/* 效果图右上角绿植与柜子装饰：位于标题与概览卡之下，不拦截交互。 */
+.items-page { position: relative; }
+.items-decor { position: absolute; top: calc(var(--status-bar-height, 0px) + 44rpx); right: -6rpx; width: 300rpx; height: 136rpx; z-index: 2; pointer-events: none; }
+.items-header, .overview-strip { position: relative; z-index: 3; }
 .page-title :deep(.app-icon) { width:38rpx !important; height:38rpx !important; }
 .stat-mark :deep(.app-icon) { width:50rpx !important; height:50rpx !important; }
 .item-category :deep(.app-icon) { width:18rpx !important; height:18rpx !important; }
