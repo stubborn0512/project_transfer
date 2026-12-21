@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="header" data-pptx-bounds="72 26 940 92" font-weight="bold">
+<text x="72" y="54" font-size="14" fill="#3F6B52" letter-spacing="1.5">02 · 我们做什么</text>
+<text x="72" y="98" font-size="32" fill="#24302A">要做成一个什么样的助手</text>
+</g>
+<g id="top-note" data-pptx-bounds="800 38 408 24">
+<text x="1208" y="54" font-size="14" fill="#65756B" text-anchor="end">规模参考：15 张表 · 50+ 接口 · 20 个核心页面</text>
+</g>
+<g id="goal-banner" data-pptx-bounds="72 132 1136 82">
+<rect x="72" y="132" width="1136" height="82" rx="16" fill="#23382D" />
+<text x="100" y="162" font-size="14" font-weight="bold" fill="#8FB39A" letter-spacing="1.5">总体目标</text>
+<text x="100" y="196" font-size="20" font-weight="bold" fill="#FAF8F3">面向普通家庭的家庭生活助手：东西记得住，到期会提醒，想问能答，月底能看。</text>
+</g>
+<g id="user-domains" data-pptx-bounds="72 228 736 236">
+<rect x="72" y="228" width="736" height="236" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="262" font-size="16" font-weight="bold" fill="#3F6B52">用户端 · 9 个功能域</text>
+<rect x="96" y="278" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="205" y="306" font-size="16" fill="#24302A" text-anchor="middle">账户注册登录</text>
+<rect x="326" y="278" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="435" y="306" font-size="16" fill="#24302A" text-anchor="middle">家庭物品管理</text>
+<rect x="556" y="278" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="665" y="306" font-size="16" fill="#24302A" text-anchor="middle">日常待办管理</text>
+<rect x="96" y="332" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="205" y="360" font-size="16" fill="#24302A" text-anchor="middle">生活提醒管理</text>
+<rect x="326" y="332" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="435" y="360" font-size="16" fill="#24302A" text-anchor="middle">历史记录管理</text>
+<rect x="556" y="332" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="665" y="360" font-size="16" fill="#24302A" text-anchor="middle">数据统计分析</text>
+<rect x="96" y="386" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="205" y="414" font-size="16" fill="#24302A" text-anchor="middle">AI 智能问答</text>
+<rect x="326" y="386" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="435" y="414" font-size="16" fill="#24302A" text-anchor="middle">AI 辅助录入</text>
+<rect x="556" y="386" width="218" height="44" rx="10" fill="#F2F6F1" />
+<text x="665" y="414" font-size="16" fill="#24302A" text-anchor="middle">数据备份恢复</text>
+</g>
+<g id="admin-domains" data-pptx-bounds="828 228 380 236">
+<rect x="828" y="228" width="380" height="236" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="852" y="262" font-size="16" font-weight="bold" fill="#3F6B52">管理端 · 3 个功能域</text>
+<rect x="852" y="278" width="332" height="44" rx="10" fill="#F2F6F1" />
+<text x="868" y="306" font-size="16" fill="#24302A">用户信息管理</text>
+<rect x="852" y="332" width="332" height="44" rx="10" fill="#F2F6F1" />
+<text x="868" y="360" font-size="16" fill="#24302A">物品分类管理</text>
+<rect x="852" y="386" width="332" height="44" rx="10" fill="#F2F6F1" />
+<text x="868" y="414" font-size="16" fill="#24302A">系统数据管理与基础信息维护</text>
+</g>
+<g id="key-questions" data-pptx-bounds="72 482 1136 140">
+<rect x="72" y="482" width="368" height="140" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="514" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">关键问题 01</text>
+<text x="96" y="546" font-size="17" font-weight="bold" fill="#24302A">数据：物品、待办、提醒怎么联动</text>
+<text x="96" y="574" font-size="14.5" fill="#4A5A50">用空间内互相关联的数据模型，<tspan x="96" dy="21">而不是几个孤立功能</tspan></text>
+<rect x="456" y="482" width="368" height="140" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="480" y="514" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">关键问题 02</text>
+<text x="480" y="546" font-size="17" font-weight="bold" fill="#24302A">一致与隔离：多端下怎么不串数据</text>
+<text x="480" y="574" font-size="14.5" fill="#4A5A50">空间 ID 服务端推导，对象级校验，<tspan x="480" dy="21">待办状态统一流转</tspan></text>
+<rect x="840" y="482" width="368" height="140" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="864" y="514" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">关键问题 03</text>
+<text x="864" y="546" font-size="17" font-weight="bold" fill="#24302A">AI 接入：能查能录，但不乱来</text>
+<text x="864" y="574" font-size="14.5" fill="#4A5A50">问答只读并校验来源；<tspan x="864" dy="21">录入只出草稿，确认后才入库</tspan></text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="13" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="13" fill="#65756B" text-anchor="end">07 / 14</text>
+</g>
+</svg>

@@ -1,0 +1,27 @@
+{
+ "file": "14_ending.svg",
+ "ok": true,
+ "issues": [],
+ "attempts": [
+  {
+   "attempt": 1,
+   "sec": 92.4,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 4736,
+    "completion_tokens": 9658,
+    "total_tokens": 14394,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 9219
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 512
+   },
+   "issues": [],
+   "content_len": 1021
+  }
+ ]
+}

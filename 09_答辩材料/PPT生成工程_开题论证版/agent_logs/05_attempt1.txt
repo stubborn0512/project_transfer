@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="header" data-pptx-bounds="72 26 940 92">
+<text x="72" y="54" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1.5">01 · 为什么值得做</text>
+<text x="72" y="98" font-size="32" fill="#24302A" font-weight="bold">现有办法为什么不够，我们面向谁</text>
+</g>
+<g id="alt-table" data-pptx-bounds="72 142 1136 300">
+<rect x="72" y="142" width="1136" height="42" rx="10" fill="#23382D" />
+<text x="96" y="170" font-size="15" font-weight="bold" fill="#FAF8F3">现在的办法</text>
+<text x="346" y="170" font-size="15" font-weight="bold" fill="#FAF8F3">能解决</text>
+<text x="676" y="170" font-size="15" font-weight="bold" fill="#FAF8F3">解决不了</text>
+<rect x="72" y="188" width="1136" height="62" fill="#FFFFFF" />
+<rect x="72" y="250" width="1136" height="62" fill="#F2F6F1" />
+<rect x="72" y="312" width="1136" height="62" fill="#FFFFFF" />
+<rect x="72" y="374" width="1136" height="62" fill="#F2F6F1" />
+<line x1="72" x2="1208" y1="250" y2="250" stroke="#D8E2D9" stroke-width="1" />
+<line x1="72" x2="1208" y1="312" y2="312" stroke="#D8E2D9" stroke-width="1" />
+<line x1="72" x2="1208" y1="374" y2="374" stroke="#D8E2D9" stroke-width="1" />
+<line x1="72" x2="1208" y1="436" y2="436" stroke="#D8E2D9" stroke-width="1" />
+<text x="96" y="226" font-size="16" font-weight="bold" fill="#24302A">纸笔 / 手机备忘录</text>
+<text x="346" y="226" font-size="15" fill="#24302A">随手记</text>
+<text x="676" y="226" font-size="15" fill="#4A5A50">不分类、不提醒，查不到也算不清</text>
+<text x="96" y="288" font-size="16" font-weight="bold" fill="#24302A">待办提醒 App</text>
+<text x="346" y="288" font-size="15" fill="#24302A">给事务定时提醒</text>
+<text x="676" y="288" font-size="15" fill="#4A5A50">只管事不管物：保质期、保修、耗材不提醒</text>
+<text x="96" y="350" font-size="16" font-weight="bold" fill="#24302A">物品管理 App</text>
+<text x="346" y="350" font-size="15" fill="#24302A">记物品、记位置</text>
+<text x="676" y="350" font-size="15" fill="#4A5A50">缺事务、缺期限提醒，没有自然语言入口</text>
+<text x="96" y="412" font-size="16" font-weight="bold" fill="#24302A">智能药箱 / 冰箱等硬件</text>
+<text x="346" y="412" font-size="15" fill="#24302A">自动提醒、自动识别</text>
+<text x="676" y="412" font-size="15" fill="#4A5A50">依赖专用设备、成本高，只管单一品类</text>
+</g>
+<g id="gap-band" data-pptx-bounds="72 452 1136 76">
+<rect x="72" y="452" width="1136" height="76" rx="14" fill="#23382D" />
+<text x="100" y="484" font-size="17" font-weight="bold" fill="#FAF8F3">空档：以家庭为单位，把物品 + 事务 + 期限 + 提醒 + 查询 + 统计放在一起</text>
+<text x="100" y="510" font-size="14.5" fill="#CFE0D3">手机就能用 · 说一句话就能录 · 数据留在自己的空间里</text>
+</g>
+<g id="target-users" data-pptx-bounds="72 540 1136 80">
+<text x="72" y="586" font-size="15" font-weight="bold" fill="#3F6B52">面向谁</text>
+<rect x="156" y="544" width="334" height="72" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="506" y="544" width="334" height="72" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="856" y="544" width="334" height="72" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="178" y="576" font-size="17" font-weight="bold" fill="#24302A">独居青年</text>
+<text x="178" y="600" font-size="14" fill="#4A5A50">东西不多但常忘，搬家换季容易乱</text>
+<text x="528" y="576" font-size="17" font-weight="bold" fill="#24302A">双职工小家庭</text>
+<text x="528" y="600" font-size="14" fill="#4A5A50">两个人各记各的，期限和待办总漏</text>
+<text x="878" y="576" font-size="17" font-weight="bold" fill="#24302A">有老人小孩的家庭</text>
+<text x="878" y="600" font-size="14" fill="#4A5A50">吃药、换耗材、保修、缴费的事多</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="13" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="13" fill="#65756B" text-anchor="end">05 / 14</text>
+</g>
+</svg>

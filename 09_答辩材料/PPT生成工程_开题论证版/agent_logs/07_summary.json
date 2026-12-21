@@ -1,0 +1,51 @@
+{
+ "file": "07_goals.svg",
+ "ok": true,
+ "issues": [
+  "字号小于 14: 13"
+ ],
+ "attempts": [
+  {
+   "attempt": 1,
+   "sec": 61.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5562,
+    "completion_tokens": 6270,
+    "total_tokens": 11832,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4153
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1338
+   },
+   "issues": [
+    "字号小于 14: 13"
+   ],
+   "content_len": 5023
+  },
+  {
+   "attempt": 2,
+   "sec": 38.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5599,
+    "completion_tokens": 3838,
+    "total_tokens": 9437,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1716
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1375
+   },
+   "issues": [],
+   "content_len": 5042
+  }
+ ]
+}

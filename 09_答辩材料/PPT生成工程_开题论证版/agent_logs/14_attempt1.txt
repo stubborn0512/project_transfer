@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="ending">
+<rect data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#23382D" id="bg" />
+<g id="ending-geo" data-pptx-bounds="760 30 460 660">
+<circle cx="1080" cy="330" r="250" fill="#2A4336" />
+<circle cx="1080" cy="330" r="172" fill="#304C3D" />
+<circle cx="1080" cy="330" r="304" fill="none" stroke="#3D5B4B" stroke-width="1.5" />
+</g>
+<g id="ending-copy" data-pptx-bounds="72 120 700 480">
+<rect x="72" y="150" width="46" height="4" fill="#8FB39A" />
+<text x="72" y="312" font-size="88" fill="#FAF8F3" font-weight="bold">谢谢</text>
+<line x1="72" y1="350" x2="600" y2="350" stroke="#4E6C59" stroke-width="2" />
+<text x="72" y="406" font-size="26" fill="#D9E6DC">请各位老师批评指正</text>
+<text x="72" y="470" font-size="16" fill="#A9C1B1">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="72" y="500" font-size="16" fill="#A9C1B1">答辩人：徐果　指导教师：李志强</text>
+</g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="header" data-pptx-bounds="72 26 940 92">
+<text x="72" y="54" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1.5">02 · 我们做什么</text>
+<text x="72" y="98" font-size="32" fill="#24302A" font-weight="bold">想做的多，不等于都该现在做</text>
+</g>
+<g id="scope-top" data-pptx-bounds="72 138 1136 112">
+<rect x="72" y="142" width="360" height="96" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="170" font-size="14" fill="#3F6B52" font-weight="bold">我的原始需求清单</text>
+<text x="96" y="198" font-size="15" fill="#24302A">8 条：物品、待办、提醒、历史、统计、<tspan x="96" dy="24">AI 问答、AI 录入、备份恢复</tspan></text>
+<line x1="444" y1="190" x2="516" y2="190" stroke="#3F6B52" stroke-width="2" />
+<polygon points="516,190 502,182 502,198" fill="#3F6B52" />
+<rect x="532" y="142" width="360" height="96" rx="14" fill="#23382D" />
+<text x="556" y="170" font-size="14" font-weight="bold" fill="#8FB39A">整理后</text>
+<text x="556" y="202" font-size="26" font-weight="bold" fill="#FAF8F3">12 个功能域</text>
+<text x="556" y="226" font-size="14" fill="#CFE0D3">用户端 9 个 + 管理端 3 个</text>
+<text x="924" y="184" font-size="15" fill="#24302A">补充了账户登录、管理员端等 4 项</text>
+<text x="924" y="210" font-size="14" fill="#65756B">取舍共 12 项，写进需求决策表</text>
+</g>
+<g id="tradeoffs" data-pptx-bounds="72 262 1136 360">
+<rect x="72" y="262" width="1136" height="62" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="300" font-size="14" font-weight="bold" fill="#3F6B52">01</text>
+<text x="140" y="300" font-size="17" font-weight="bold" fill="#24302A">只做单人家庭空间，不做成员共享</text>
+<text x="486" y="300" font-size="15" fill="#4A5A50">先把一个人的闭环做扎实，协作与权限复杂度高</text>
+<rect x="72" y="334" width="1136" height="62" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="372" font-size="14" font-weight="bold" fill="#3F6B52">02</text>
+<text x="140" y="372" font-size="17" font-weight="bold" fill="#24302A">AI 录入分两阶段：草稿确认后入库</text>
+<text x="486" y="372" font-size="15" fill="#4A5A50">宁可多点一下，也不让模型写错数据</text>
+<rect x="72" y="406" width="1136" height="62" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="444" font-size="14" font-weight="bold" fill="#3F6B52">03</text>
+<text x="140" y="444" font-size="17" font-weight="bold" fill="#24302A">提醒只做站内，不接短信与推送</text>
+<text x="486" y="444" font-size="15" fill="#4A5A50">毕设周期内能落地、能验收</text>
+<rect x="72" y="478" width="1136" height="62" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="516" font-size="14" font-weight="bold" fill="#3F6B52">04</text>
+<text x="140" y="516" font-size="17" font-weight="bold" fill="#24302A">导入默认跳过冲突，覆盖要显式确认</text>
+<text x="486" y="516" font-size="15" fill="#4A5A50">防止误操作把已有数据覆盖</text>
+<rect x="72" y="550" width="1136" height="62" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="588" font-size="14" font-weight="bold" fill="#3F6B52">05</text>
+<text x="140" y="588" font-size="17" font-weight="bold" fill="#24302A">耗材作为物品属性，不单独做子系统</text>
+<text x="486" y="588" font-size="15" fill="#4A5A50">够用、不膨胀，把精力留给主流程</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="14" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="14" fill="#65756B" text-anchor="end">06 / 14</text>
+</g>
+</svg>

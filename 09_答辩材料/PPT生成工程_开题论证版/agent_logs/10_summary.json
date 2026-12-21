@@ -1,0 +1,51 @@
+{
+ "file": "10_key_tech.svg",
+ "ok": true,
+ "issues": [
+  "字号小于 14: 13"
+ ],
+ "attempts": [
+  {
+   "attempt": 1,
+   "sec": 105.1,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5606,
+    "completion_tokens": 9712,
+    "total_tokens": 15318,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 7054
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1382
+   },
+   "issues": [
+    "字号小于 14: 13"
+   ],
+   "content_len": 5965
+  },
+  {
+   "attempt": 2,
+   "sec": 84.3,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5643,
+    "completion_tokens": 10634,
+    "total_tokens": 16277,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8059
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1419
+   },
+   "issues": [],
+   "content_len": 5779
+  }
+ ]
+}

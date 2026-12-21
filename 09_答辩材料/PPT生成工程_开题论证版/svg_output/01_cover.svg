@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="cover">
+<rect x="0" y="0" width="1280" height="720" fill="#23382D" data-pptx-role="background" id="bg" />
+<g id="cover-geo" data-pptx-bounds="820 20 440 660">
+<circle cx="1120" cy="300" r="306" fill="none" stroke="#3D5B4B" stroke-width="1.5" />
+<circle cx="1120" cy="300" r="250" fill="#2A4336" />
+<circle cx="1120" cy="300" r="178" fill="#304C3D" />
+</g>
+<g id="cover-brand" data-pptx-bounds="72 86 720 70">
+<rect x="72" y="92" width="46" height="4" fill="#8FB39A" />
+<text x="72" y="136" font-size="16" fill="#CFE0D3" letter-spacing="2">郑州经贸学院 · 大数据与人工智能学院</text>
+</g>
+<g id="cover-title" data-pptx-bounds="72 196 760 300">
+<text x="72" y="246" font-size="52" font-weight="bold" fill="#FAF8F3">基于 uni-app 的</text>
+<text x="72" y="322" font-size="52" font-weight="bold" fill="#FAF8F3">家庭生活助手系统</text>
+<text x="72" y="398" font-size="52" font-weight="bold" fill="#FAF8F3">设计实现</text>
+<text x="72" y="452" font-size="22" fill="#D9E6DC">本科毕业设计（论文）开题答辩</text>
+</g>
+<g id="cover-rule" data-pptx-bounds="72 474 560 24">
+<line x1="72" y1="486" x2="620" y2="486" stroke="#4E6C59" stroke-width="2" />
+</g>
+<g id="cover-meta" data-pptx-bounds="72 512 740 170">
+<text x="72" y="544" font-size="15" fill="#A9C1B1">答辩人</text>
+<text x="150" y="544" font-size="18" fill="#FAF8F3" font-weight="bold">徐果</text>
+<text x="300" y="544" font-size="15" fill="#A9C1B1">指导教师</text>
+<text x="390" y="544" font-size="18" fill="#FAF8F3" font-weight="bold">李志强</text>
+<text x="72" y="588" font-size="15" fill="#A9C1B1">专业班级</text>
+<text x="150" y="588" font-size="18" fill="#FAF8F3" font-weight="bold">计算机科学与技术 ZB 计科 257 班</text>
+<text x="72" y="632" font-size="15" fill="#A9C1B1">答辩时间</text>
+<text x="150" y="632" font-size="18" fill="#FAF8F3" font-weight="bold">2026 年 12 月</text>
+</g>
+</svg>

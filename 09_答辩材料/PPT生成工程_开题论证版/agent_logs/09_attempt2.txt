@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="header" data-pptx-bounds="72 26 940 92">
+<text x="72" y="54" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1.5">03 · 打算怎么做</text>
+<text x="72" y="98" font-size="32" fill="#24302A" font-weight="bold">用什么做，为什么这么选</text>
+</g>
+<g id="arch-stack" data-pptx-bounds="72 142 688 486">
+<rect x="72" y="142" width="688" height="72" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="72" y="142" width="6" height="72" fill="#8FB39A" />
+<text x="98" y="174" font-size="17" font-weight="bold" fill="#24302A">客户端 · uni-app + Vue 3 + JavaScript</text>
+<text x="98" y="200" font-size="14.5" fill="#4A5A50">H5 优先 · 微信小程序同一份源码 · 后续 Android / iOS</text>
+<rect x="72" y="226" width="688" height="64" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="72" y="226" width="6" height="64" fill="#8FB39A" />
+<text x="98" y="254" font-size="17" font-weight="bold" fill="#24302A">接口层 · RESTful API + JSON + JWT</text>
+<text x="98" y="278" font-size="14.5" fill="#4A5A50">统一响应格式与错误码；客户端只拿登录令牌</text>
+<rect x="72" y="302" width="688" height="84" rx="14" fill="#23382D" />
+<rect x="72" y="302" width="6" height="84" fill="#8FB39A" />
+<text x="98" y="334" font-size="17" font-weight="bold" fill="#FAF8F3">后端 · Flask 蓝图 + 服务层</text>
+<text x="98" y="362" font-size="14.5" fill="#CFE0D3">业务规则 · 空间归属校验 · 状态机 · 事务</text>
+<rect x="72" y="398" width="688" height="64" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="72" y="398" width="6" height="64" fill="#8FB39A" />
+<text x="98" y="426" font-size="17" font-weight="bold" fill="#24302A">数据层 · SQLAlchemy ORM → MySQL</text>
+<text x="98" y="450" font-size="14.5" fill="#4A5A50">15 张业务表；金额 DECIMAL(12,2)</text>
+</g>
+<g id="arch-side" data-pptx-bounds="72 474 688 118">
+<rect x="72" y="474" width="334" height="118" rx="14" fill="#F2F6F1" stroke="#D8E2D9" stroke-width="1" />
+<text x="96" y="510" font-size="16" font-weight="bold" fill="#24302A">APScheduler 提醒扫描</text>
+<text x="96" y="538" font-size="14.5" fill="#4A5A50">每日 02:00 全量 + 每 10 分钟增量<tspan x="96" dy="22">去重键防重复</tspan></text>
+<rect x="426" y="474" width="334" height="118" rx="14" fill="#F2F6F1" stroke="#D8E2D9" stroke-width="1" />
+<text x="450" y="510" font-size="16" font-weight="bold" fill="#24302A">AI 服务（后端调用）</text>
+<text x="450" y="538" font-size="14.5" fill="#4A5A50">DeepSeek API：超时重试、兜底<tspan x="450" dy="22">API Key 不下发客户端</tspan></text>
+</g>
+<g id="arch-note" data-pptx-bounds="72 604 688 24">
+<text x="72" y="622" font-size="14" fill="#65756B">边界：客户端只拿登录令牌，不接触 API Key</text>
+</g>
+<g id="tech-why" data-pptx-bounds="784 142 424 486">
+<text x="784" y="170" font-size="16" font-weight="bold" fill="#3F6B52">为什么选这套</text>
+<text x="784" y="208" font-size="17" font-weight="bold" fill="#24302A">uni-app</text>
+<text x="784" y="232" font-size="14.5" fill="#4A5A50">一套 Vue 代码覆盖 H5、小程序、App，<tspan x="784" dy="21">维护成本低</tspan></text>
+<text x="784" y="282" font-size="17" font-weight="bold" fill="#24302A">Flask</text>
+<text x="784" y="306" font-size="14.5" fill="#4A5A50">轻量，适合快速搭起 RESTful 接口</text>
+<text x="784" y="356" font-size="17" font-weight="bold" fill="#24302A">MySQL</text>
+<text x="784" y="380" font-size="14.5" fill="#4A5A50">表关系多、需要事务，关系型数据库<tspan x="784" dy="21">合适</tspan></text>
+<text x="784" y="430" font-size="17" font-weight="bold" fill="#24302A">DeepSeek API</text>
+<text x="784" y="454" font-size="14.5" fill="#4A5A50">按量付费，自然语言理解与<tspan x="784" dy="21">结构化提取够用</tspan></text>
+<rect x="784" y="498" width="424" height="118" rx="14" fill="#23382D" />
+<text x="808" y="530" font-size="14" font-weight="bold" fill="#8FB39A" letter-spacing="1">多端顺序与开发路线</text>
+<text x="808" y="560" font-size="14.5" fill="#FAF8F3">先 H5 → 微信小程序 → Android / iOS</text>
+<text x="808" y="584" font-size="14.5" fill="#CFE0D3">需求 → 设计 → 主流程 → AI 接入 → 测试</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="13" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="13" fill="#65756B" text-anchor="end">09 / 14</text>
+</g>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FAF8F3" id="bg" />
+<g id="header" data-pptx-bounds="72 26 900 86">
+<text x="72" y="54" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1.5">04 · 能不能做成</text>
+<text x="72" y="98" font-size="32" fill="#24302A" font-weight="bold">能不能做成，值在哪</text>
+</g>
+<g id="feasibility" data-pptx-bounds="72 138 520 324">
+<rect x="72" y="138" width="520" height="324" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="172" font-size="16" fill="#3F6B52" font-weight="bold">可行性：四条都过得去</text>
+<circle cx="102" cy="203" r="3" fill="#8FB39A" />
+<text x="118" y="208" font-size="16" fill="#24302A" font-weight="bold">技术可行</text>
+<text x="118" y="230" font-size="14.5" fill="#4A5A50">技术栈成熟；原型已在隔离库跑通 208 项测试</text>
+<circle cx="102" cy="261" r="3" fill="#8FB39A" />
+<text x="118" y="266" font-size="16" fill="#24302A" font-weight="bold">经济可行</text>
+<text x="118" y="288" font-size="14.5" fill="#4A5A50">框架开源、接口按量计费，不用买专用硬件</text>
+<circle cx="102" cy="319" r="3" fill="#8FB39A" />
+<text x="118" y="324" font-size="16" fill="#24302A" font-weight="bold">操作可行</text>
+<text x="118" y="346" font-size="14.5" fill="#4A5A50">手机就能用，说一句话就能录入</text>
+<circle cx="102" cy="377" r="3" fill="#8FB39A" />
+<text x="118" y="382" font-size="16" fill="#24302A" font-weight="bold">时间可行</text>
+<text x="118" y="404" font-size="14.5" fill="#4A5A50">分阶段开发，每一阶段都能单独验收</text>
+</g>
+<g id="risks" data-pptx-bounds="608 138 600 324">
+<rect x="608" y="138" width="600" height="324" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="632" y="172" font-size="16" fill="#3F6B52" font-weight="bold">主要风险与对策</text>
+<rect x="632" y="186" width="552" height="34" rx="8" fill="#F2F6F1" />
+<text x="648" y="208" font-size="14" fill="#3F6B52" font-weight="bold">风险</text>
+<text x="862" y="208" font-size="14" fill="#3F6B52" font-weight="bold">对策</text>
+<text x="648" y="246" font-size="14.5" fill="#24302A">AI 接口超时或不稳</text>
+<text x="862" y="246" font-size="14.5" fill="#4A5A50">超时重试 + 兜底回复，不写库</text>
+<line x1="632" y1="257" x2="1184" y2="257" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="648" y="286" font-size="14.5" fill="#24302A">多端表现不一致</text>
+<text x="862" y="286" font-size="14.5" fill="#4A5A50">H5 先跑通，微信小程序差异单独适配</text>
+<line x1="632" y1="297" x2="1184" y2="297" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="648" y="326" font-size="14.5" fill="#24302A">数据串户或误删</text>
+<text x="862" y="326" font-size="14.5" fill="#4A5A50">空间 ID 服务端推导 + 对象校验 + 备份事务</text>
+<line x1="632" y1="337" x2="1184" y2="337" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="648" y="366" font-size="14.5" fill="#24302A">需求越做越大</text>
+<text x="862" y="366" font-size="14.5" fill="#4A5A50">12 项范围决策提前锁死</text>
+<line x1="632" y1="377" x2="1184" y2="377" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="648" y="406" font-size="14.5" fill="#24302A">缺一手用户调研</text>
+<text x="862" y="406" font-size="14.5" fill="#4A5A50">后续补小样本访谈与可用性测试</text>
+</g>
+<g id="innovation" data-pptx-bounds="72 474 1136 154">
+<rect x="72" y="474" width="1136" height="154" rx="16" fill="#23382D" />
+<text x="100" y="506" font-size="15" fill="#8FB39A" font-weight="bold" letter-spacing="1">创新点：应用集成与工程机制（不宣称算法创新）</text>
+<text x="100" y="534" font-size="14" fill="#8FB39A" font-weight="bold">01</text>
+<text x="100" y="560" font-size="16" fill="#FAF8F3" font-weight="bold">一体化闭环</text>
+<text x="100" y="584" font-size="14" fill="#CFE0D3">物品、待办、提醒、统计<tspan x="100" dy="20">与 AI 放进一个空间</tspan></text>
+<text x="320" y="534" font-size="14" fill="#8FB39A" font-weight="bold">02</text>
+<text x="320" y="560" font-size="16" fill="#FAF8F3" font-weight="bold">私有数据受控问答</text>
+<text x="320" y="584" font-size="14" fill="#CFE0D3">白名单、条数上限、<tspan x="320" dy="20">来源校验与越权拒答</tspan></text>
+<text x="540" y="534" font-size="14" fill="#8FB39A" font-weight="bold">03</text>
+<text x="540" y="560" font-size="16" fill="#FAF8F3" font-weight="bold">两阶段可信录入</text>
+<text x="540" y="584" font-size="14" fill="#CFE0D3">解析只出草稿、<tspan x="540" dy="20">确认后才写库</tspan></text>
+<text x="760" y="534" font-size="14" fill="#8FB39A" font-weight="bold">04</text>
+<text x="760" y="560" font-size="16" fill="#FAF8F3" font-weight="bold">细粒度数据隔离</text>
+<text x="760" y="584" font-size="14" fill="#CFE0D3">单空间 + 对象级校验<tspan x="760" dy="20">+ 令牌失效</tspan></text>
+<text x="980" y="534" font-size="14" fill="#8FB39A" font-weight="bold">05</text>
+<text x="980" y="560" font-size="16" fill="#FAF8F3" font-weight="bold">备份事务与单源多端</text>
+<text x="980" y="584" font-size="14" fill="#CFE0D3">ID 映射、单事务回滚；<tspan x="980" dy="20">一套代码多端</tspan></text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="13" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="13" fill="#65756B" text-anchor="end">12 / 14</text>
+</g>
+</svg>

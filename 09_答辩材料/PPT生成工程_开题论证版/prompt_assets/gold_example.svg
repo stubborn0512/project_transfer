@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FAF8F3" id="bg" />
+<g id="header" data-pptx-bounds="72 26 900 86" font-weight="bold">
+<text x="72" y="54" font-size="14" fill="#3F6B52" letter-spacing="1.5">01 / 为什么值得做</text>
+<text x="72" y="100" font-size="33" fill="#24302A">研究现状：三条主线与本课题的定位</text>
+</g>
+<g id="status-cols" data-pptx-bounds="72 138 1136 358">
+<rect x="72" y="142" width="357" height="350" fill="#FFFFFF" rx="16" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="180" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1">主线 01</text>
+<text x="96" y="220" font-size="19" fill="#24302A" font-weight="bold">家庭物品与健康管理</text>
+<text x="96" y="256" font-size="14" fill="#65756B" font-weight="bold">代表研究</text>
+<circle cx="102" cy="281" r="2.6" fill="#8FB39A" />
+<text x="114" y="286" font-size="14" fill="#4A5A50">家庭智能药箱（2021）</text>
+<circle cx="102" cy="307" r="2.6" fill="#8FB39A" />
+<text x="114" y="312" font-size="14" fill="#4A5A50">物联网智能电冰箱（2011）</text>
+<circle cx="102" cy="333" r="2.6" fill="#8FB39A" />
+<text x="114" y="338" font-size="14" fill="#4A5A50">食品保质众感 App（2024）</text>
+<line x1="96" y1="366" x2="405" y2="366" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="96" y="398" font-size="14" fill="#7A5323" font-weight="bold">研究局限</text>
+<text x="96" y="428" font-size="14" fill="#4A5A50">多聚焦单点设备或单一品类，</text>
+<text x="96" y="454" font-size="14" fill="#4A5A50">缺少物品—待办—提醒—统计闭环。</text>
+<rect x="451" y="142" width="357" height="350" fill="#FFFFFF" rx="16" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="475" y="180" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1">主线 02</text>
+<text x="475" y="220" font-size="19" fill="#24302A" font-weight="bold">uni-app 跨平台开发</text>
+<text x="475" y="256" font-size="14" fill="#65756B" font-weight="bold">代表研究</text>
+<circle cx="481" cy="281" r="2.6" fill="#8FB39A" />
+<text x="493" y="286" font-size="14" fill="#4A5A50">自习室平台（2024）</text>
+<circle cx="481" cy="307" r="2.6" fill="#8FB39A" />
+<text x="493" y="312" font-size="14" fill="#4A5A50">亲子系统（2023）</text>
+<circle cx="481" cy="333" r="2.6" fill="#8FB39A" />
+<text x="493" y="338" font-size="14" fill="#4A5A50">慢病管理系统（2026）</text>
+<line x1="475" y1="366" x2="784" y2="366" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="475" y="398" font-size="14" fill="#7A5323" font-weight="bold">研究局限</text>
+<text x="475" y="428" font-size="14" fill="#4A5A50">验证一套代码多端可行；</text>
+<text x="475" y="454" font-size="14" fill="#4A5A50">与私有数据、AI 结合仍不足。</text>
+<rect x="830" y="142" width="357" height="350" fill="#FFFFFF" rx="16" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="854" y="180" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1">主线 03</text>
+<text x="854" y="220" font-size="19" fill="#24302A" font-weight="bold">大模型问答与 RAG</text>
+<text x="854" y="256" font-size="14" fill="#65756B" font-weight="bold">代表研究</text>
+<circle cx="860" cy="281" r="2.6" fill="#8FB39A" />
+<text x="872" y="286" font-size="14" fill="#4A5A50">DeepSeek-R1 + RAG 文化问答</text>
+<circle cx="860" cy="307" r="2.6" fill="#8FB39A" />
+<text x="872" y="312" font-size="14" fill="#4A5A50">DeepSeek 科研管理问答（2026）</text>
+<line x1="854" y1="366" x2="1163" y2="366" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="854" y="398" font-size="14" fill="#7A5323" font-weight="bold">研究局限</text>
+<text x="854" y="428" font-size="14" fill="#4A5A50">RAG 适配公开文档与大规模语料；</text>
+<text x="854" y="454" font-size="14" fill="#4A5A50">私有结构化数据成本高、可控性弱。</text>
+
+</g>
+<g id="research-gap" data-pptx-bounds="72 510 1136 128">
+<rect x="72" y="512" width="1136" height="122" fill="#23382D" rx="16" />
+<text x="100" y="550" font-size="14" fill="#8FB39A" font-weight="bold" letter-spacing="2">本课题研究空间</text>
+<text x="100" y="590" font-size="18" fill="#FAF8F3" font-weight="bold">不做通用 RAG，而是把成熟跨端框架、轻量后端与受控 AI 接入结合</text>
+<text x="100" y="618" font-size="14.5" fill="#CFE0D3">面向单人家庭空间的私有结构化数据，做到查得到、录得准、不越权、可追溯</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="13" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="13" fill="#65756B" text-anchor="end">05 / 14</text>
+</g>
+</svg>

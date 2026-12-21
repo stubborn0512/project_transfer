@@ -1,0 +1,27 @@
+{
+ "file": "01_cover.svg",
+ "ok": true,
+ "issues": [],
+ "attempts": [
+  {
+   "attempt": 1,
+   "sec": 38.4,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5012,
+    "completion_tokens": 2960,
+    "total_tokens": 7972,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2140
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 5012
+   },
+   "issues": [],
+   "content_len": 1920
+  }
+ ]
+}

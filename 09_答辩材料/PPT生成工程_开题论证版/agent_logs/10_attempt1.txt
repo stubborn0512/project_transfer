@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="header" data-pptx-bounds="72 26 940 92">
+<text x="72" y="54" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1.5">03 · 打算怎么做</text>
+<text x="72" y="98" font-size="32" fill="#24302A" font-weight="bold">关键在五个处理机制</text>
+</g>
+<g id="top-note" data-pptx-bounds="760 38 448 24">
+<text x="1208" y="54" font-size="14" fill="#65756B" text-anchor="end">应用型系统，无自研算法；讲机制与规则</text>
+</g>
+<g id="mechanism-01" data-pptx-bounds="72 138 558 216">
+<rect x="72" y="138" width="558" height="216" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="72" y="138" width="5" height="216" fill="#8FB39A" />
+<text x="100" y="172" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">01 · 受控 AI 问答（只读）</text>
+<circle cx="106" cy="203" r="3" fill="#8FB39A" />
+<text x="120" y="208" font-size="15" fill="#4A5A50">从本人空间按字段白名单、条数上限取数</text>
+<circle cx="106" cy="233" r="3" fill="#8FB39A" />
+<text x="120" y="238" font-size="15" fill="#4A5A50">拼成上下文，模型只依据上下文回答并标来源</text>
+<circle cx="106" cy="263" r="3" fill="#8FB39A" />
+<text x="120" y="268" font-size="15" fill="#4A5A50">后端校验来源属于本人；只读，不写业务表</text>
+<circle cx="106" cy="293" r="3" fill="#8FB39A" />
+<text x="120" y="298" font-size="15" fill="#4A5A50">越权、无上下文则拒答或说明不知道</text>
+<rect x="100" y="316" width="506" height="30" rx="8" fill="#E8F0E9" />
+<text x="114" y="336" font-size="14" fill="#3F6B52">不用 RAG：家庭数据私有、结构化，拼上下文更简单可控</text>
+</g>
+<g id="mechanism-02" data-pptx-bounds="650 138 558 216">
+<rect x="650" y="138" width="558" height="216" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="650" y="138" width="5" height="216" fill="#8FB39A" />
+<text x="678" y="172" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">02 · 两阶段 AI 录入（先草稿，后入库）</text>
+<circle cx="684" cy="199" r="3" fill="#8FB39A" />
+<text x="698" y="204" font-size="15" fill="#4A5A50">一句话 → 解析为结构化草稿</text>
+<circle cx="684" cy="225" r="3" fill="#8FB39A" />
+<text x="698" y="230" font-size="15" fill="#4A5A50">草稿 30 分钟有效，不写业务表</text>
+<circle cx="684" cy="251" r="3" fill="#8FB39A" />
+<text x="698" y="256" font-size="15" fill="#4A5A50">待确认表单展示字段、置信度、缺项</text>
+<circle cx="684" cy="277" r="3" fill="#8FB39A" />
+<text x="698" y="282" font-size="15" fill="#4A5A50">用户确认时二次校验归属、类型、金额</text>
+<circle cx="684" cy="303" r="3" fill="#8FB39A" />
+<text x="698" y="308" font-size="15" fill="#4A5A50">事务写入物品 / 待办并同步历史</text>
+<rect x="678" y="318" width="500" height="28" rx="8" fill="#E8F0E9" />
+<text x="692" y="337" font-size="14" font-weight="bold" fill="#3F6B52">模型输出按不可信输入处理：解析不写库，确认才入库</text>
+</g>
+<g id="mechanism-03" data-pptx-bounds="72 370 368 244">
+<rect x="72" y="370" width="368" height="244" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="404" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">03 · 提醒与待办状态一致</text>
+<circle cx="102" cy="435" r="3" fill="#8FB39A" />
+<text x="116" y="440" font-size="14.5" fill="#4A5A50">四类：待办截止、有效期、保修、耗材</text>
+<circle cx="102" cy="461" r="3" fill="#8FB39A" />
+<text x="116" y="466" font-size="14.5" fill="#4A5A50">提前天数可配；全量 + 增量定时扫描</text>
+<circle cx="102" cy="487" r="3" fill="#8FB39A" />
+<text x="116" y="492" font-size="14.5" fill="#4A5A50">去重键防重复；完成写时间与历史</text>
+<circle cx="102" cy="513" r="3" fill="#8FB39A" />
+<text x="116" y="518" font-size="14.5" fill="#4A5A50">取消关联提醒；重复完成幂等</text>
+<rect x="96" y="552" width="300" height="30" rx="8" fill="#F2F6F1" />
+<text x="108" y="572" font-size="14" fill="#3F6B52">统一状态流转，不留脏状态</text>
+</g>
+<g id="mechanism-04" data-pptx-bounds="456 370 368 244">
+<rect x="456" y="370" width="368" height="244" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="480" y="404" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">04 · 空间级 + 对象级隔离</text>
+<circle cx="486" cy="435" r="3" fill="#8FB39A" />
+<text x="500" y="440" font-size="14.5" fill="#4A5A50">空间 ID 由服务端从登录令牌推导</text>
+<circle cx="486" cy="461" r="3" fill="#8FB39A" />
+<text x="500" y="466" font-size="14.5" fill="#4A5A50">查询必带空间过滤；跨空间 404 / 403</text>
+<circle cx="486" cy="487" r="3" fill="#8FB39A" />
+<text x="500" y="492" font-size="14.5" fill="#4A5A50">分类等引用校验归属与启用状态</text>
+<circle cx="486" cy="513" r="3" fill="#8FB39A" />
+<text x="500" y="518" font-size="14.5" fill="#4A5A50">管理员账号不能被禁用或重置</text>
+<rect x="480" y="552" width="300" height="30" rx="8" fill="#F2F6F1" />
+<text x="492" y="572" font-size="14" fill="#3F6B52">不信任前端传参，不靠前端隐藏</text>
+</g>
+<g id="mechanism-05" data-pptx-bounds="840 370 368 244">
+<rect x="840" y="370" width="368" height="244" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="864" y="404" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">05 · 备份恢复的一致性</text>
+<circle cx="870" cy="435" r="3" fill="#8FB39A" />
+<text x="884" y="440" font-size="14.5" fill="#4A5A50">七类业务数据导出 JSON；导入先预览</text>
+<circle cx="870" cy="461" r="3" fill="#8FB39A" />
+<text x="884" y="466" font-size="14.5" fill="#4A5A50">冲突默认跳过，覆盖要显式确认</text>
+<circle cx="870" cy="487" r="3" fill="#8FB39A" />
+<text x="884" y="492" font-size="14.5" fill="#4A5A50">按依赖顺序恢复，建立来源 ID 映射</text>
+<circle cx="870" cy="513" r="3" fill="#8FB39A" />
+<text x="884" y="518" font-size="14.5" fill="#4A5A50">数据、记录、日志同事务，失败回滚</text>
+<rect x="864" y="552" width="300" height="30" rx="8" fill="#F2F6F1" />
+<text x="876" y="572" font-size="14" fill="#3F6B52">备份不是导表，是跨表引用恢复</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="13" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="13" fill="#65756B" text-anchor="end">10 / 14</text>
+</g>
+</svg>

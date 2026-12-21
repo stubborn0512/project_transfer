@@ -1,0 +1,1 @@
+技术上：前端 uni-app 加 Vue 3，后端 Flask 提供 RESTful 接口，数据库 MySQL，AI 调 DeepSeek 接口，提醒扫描用 APScheduler。选它们的原因很直接：uni-app 一套代码能出 H5、小程序和 App；Flask 轻，适合快速把接口搭起来；MySQL 适合这种表之间关联多、需要事务的数据；DeepSeek 按量付费，自然语言能力够用。多端我打算 H5 先跑通，再做微信小程序，然后才是安卓和 iOS。客户端只拿登录令牌，拿不到 API Key。

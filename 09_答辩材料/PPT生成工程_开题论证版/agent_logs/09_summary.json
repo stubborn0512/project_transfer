@@ -1,0 +1,76 @@
+{
+ "file": "09_architecture.svg",
+ "ok": true,
+ "issues": [
+  "字号小于 14: 13"
+ ],
+ "attempts": [
+  {
+   "attempt": 1,
+   "sec": 191.7,
+   "finish": "length",
+   "usage": {
+    "prompt_tokens": 5739,
+    "completion_tokens": 16000,
+    "total_tokens": 21739,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 16000
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1515
+   },
+   "issues": [
+    "输出不是以 <svg 开头",
+    "输出没有以 </svg> 结束",
+    "XML 解析失败: no element found: line 1, column 0",
+    "输出因长度被截断，请减少装饰元素、精简代码"
+   ],
+   "content_len": 0
+  },
+  {
+   "attempt": 2,
+   "sec": 111.5,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5822,
+    "completion_tokens": 10146,
+    "total_tokens": 15968,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8280
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1598
+   },
+   "issues": [
+    "字号小于 14: 13"
+   ],
+   "content_len": 4402
+  },
+  {
+   "attempt": 3,
+   "sec": 49.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5776,
+    "completion_tokens": 5109,
+    "total_tokens": 10885,
+    "prompt_tokens_details": {
+     "cached_tokens": 4224
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3240
+    },
+    "prompt_cache_hit_tokens": 4224,
+    "prompt_cache_miss_tokens": 1552
+   },
+   "issues": [],
+   "content_len": 4407
+  }
+ ]
+}

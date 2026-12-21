@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FAF8F3" id="bg" />
+<g id="header" data-pptx-bounds="72 26 940 92" font-weight="bold">
+<text x="72" y="54" font-size="14" fill="#3F6B52" letter-spacing="1.5">01 · 为什么值得做</text>
+<text x="72" y="100" font-size="32" fill="#24302A">这件事，我是怎么确认值得做的</text>
+</g>
+<g id="research-methods" data-pptx-bounds="72 142 468 464">
+<rect x="72" y="142" width="468" height="464" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="96" y="182" font-size="16" fill="#3F6B52" font-weight="bold">调研做了三步</text>
+<text x="96" y="230" font-size="14" fill="#3F6B52" font-weight="bold">01</text>
+<text x="132" y="232" font-size="18" fill="#24302A" font-weight="bold">读文献</text>
+<text x="132" y="258" font-size="15" fill="#4A5A50">11 篇文献，覆盖家庭物品管理、<tspan x="132" dy="24">uni-app 跨端开发、大模型问答</tspan><tspan x="132" dy="24">三条线</tspan></text>
+<text x="96" y="342" font-size="14" fill="#3F6B52" font-weight="bold">02</text>
+<text x="132" y="344" font-size="18" fill="#24302A" font-weight="bold">拆方案</text>
+<text x="132" y="370" font-size="15" fill="#4A5A50">备忘录、待办提醒、物品管理 App、<tspan x="132" dy="24">智能药箱 / 冰箱等硬件</tspan></text>
+<text x="96" y="454" font-size="14" fill="#3F6B52" font-weight="bold">03</text>
+<text x="132" y="456" font-size="18" fill="#24302A" font-weight="bold">走场景</text>
+<text x="132" y="482" font-size="15" fill="#4A5A50">按“买回来—记下来—快到期—处理<tspan x="132" dy="24">—再买”逐条走查，</tspan><tspan x="132" dy="24">把需求归成功能清单</tspan></text>
+</g>
+<g id="research-findings" data-pptx-bounds="564 142 644 464">
+<text x="568" y="170" font-size="16" fill="#3F6B52" font-weight="bold">三个发现</text>
+<rect x="564" y="186" width="644" height="118" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="564" y="186" width="6" height="118" rx="3" fill="#8FB39A" />
+<text x="596" y="218" font-size="14" fill="#3F6B52" font-weight="bold">发现 1</text>
+<text x="596" y="248" font-size="19" fill="#24302A" font-weight="bold">物品和事务，本来是连着的</text>
+<text x="596" y="276" font-size="14.5" fill="#4A5A50">药→有效期→服药提醒，滤芯→耗材→更换日；<tspan x="596" dy="22">现有产品大多把它们分开做。</tspan></text>
+<rect x="564" y="320" width="644" height="118" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="564" y="320" width="6" height="118" rx="3" fill="#8FB39A" />
+<text x="596" y="352" font-size="14" fill="#3F6B52" font-weight="bold">发现 2</text>
+<text x="596" y="382" font-size="19" fill="#24302A" font-weight="bold">做得智能的方案，多数靠专用硬件</text>
+<text x="596" y="410" font-size="14.5" fill="#4A5A50">智能药箱、智能冰箱依赖专用设备，<tspan x="596" dy="22">普通家庭不一定愿意多买一个。</tspan></text>
+<rect x="564" y="454" width="644" height="118" rx="14" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<rect x="564" y="454" width="6" height="118" rx="3" fill="#8FB39A" />
+<text x="596" y="486" font-size="14" fill="#3F6B52" font-weight="bold">发现 3</text>
+<text x="596" y="516" font-size="19" fill="#24302A" font-weight="bold">大模型问答有落地，但少碰家庭私有数据</text>
+<text x="596" y="544" font-size="14.5" fill="#4A5A50">现有研究面向公开文档；家庭数据怎么用、<tspan x="596" dy="22">能不能放心用，做得还少。</tspan></text>
+</g>
+<g id="research-note" data-pptx-bounds="72 622 1136 24">
+<text x="72" y="640" font-size="14" fill="#65756B">说明：目前以文献、方案对比和场景走查为主；问卷与访谈待补。</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="14" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="14" fill="#65756B" text-anchor="end">04 / 14</text>
+</g>
+</svg>

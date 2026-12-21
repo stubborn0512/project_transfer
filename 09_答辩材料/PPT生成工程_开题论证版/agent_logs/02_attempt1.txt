@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="toc">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="toc-panel" data-pptx-bounds="72 88 348 556">
+<rect x="72" y="92" width="348" height="548" rx="18" fill="#23382D" />
+<text x="100" y="152" font-size="15" fill="#8FB39A" font-weight="bold" letter-spacing="2">汇报路线</text>
+<text x="100" y="222" font-size="36" fill="#FAF8F3" font-weight="bold">今天讲六件事</text>
+<text x="100" y="268" font-size="36" fill="#FAF8F3" font-weight="bold">从值得做，到怎么交付</text>
+<line x1="100" y1="304" x2="392" y2="304" stroke="#3D5B4B" stroke-width="1.5" />
+<text x="100" y="348" font-size="16" fill="#CFE0D3">先讲清楚为什么值得做，</text>
+<text x="100" y="380" font-size="16" fill="#CFE0D3">再讲怎么做、能不能做成</text>
+<text x="100" y="592" font-size="14" fill="#A9C1B1">基于 uni-app 的家庭生活助手</text>
+<text x="100" y="616" font-size="14" fill="#A9C1B1">系统设计实现 · 开题答辩</text>
+</g>
+<g id="toc-list" data-pptx-bounds="456 100 752 540">
+<text x="470" y="160" font-size="28" fill="#8FB39A" font-weight="bold">01</text>
+<text x="548" y="152" font-size="22" fill="#24302A" font-weight="bold">为什么值得做</text>
+<text x="1208" y="152" font-size="15" fill="#65756B" text-anchor="end">生活里的麻烦，和调研看到的空档</text>
+<line x1="456" y1="184" x2="1208" y2="184" stroke="#D8E2D9" stroke-width="1" />
+<text x="470" y="240" font-size="28" fill="#8FB39A" font-weight="bold">02</text>
+<text x="548" y="232" font-size="22" fill="#24302A" font-weight="bold">别人做到哪一步</text>
+<text x="1208" y="232" font-size="15" fill="#65756B" text-anchor="end">文献、现有方案、目标人群</text>
+<line x1="456" y1="264" x2="1208" y2="264" stroke="#D8E2D9" stroke-width="1" />
+<text x="470" y="320" font-size="28" fill="#8FB39A" font-weight="bold">03</text>
+<text x="548" y="312" font-size="22" fill="#24302A" font-weight="bold">我们做什么</text>
+<text x="1208" y="312" font-size="15" fill="#65756B" text-anchor="end">目标、12 个功能域与取舍</text>
+<line x1="456" y1="344" x2="1208" y2="344" stroke="#D8E2D9" stroke-width="1" />
+<text x="470" y="400" font-size="28" fill="#8FB39A" font-weight="bold">04</text>
+<text x="548" y="392" font-size="22" fill="#24302A" font-weight="bold">打算怎么做</text>
+<text x="1208" y="392" font-size="15" fill="#65756B" text-anchor="end">业务闭环、架构、关键机制</text>
+<line x1="456" y1="424" x2="1208" y2="424" stroke="#D8E2D9" stroke-width="1" />
+<text x="470" y="480" font-size="28" fill="#8FB39A" font-weight="bold">05</text>
+<text x="548" y="472" font-size="22" fill="#24302A" font-weight="bold">能不能做成</text>
+<text x="1208" y="472" font-size="15" fill="#65756B" text-anchor="end">可行性、风险与创新点</text>
+<line x1="456" y1="504" x2="1208" y2="504" stroke="#D8E2D9" stroke-width="1" />
+<text x="470" y="560" font-size="28" fill="#8FB39A" font-weight="bold">06</text>
+<text x="548" y="552" font-size="22" fill="#24302A" font-weight="bold">后面怎么安排</text>
+<text x="1208" y="552" font-size="15" fill="#65756B" text-anchor="end">进度、开发计划与预期成果</text>
+</g>
+</svg>

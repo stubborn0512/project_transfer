@@ -1,0 +1,27 @@
+{
+ "file": "02_toc.svg",
+ "ok": true,
+ "issues": [],
+ "attempts": [
+  {
+   "attempt": 1,
+   "sec": 11.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 5029,
+    "completion_tokens": 1298,
+    "total_tokens": 6327,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 28
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 5029
+   },
+   "issues": [],
+   "content_len": 3041
+  }
+ ]
+}

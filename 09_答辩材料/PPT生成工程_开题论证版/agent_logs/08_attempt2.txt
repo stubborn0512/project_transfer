@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" lang="zh-CN" font-family="Microsoft YaHei" data-pptx-page-role="content">
+<rect x="0" y="0" width="1280" height="720" fill="#FAF8F3" data-pptx-role="background" id="bg" />
+<g id="header" data-pptx-bounds="72 26 520 96">
+<text x="72" y="54" font-size="14" fill="#3F6B52" font-weight="bold" letter-spacing="1.5">03 · 打算怎么做</text>
+<text x="72" y="98" font-size="32" fill="#24302A" font-weight="bold">从买回来到月底对账，一条线走完</text>
+</g>
+<g id="main-flow" data-pptx-bounds="72 136 1136 100">
+<rect x="72" y="152" width="170" height="52" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="157" y="184" font-size="15" fill="#24302A" font-weight="bold" text-anchor="middle">注册 / 登录</text>
+<line x1="246" y1="178" x2="257" y2="178" stroke="#3F6B52" stroke-width="1.8" />
+<polygon points="257,178 249,173 249,183" fill="#3F6B52" />
+<rect x="265" y="152" width="170" height="52" rx="12" fill="#F2F6F1" />
+<text x="350" y="184" font-size="15" fill="#24302A" font-weight="bold" text-anchor="middle">建家庭空间</text>
+<line x1="439" y1="178" x2="450" y2="178" stroke="#3F6B52" stroke-width="1.8" />
+<polygon points="450,178 442,173 442,183" fill="#3F6B52" />
+<rect x="458" y="152" width="170" height="52" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="543" y="184" font-size="15" fill="#24302A" font-weight="bold" text-anchor="middle">物品 / 待办</text>
+<line x1="632" y1="178" x2="643" y2="178" stroke="#3F6B52" stroke-width="1.8" />
+<polygon points="643,178 635,173 635,183" fill="#3F6B52" />
+<rect x="651" y="152" width="170" height="52" rx="12" fill="#F2F6F1" />
+<text x="736" y="184" font-size="15" fill="#24302A" font-weight="bold" text-anchor="middle">提醒扫描</text>
+<line x1="825" y1="178" x2="836" y2="178" stroke="#3F6B52" stroke-width="1.8" />
+<polygon points="836,178 828,173 828,183" fill="#3F6B52" />
+<rect x="844" y="152" width="170" height="52" rx="12" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="929" y="184" font-size="15" fill="#24302A" font-weight="bold" text-anchor="middle">提醒中心</text>
+<line x1="1018" y1="178" x2="1029" y2="178" stroke="#3F6B52" stroke-width="1.8" />
+<polygon points="1029,178 1021,173 1021,183" fill="#3F6B52" />
+<rect x="1037" y="152" width="170" height="52" rx="12" fill="#F2F6F1" />
+<text x="1122" y="184" font-size="15" fill="#24302A" font-weight="bold" text-anchor="middle">历史 / 统计</text>
+<text x="72" y="228" font-size="14" fill="#65756B">随时可问 AI、可导出备份；每一步都围绕同一个家庭空间</text>
+</g>
+<g id="scenario-cards" data-pptx-bounds="72 252 1136 376">
+<rect x="72" y="252" width="368" height="376" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="100" y="292" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">场景 01</text>
+<text x="100" y="334" font-size="20" font-weight="bold" fill="#24302A">一句话记药</text>
+<circle cx="106" cy="371" r="3" fill="#8FB39A" />
+<text x="120" y="376" font-size="15" fill="#4A5A50">说：布洛芬两盒，放客厅药箱，<tspan x="120" dy="24">明年 3 月过期</tspan></text>
+<circle cx="106" cy="425" r="3" fill="#8FB39A" />
+<text x="120" y="430" font-size="15" fill="#4A5A50">系统先出一张待确认表单</text>
+<circle cx="106" cy="455" r="3" fill="#8FB39A" />
+<text x="120" y="460" font-size="15" fill="#4A5A50">核对无误点确认，才真正入库</text>
+<circle cx="106" cy="485" r="3" fill="#8FB39A" />
+<text x="120" y="490" font-size="15" fill="#4A5A50">临近过期自动进提醒</text>
+<rect x="100" y="550" width="280" height="34" rx="10" fill="#E8F0E9" />
+<text x="114" y="572" font-size="14" font-weight="bold" fill="#3F6B52">解析不写库 · 确认才入库</text>
+<rect x="456" y="252" width="368" height="376" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="484" y="292" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">场景 02</text>
+<text x="484" y="334" font-size="20" font-weight="bold" fill="#24302A">换滤芯的待办</text>
+<circle cx="490" cy="371" r="3" fill="#8FB39A" />
+<text x="504" y="376" font-size="15" fill="#4A5A50">建一条带截止时间的待办</text>
+<circle cx="490" cy="401" r="3" fill="#8FB39A" />
+<text x="504" y="406" font-size="15" fill="#4A5A50">到期由提醒任务扫出来</text>
+<circle cx="490" cy="431" r="3" fill="#8FB39A" />
+<text x="504" y="436" font-size="15" fill="#4A5A50">做完点完成：记时间、留历史</text>
+<circle cx="490" cy="461" r="3" fill="#8FB39A" />
+<text x="504" y="466" font-size="15" fill="#4A5A50">关联提醒自动取消</text>
+<rect x="484" y="550" width="280" height="34" rx="10" fill="#E8F0E9" />
+<text x="498" y="572" font-size="14" font-weight="bold" fill="#3F6B52">完成即留痕</text>
+<rect x="840" y="252" width="368" height="376" rx="16" fill="#FFFFFF" stroke="#D8E2D9" stroke-width="1.5" />
+<text x="868" y="292" font-size="14" font-weight="bold" fill="#3F6B52" letter-spacing="1">场景 03</text>
+<text x="868" y="334" font-size="20" font-weight="bold" fill="#24302A">月底对账与问答</text>
+<circle cx="874" cy="371" r="3" fill="#8FB39A" />
+<text x="888" y="376" font-size="15" fill="#4A5A50">统计页看分类支出、待办完成率</text>
+<circle cx="874" cy="401" r="3" fill="#8FB39A" />
+<text x="888" y="406" font-size="15" fill="#4A5A50">问 AI：牛奶还有几盒、放哪了</text>
+<circle cx="874" cy="431" r="3" fill="#8FB39A" />
+<text x="888" y="436" font-size="15" fill="#4A5A50">只根据我的数据回答，并给来源</text>
+<circle cx="874" cy="461" r="3" fill="#8FB39A" />
+<text x="888" y="466" font-size="15" fill="#4A5A50">一键导出备份</text>
+<rect x="868" y="550" width="280" height="34" rx="10" fill="#E8F0E9" />
+<text x="882" y="572" font-size="14" font-weight="bold" fill="#3F6B52">按自然月对账 · 数据可带走</text>
+</g>
+<g id="footer" data-pptx-bounds="72 660 1136 32">
+<line x1="72" y1="662" x2="1208" y2="662" stroke="#D8E2D9" stroke-width="1.2" />
+<text x="72" y="686" font-size="14" fill="#65756B">基于 uni-app 的家庭生活助手系统设计实现</text>
+<text x="1208" y="686" font-size="14" fill="#65756B" text-anchor="end">08 / 14</text>
+</g>
+</svg>
