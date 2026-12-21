@@ -1,0 +1,30 @@
+model=deepseek-v4-pro pages=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] sys_chars=8596
+[ OK ] 02_toc.svg 11.7s finish=stop tokens=1298 len=3041
+[lint] 04_research.svg attempt1 13.4s issues=['字号小于 14: 13']
+[ OK ] 01_cover.svg 38.4s finish=stop tokens=2960 len=1920
+[lint] 06_scope.svg attempt1 47.3s issues=['字号小于 14: 13']
+[lint] 03_background.svg attempt1 60.2s issues=['字号小于 14: 13']
+[lint] 05_alternatives.svg attempt1 75.0s issues=['字号小于 14: 13']
+[lint] 07_goals.svg attempt1 61.8s issues=['字号小于 14: 13']
+[ OK ] 06_scope.svg 59.8s finish=stop tokens=5317 len=3656
+[ OK ] 07_goals.svg 38.7s finish=stop tokens=3838 len=5042
+[ OK ] 05_alternatives.svg 67.8s finish=stop tokens=5729 len=3909
+[ OK ] 04_research.svg 136.6s finish=stop tokens=15026 len=3747
+[ OK ] 03_background.svg 117.6s finish=stop tokens=10140 len=2899
+[lint] 08_flow_scenarios.svg attempt1 89.7s issues=['字号小于 14: 13']
+[lint] 10_key_tech.svg attempt1 105.1s issues=['字号小于 14: 13']
+[lint] 12_feasibility.svg attempt1 91.5s issues=['字号小于 14: 13']
+[lint] 11_database.svg attempt1 153.4s issues=['输出不是以 <svg 开头', '输出没有以 </svg> 结束', 'XML 解析失败: no element found: line 1, column 0', '输出因长度被截断，请减少装饰元素、精简代码']
+[lint] 09_architecture.svg attempt1 191.7s issues=['输出不是以 <svg 开头', '输出没有以 </svg> 结束', 'XML 解析失败: no element found: line 1, column 0', '输出因长度被截断，请减少装饰元素、精简代码']
+[ OK ] 10_key_tech.svg 84.3s finish=stop tokens=10634 len=5779
+[ OK ] 12_feasibility.svg 63.8s finish=stop tokens=7302 len=5159
+[ OK ] 08_flow_scenarios.svg 142.7s finish=stop tokens=13040 len=5791
+[lint] 13_plan.svg attempt1 59.0s issues=['字号小于 14: 13']
+[lint] 11_database.svg attempt2 94.9s issues=['字号小于 14: 13']
+[ OK ] 13_plan.svg 15.7s finish=stop tokens=2270 len=5316
+[ OK ] 14_ending.svg 92.4s finish=stop tokens=9658 len=1021
+[lint] 09_architecture.svg attempt2 111.5s issues=['字号小于 14: 13']
+[ OK ] 09_architecture.svg 49.8s finish=stop tokens=5109 len=4407
+[lint] 11_database.svg attempt3 158.3s issues=['输出不是以 <svg 开头', '输出没有以 </svg> 结束', 'XML 解析失败: no element found: line 1, column 0', '输出因长度被截断，请减少装饰元素、精简代码']
+[FAIL] 11_database.svg ['输出不是以 <svg 开头', '输出没有以 </svg> 结束', 'XML 解析失败: no element found: line 1, column 0', '输出因长度被截断，请减少装饰元素、精简代码']
+SOME_FAILED
