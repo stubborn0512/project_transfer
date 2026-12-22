@@ -89,8 +89,7 @@ ui-upgrade/screenshots/wechat-migration/*.jpg
 ui-upgrade/screenshots/aaa-preview/
 ui-upgrade/screenshots/private-page-renders/
 
-# 本地保留的个人材料、未审核基线与本机诊断（不入库）
-/毕业论文打磨设计/
+# 未审核基线与本机诊断（不入库）
 /郑州经贸答开题答辩ppt模板*.pptx
 ui-upgrade/杂项/
 ui-upgrade/screenshots/第二次逐页核验/
